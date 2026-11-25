@@ -53,6 +53,7 @@ export const santa = {
     apartHint: "(couples, siblings, flatmates)",
     first: "First person",
     second: "Second person",
+    none: "None",
     add: "Add",
     wontDraw: "won't draw each other",
     remove: "Remove",

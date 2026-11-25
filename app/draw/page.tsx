@@ -9,6 +9,7 @@ import FloatingMenu, { SITE_MENU } from "@/components/ui/liquid-morph-floating-m
 import DrawKindSwitch from "@/components/DrawKindSwitch";
 import Stepper from "@/components/Stepper";
 import DatePicker from "@/components/ui/DatePicker";
+import Select from "@/components/ui/select";
 import { serifName } from "@/lib/marks";
 import { burst } from "@/components/Ambient";
 import { PRICING, PAYWALL_MODE, dayMonthYear, mailto, naira, waLink } from "@/lib/config";
@@ -35,6 +36,8 @@ async function postJson(path: string, body: object) {
 // fixed light fills (dark text in both themes)
 const AV = ["#DDE3F5", "var(--palm-gold)", "var(--persimmon)"];
 const STEPS = S.steps;
+// The "None" option's id (a name is trimmed, so it can never be a single space).
+const NONE = " ";
 // Icons by Icons8 (icons8.com), served from /public/icons (white glass icons, darkened on light surfaces in CSS).
 const KINDS: { k: Kind; label: string }[] = (["friends", "family", "company"] as const).map((k) => ({ k, label: S.step1.kinds[k] }));
 const blankDraft = (): Draft => ({
@@ -126,10 +129,10 @@ export default function DrawPage() {
   const removeName = (p: string) => setD((x) => ({ ...x, people: x.people.filter((q) => q !== p), ex: x.ex.filter(([a, b]) => a !== p && b !== p) }));
 
   const addEx = () => {
-    const a = exA || d.people[0], b = exB || d.people[1];
+    const a = d.people.includes(exA) ? exA : "", b = d.people.includes(exB) ? exB : "";
     if (!a || !b || a === b) { setErr(S.step3.pickTwo); return; }
     if (d.ex.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) { setErr(S.step3.ruleExists); return; }
-    setErr(""); setD((x) => ({ ...x, ex: [...x.ex, [a, b]] }));
+    setErr(""); setD((x) => ({ ...x, ex: [...x.ex, [a, b]] })); setExA(""); setExB("");
   };
 
   // A Year pass code saved on this phone: check it's still good (expiry, draws left).
@@ -349,9 +352,14 @@ export default function DrawPage() {
               <span><b>{S.step3.secret}</b><span className="d">{S.step3.secretHelp}</span></span></label>
             <div className="field"><span className="lbl">{S.step3.apart} <small>{S.step3.apartHint}</small></span>
               <div className="ex-row">
-                <span className="pit"><select className="in" aria-label={S.step3.first} value={exA || d.people[0]} onChange={(e) => setExA(e.target.value)}>{d.people.map((p) => <option key={p}>{p}</option>)}</select></span>
-                <span className="pit"><select className="in" aria-label={S.step3.second} value={exB || d.people[1]} onChange={(e) => setExB(e.target.value)}>{d.people.map((p) => <option key={p}>{p}</option>)}</select></span>
-                <SpecularButton className="btn btn-ghost" onClick={addEx}>{S.step3.add}</SpecularButton>
+                {/* Same as the ajo pin picker: "None" first and by default, then the names. */}
+                <Select aria-label={S.step3.first} groupLabel={S.step3.first}
+                  value={d.people.includes(exA) ? exA : NONE} onChange={(v) => { setExA(v === NONE ? "" : v); if (v === exB) setExB(""); }}
+                  options={[{ id: NONE, label: S.step3.none }, ...d.people.map((p) => ({ id: p, label: p }))]} isDisabled={d.people.length < 2} />
+                <Select aria-label={S.step3.second} groupLabel={S.step3.second}
+                  value={d.people.includes(exB) && exB !== exA ? exB : NONE} onChange={(v) => setExB(v === NONE ? "" : v)}
+                  options={[{ id: NONE, label: S.step3.none }, ...d.people.filter((p) => p !== exA).map((p) => ({ id: p, label: p }))]} isDisabled={!exA} />
+                <SpecularButton className="btn btn-ghost" onClick={addEx} disabled={!exA || !exB || exA === exB}>{S.step3.add}</SpecularButton>
               </div>
               <div className="ex-list">
                 {d.ex.map(([a, b], i) => <div key={a + b} className="ex"><span>{a} ✕ {b} <span className="hint" style={{ display: "inline" }}>{S.step3.wontDraw}</span></span>
