@@ -17,6 +17,7 @@ import { ajo as A } from "@/lib/copy/ajo";
 import { common } from "@/lib/copy/common";
 import { CONTACT, mailto, naira } from "@/lib/config";
 import type { MemberView, PublicGroup } from "@/lib/ajo/types";
+import { useToast } from "@/components/ui/toast";
 
 type Data = { me: MemberView; group: PublicGroup };
 const M = A.member;
@@ -36,8 +37,7 @@ export default function MemberPage({ params }: { params: Promise<{ publicId: str
   const [data, setData] = useState<Data | null>(null);
   const [err, setErr] = useState("");
   const [today, setToday] = useState(""); // Lagos date by the server clock; "" until the data arrives
-  const [toast, setToast] = useState("");
-  const say = (t: string) => { setToast(t); setTimeout(() => setToast(""), 2800); };
+  const { toast, say } = useToast();
 
   // Reminders
   const [email, setEmail] = useState("");
@@ -85,7 +85,7 @@ export default function MemberPage({ params }: { params: Promise<{ publicId: str
     setSaving(false); setAskOff(false);
     if (!r.ok) {
       if (r.error === A.errors.badEmail) setEmailErr(M.badEmail);
-      else say(r.error === common.networkError ? M.saveFailed : r.error);
+      else say(r.error === common.networkError ? M.saveFailed : r.error, "error");
       return;
     }
     take(r);

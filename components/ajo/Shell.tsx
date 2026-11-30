@@ -6,14 +6,15 @@ import FloatingMenu, { SITE_MENU } from "@/components/ui/liquid-morph-floating-m
 import LoaderOne from "@/components/ui/loader-one";
 import { ajo } from "@/lib/copy/ajo";
 import { common } from "@/lib/copy/common";
+import { Toast, type ToastState } from "@/components/ui/toast";
 
 /** The page frame every ajo screen uses (same as the draw wizard's), in the ajo mode. */
-export function Shell({ children, toast }: { children: ReactNode; toast?: string }) {
+export function Shell({ children, toast = null }: { children: ReactNode; toast?: ToastState }) {
   return (
     <div className="wrap" data-mode="ajo">
       <nav className="top"><Logo /><span className="nav-end"><ThemeToggle /><SpecularButton href="/" className="btn btn-ghost btn-sm nav-cta">{common.home}</SpecularButton><FloatingMenu items={SITE_MENU} /></span></nav>
       <main className="app">{children}</main>
-      {toast && <div className="toast" role="status">{toast}</div>}
+      <Toast toast={toast} />
     </div>
   );
 }

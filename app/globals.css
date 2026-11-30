@@ -600,7 +600,6 @@ select.in option{background:var(--cloud);color:var(--ink)}
 /* modal + toast */
 .modal{position:fixed;inset:0;background:rgba(20,26,51,.55);backdrop-filter:blur(8px);display:grid;place-items:center;z-index:100;padding:20px;animation:rise .3s}
 .modal .panel{max-width:460px;width:100%}
-.toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--cloud);padding:12px 22px;border-radius:999px;font-weight:600;z-index:120;animation:rise .3s;max-width:calc(100vw - 32px);text-align:center}
 
 /* the floating menu takes over on phones and tablets: ≤1024px, or any touch screen up to 1366px (iPads in landscape) */
 @media (max-width:1024px),(hover:none) and (pointer:coarse) and (max-width:1366px){
@@ -1352,3 +1351,31 @@ section.band{padding:clamp(56px,7vw,88px) 0}
 @keyframes mp-spin{to{transform:rotate(360deg)}}
 .mp .alert-title{font-size:var(--fs-md)}
 @media (prefers-reduced-motion:reduce){.mp-chev{transition:none}.mp-spin{animation-duration:2.4s}}
+
+/* Message alerts everywhere (toast, step errors, notices, in-page confirms), all built on .alert.
+   Phones: full width in a 16px gutter, buttons full width under the text, 44px targets.
+   Tablets (601-1024px): the confirm's buttons still go under the text up to 760px, where
+   the card is too narrow to share a row. Larger: buttons at the right, toast centred. */
+.toast-dock{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:120;display:flex;justify-content:center;pointer-events:none}
+.alert-note{width:100%;max-width:400px;pointer-events:auto;background:color-mix(in srgb,var(--tone) 10%,var(--cloud));box-shadow:0 12px 32px -12px rgba(20,26,51,.35),0 2px 6px rgba(20,26,51,.06);font-weight:600}
+.alert-note.alert-default{--tone:var(--ink)}
+@media (min-width:601px){.toast-dock{bottom:calc(24px + env(safe-area-inset-bottom))}}
+.form-error{margin-top:12px}
+.notice-alert{margin-top:16px}
+.gf-policy>.notice-alert{margin-bottom:20px}
+.confirm-alert{margin-top:16px;scroll-margin:96px}
+.confirm-alert:focus{outline:none}
+.confirm-alert:focus-visible{outline:2px solid var(--tone);outline-offset:3px}
+.confirm-alert .alert-title{font-size:var(--fs-md)}
+.confirm-alert .alert-action .btn,.alert-note .btn{min-height:44px}
+@media (max-width:760px){
+  .confirm-alert{flex-wrap:wrap}
+  .confirm-alert .alert-body{flex-basis:calc(100% - 28px)}
+  .confirm-alert .alert-action{width:100%}
+  .confirm-alert .alert-action .btn{flex:1}
+}
+/* The setup wizard's card has its own surface colours (.ob); the alerts take them on. */
+.ob .alert{background:color-mix(in srgb,var(--tone) 8%,var(--ob-card));color:var(--ob-fg)}
+.ob .alert-desc{color:var(--ob-muted)}
+.ob .alert-note{background:color-mix(in srgb,var(--tone) 12%,var(--ob-card))}
+@media (prefers-reduced-motion:reduce){.toast-dock .alert-in{animation:none}}

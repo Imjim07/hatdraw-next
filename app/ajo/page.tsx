@@ -15,6 +15,9 @@ import { common } from "@/lib/copy/common";
 import { api, copyText, longDate } from "@/lib/ajo/client";
 import { MAX_AMOUNT, MAX_MEMBERS, MIN_MEMBERS, payoutAmount, payoutDates } from "@/lib/ajo/logic";
 import type { CreateGroupRequest, CreateGroupResponse, Frequency } from "@/lib/ajo/types";
+import { Toast, useToast } from "@/components/ui/toast";
+import FormError from "@/components/ui/form-error";
+import { Alert, IconInfo, IconWarn } from "@/components/ui/alert";
 
 type Draft = { name: string; amount: string; frequency: Frequency; startDate: string; members: string[]; pins: { name: string; turn: number }[]; researchConsent: boolean };
 type Created = Extract<CreateGroupResponse, { ok: true }>;
@@ -40,8 +43,7 @@ export default function AjoSetup() {
   const [pinTurn, setPinTurn] = useState("");
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState<Created | null>(null);
-  const [toast, setToast] = useState("");
-  const toastT = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const { toast, say, sayCopy } = useToast();
   const nameRef = useRef<HTMLInputElement>(null);
 
   // Draft persistence (this browser only). Tokens are never stored.
@@ -54,7 +56,6 @@ export default function AjoSetup() {
   }, []);
   useEffect(() => { if (loaded && !created) try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch {} }, [d, loaded, created]);
 
-  const say = (t: string) => { setToast(t); clearTimeout(toastT.current); toastT.current = setTimeout(() => setToast(""), 2400); };
   const set = (patch: Partial<Draft>) => setD((x) => ({ ...x, ...patch }));
   const go = (k: number) => { setErr(""); setStep(k); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const n = d.members.length;
@@ -81,8 +82,8 @@ export default function AjoSetup() {
       else members.push(p);
     }
     set({ members });
-    if (dups.length) say(dups.length === 1 ? A.setup2.duplicate(dups[0]) : A.setup2.duplicates(dups.length));
-    if (full) say(A.setup2.full(MAX_MEMBERS));
+    if (dups.length) say(dups.length === 1 ? A.setup2.duplicate(dups[0]) : A.setup2.duplicates(dups.length), "warning");
+    if (full) say(A.setup2.full(MAX_MEMBERS), "warning");
   };
   const removeName = (p: string) => setD((x) => ({ ...x, members: x.members.filter((q) => q !== p), pins: x.pins.filter((q) => q.name !== p).filter((q) => q.turn <= x.members.length - 1) }));
 
@@ -123,17 +124,17 @@ export default function AjoSetup() {
             <div className="eyebrow">{d.name}</div>
             <h2>{A.handoff.heading}</h2>
             <p className="sub">{A.handoff.helper}</p>
-            <div className="notice"><b>{A.handoff.shownOnce}</b> {A.handoff.shownOnceMore}</div>
+            <Alert role="note" variant="warning" icon={<IconWarn />} className="notice-alert"><b>{A.handoff.shownOnce}</b> {A.handoff.shownOnceMore}</Alert>
 
             <div className="field"><span className="lbl">{A.handoff.schedule}</span>
               <div className="res-row"><span className="link-text">{pub}</span>
-                <div className="acts"><SpecularButton className="btn btn-ghost btn-sm" onClick={async () => say((await copyText(pub)) ? A.schedule.copied : common.couldntCopy)}>{A.handoff.copyLink}</SpecularButton></div></div></div>
+                <div className="acts"><SpecularButton className="btn btn-ghost btn-sm" onClick={async () => sayCopy(await copyText(pub), A.schedule.copied, common.couldntCopy)}>{A.handoff.copyLink}</SpecularButton></div></div></div>
 
             <div className="field"><span className="lbl">{A.handoff.organiser}</span>
-              <div className="notice">{A.handoff.organiserWarn}</div>
+              <Alert role="note" variant="warning" icon={<IconWarn />} className="notice-alert">{A.handoff.organiserWarn}</Alert>
               <div className="res-row" style={{ marginTop: 10 }}><span className="link-text">{admin}</span>
                 <div className="acts">
-                  <SpecularButton className="btn btn-ghost btn-sm" onClick={async () => say((await copyText(admin)) ? common.copied : common.couldntCopy)}>{A.handoff.copy}</SpecularButton>
+                  <SpecularButton className="btn btn-ghost btn-sm" onClick={async () => sayCopy(await copyText(admin), common.copied, common.couldntCopy)}>{A.handoff.copy}</SpecularButton>
                   {/* A full page load, not an in-app navigation, so analytics loaded here never sees the organiser link. */}
                   <SpecularButton className="btn btn-primary btn-sm" href={admin}>{A.handoff.openOrganiser}</SpecularButton>
                 </div></div></div>
@@ -149,19 +150,19 @@ export default function AjoSetup() {
                       <div className="who"><span className="av" style={{ background: AV[i % AV.length] }}>{initials(name)}</span>{name}</div>
                       <div className="acts">
                         <SpecularButton className="btn btn-primary btn-sm" href={wa} target="_blank" rel="noopener noreferrer">{A.handoff.whatsapp}</SpecularButton>
-                        <SpecularButton className="btn btn-ghost btn-sm" onClick={async () => say((await copyText(url)) ? common.copied : common.couldntCopy)}>{A.handoff.copyLink}</SpecularButton>
+                        <SpecularButton className="btn btn-ghost btn-sm" onClick={async () => sayCopy(await copyText(url), common.copied, common.couldntCopy)}>{A.handoff.copyLink}</SpecularButton>
                       </div>
                     </div>
                   );
                 })}
               </div>
               <div className="nav-row" style={{ justifyContent: "flex-start" }}>
-                <SpecularButton className="btn btn-ghost btn-sm" onClick={async () => say((await copyText(created.members.map((m) => `${m.name}: ${pub}/me#${m.token}`).join("\n\n"))) ? A.handoff.allCopied : common.couldntCopy)}>{A.handoff.copyAll}</SpecularButton>
+                <SpecularButton className="btn btn-ghost btn-sm" onClick={async () => sayCopy(await copyText(created.members.map((m) => `${m.name}: ${pub}/me#${m.token}`).join("\n\n")), A.handoff.allCopied, common.couldntCopy)}>{A.handoff.copyAll}</SpecularButton>
               </div>
             </div>
           </div>
         </main>
-        {toast && <div className="toast" role="status">{toast}</div>}
+        <Toast toast={toast} />
       </div>
     );
   }
@@ -191,7 +192,7 @@ export default function AjoSetup() {
                 {FREQS.map((f) => <button key={f} role="radio" aria-checked={d.frequency === f} className={d.frequency === f ? "on" : ""} onClick={() => set({ frequency: f })}>{A.freq[f]}</button>)}
               </div></div>
             <p className="hint" aria-live="polite">{perTurn && <><b>{perTurn}</b> · {A.setup1.totalHelper}</>}</p>
-            <div className="err" role="alert">{err}</div>
+            <FormError>{err}</FormError>
             <div className="nav-row"><span /><SpecularButton className="btn btn-primary" onClick={next}>{A.setup1.button} →</SpecularButton></div>
           </div>
         )}
@@ -216,7 +217,7 @@ export default function AjoSetup() {
               {!n && <li className="board-empty">{A.setup2.empty}</li>}
             </ul>
             <div className="counter"><span>{A.setup2.count(n)}</span>{amount > 0 && n > 0 && <span>{A.setup1.total(payoutAmount(amount, n))}</span>}</div>
-            <div className="err" role="alert">{err}</div>
+            <FormError>{err}</FormError>
             <div className="nav-row"><SpecularButton className="btn btn-ghost" onClick={() => go(0)}>{common.back}</SpecularButton><SpecularButton className="btn btn-primary" onClick={next}>{A.setup2.button} →</SpecularButton></div>
           </div>
         )}
@@ -244,7 +245,7 @@ export default function AjoSetup() {
                   <button onClick={() => set({ pins: d.pins.filter((q) => q.name !== p.name) })}>{A.setup3.remove}</button></div>)}
               </div>
             </div>
-            <div className="err" role="alert">{err}</div>
+            <FormError>{err}</FormError>
             <div className="nav-row"><SpecularButton className="btn btn-ghost" onClick={() => go(1)}>{common.back}</SpecularButton><SpecularButton className="btn btn-primary" onClick={next}>{A.setup3.button} →</SpecularButton></div>
           </div>
         )}
@@ -258,20 +259,20 @@ export default function AjoSetup() {
               {d.startDate && <span>{A.setup4.range(longDate(dates[0]), longDate(dates[n - 1]))}</span>}
               {d.pins.length > 0 && <span>{A.setup4.pins(d.pins.length)}</span>}
             </div>
-            <div className="notice">{A.noMoney}</div>
+            <Alert role="note" variant="info" icon={<IconInfo />} className="notice-alert">{A.noMoney}</Alert>
             {/* The "?" sits beside the label, not in it: a tap on it mustn't tick the box. */}
             <div className="toggle-wrap">
               <label className="toggle"><input type="checkbox" checked={d.researchConsent} onChange={(e) => set({ researchConsent: e.target.checked })} /><span className="sw" />
                 <span><b>{A.setup4.research}</b><span className="d">{A.setup4.researchHelp}</span></span></label>
               <InfoTip label={A.setup4.researchWhat}>{A.setup4.researchInfo}</InfoTip>
             </div>
-            <div className="err" role="alert">{err}</div>
+            <FormError>{err}</FormError>
             <div className="nav-row"><SpecularButton className="btn btn-ghost" onClick={() => go(2)}>{common.back}</SpecularButton>
               <SpecularButton className="btn btn-primary" onClick={create} disabled={busy}>{busy ? A.setup4.creating : A.setup4.button}</SpecularButton></div>
           </div>
         )}
       </main>
-      {toast && <div className="toast" role="status">{toast}</div>}
+      <Toast toast={toast} />
     </div>
   );
 }

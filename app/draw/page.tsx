@@ -17,6 +17,10 @@ import { tierFor } from "@/lib/pricing";
 import { common } from "@/lib/copy/common";
 import { santa as S } from "@/lib/copy/santa";
 import type { DrawResponse, EventInfo, Kind, RevealPayload } from "@/lib/types";
+import { Toast, useToast } from "@/components/ui/toast";
+import FormError from "@/components/ui/form-error";
+import { Alert, IconInfo } from "@/components/ui/alert";
+import ConfirmAlert from "@/components/ui/confirm-alert";
 
 type Draft = { ev: EventInfo; people: string[]; ex: [string, string][]; circle: boolean; blind: boolean };
 type Result = Extract<DrawResponse, { ok: true }>;
@@ -89,8 +93,7 @@ export default function DrawPage() {
   const [passEmail, setPassEmail] = useState("");
   const [passSent, setPassSent] = useState(false);
   const [peek, setPeek] = useState(false);
-  const [toast, setToast] = useState("");
-  const toastT = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const { toast, say, sayCopy } = useToast();
   const nameRef = useRef<HTMLInputElement>(null);
 
   // Draft persistence (this browser only)
@@ -105,7 +108,6 @@ export default function DrawPage() {
   }, []);
   useEffect(() => { if (loaded) try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch {} }, [d, loaded]);
 
-  const say = (t: string) => { setToast(t); clearTimeout(toastT.current); toastT.current = setTimeout(() => setToast(""), 2400); };
   const setEv = (patch: Partial<EventInfo>) => setD((x) => ({ ...x, ev: { ...x.ev, ...patch } }));
   const go = (n: number) => { setErr(""); setStep(n); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const n = d.people.length;
@@ -124,7 +126,7 @@ export default function DrawPage() {
     const dups: string[] = [];
     for (const p of parts) { if (people.some((q) => q.toLowerCase() === p.toLowerCase())) dups.push(p); else people.push(p); }
     setD((x) => ({ ...x, people }));
-    if (dups.length) say(dups.length === 1 ? S.step2.duplicate(dups[0]) : S.step2.duplicates(dups.length));
+    if (dups.length) say(dups.length === 1 ? S.step2.duplicate(dups[0]) : S.step2.duplicates(dups.length), "warning");
   };
   const removeName = (p: string) => setD((x) => ({ ...x, people: x.people.filter((q) => q !== p), ex: x.ex.filter(([a, b]) => a !== p && b !== p) }));
 
@@ -173,7 +175,7 @@ export default function DrawPage() {
       }
       setResult(j); burst();
       if (j.pass && pass) keepPass({ ...pass, expiresAt: j.pass.expiresAt, drawsLeft: j.pass.drawsLeft });
-      if (d.circle && !j.circle) say(S.results.circleFallback);
+      if (d.circle && !j.circle) say(S.results.circleFallback, "info");
     } catch {
       await minWait; setStep(2); setErr(S.errors.network);
     } finally { setDrawing(false); }
@@ -203,16 +205,23 @@ export default function DrawPage() {
       new window.PaystackPop!().newTransaction({
         key: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY, email: payEmail, amount: amountKobo, currency: "NGN", reference,
         onSuccess: () => { setPayRef(reference); onPaid(); },
-        onCancel: () => say(S.paywall.cancelled),
+        onCancel: () => say(S.paywall.cancelled, "info"),
       });
-    } catch { say(S.paywall.paystackFailed); }
+    } catch { say(S.paywall.paystackFailed, "error"); }
   }
 
   // Back to the first step with an empty wizard. The drawn links aren't kept anywhere, so
   // ask first unless everyone has already unwrapped in pass-the-phone.
+  // Which "are you sure?" is open under the results (in the page, not a browser pop-up).
+  const [ask, setAsk] = useState<null | "redraw" | "startAgain">(null);
   const startAgain = () => {
     const allSeen = !!result && result.givers.every((g) => seen.includes(g.name));
-    if (!allSeen && !window.confirm(S.results.startAgainConfirm)) return;
+    if (!allSeen) { setAsk("startAgain"); return; }
+    resetDraw();
+  };
+  const redraw = () => { setAsk(null); if (paid && PAYWALL_MODE === "live") openPaywall(); else runDraw(); };
+  const resetDraw = () => {
+    setAsk(null);
     const fresh = blankDraft();
     fresh.ev = { ...fresh.ev, date: `${new Date().getFullYear()}-12-24` };
     setD(fresh); setResult(null); setSeen([]); setTab("links"); setPayRef(""); setNameIn(""); setExA(""); setExB("");
@@ -264,7 +273,7 @@ export default function DrawPage() {
   async function openToken(token: string, context: "preview" | "phone") {
     const r = await fetch("/api/reveal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }) });
     const j = await r.json();
-    if (j.ok) { setView({ data: j.data, context }); window.scrollTo(0, 0); } else say(S.phone.couldntOpen);
+    if (j.ok) { setView({ data: j.data, context }); window.scrollTo(0, 0); } else say(S.phone.couldntOpen, "error");
   }
 
   // ---------- full-screen reveal (preview / pass-the-phone) ----------
@@ -306,7 +315,7 @@ export default function DrawPage() {
               <span className="pit"><input id="ev-where" className="in" maxLength={90} placeholder={S.step1.wherePlaceholder} value={d.ev.where} onChange={(e) => setEv({ where: e.target.value })} /></span></div>
             <div className="field"><label htmlFor="ev-note">{S.step1.note} <small>{S.step1.optional}</small></label>
               <span className="pit ta"><textarea id="ev-note" className="in" maxLength={200} placeholder={S.step1.notePlaceholder} value={d.ev.note} onChange={(e) => setEv({ note: e.target.value })} /></span></div>
-            <div className="err" role="alert">{err}</div>
+            <FormError>{err}</FormError>
             <div className="nav-row"><span /><SpecularButton className="btn btn-primary" onClick={next}>{S.step1.button} →</SpecularButton></div>
           </div>
         )}
@@ -337,7 +346,7 @@ export default function DrawPage() {
             </ul>
             <div className="counter"><span>{S.step2.people(n)}</span><span className={paid ? "over" : undefined}>{tier}</span></div>
             <div className="meter"><i className={paid ? "over" : ""} style={{ width: `${Math.min(100, (n / PRICING.FREE_MAX) * 100)}%` }} /></div>
-            <div className="err" role="alert">{err}</div>
+            <FormError>{err}</FormError>
             <div className="nav-row"><SpecularButton className="btn btn-ghost" onClick={() => go(0)}>{common.back}</SpecularButton><SpecularButton className="btn btn-primary" onClick={next}>{S.step2.button} →</SpecularButton></div>
           </div>
         )}
@@ -366,7 +375,7 @@ export default function DrawPage() {
                   <button onClick={() => setD((x) => ({ ...x, ex: x.ex.filter((_, j) => j !== i) }))}>{S.step3.remove}</button></div>)}
               </div>
             </div>
-            <div className="err" role="alert">{err}</div>
+            <FormError>{err}</FormError>
             {paid && PAYWALL_MODE === "live" && err && <a className="hint" href={mailto(S.paywall.support, S.paywall.problemSubject(payRef))}>{S.paywall.problem}</a>}
             <div className="nav-row"><SpecularButton className="btn btn-ghost" onClick={() => go(1)}>{common.back}</SpecularButton>
               <SpecularButton className="btn btn-primary" onClick={shake} disabled={drawing}>{drawing ? S.shaking.heading : paid && tierNow && !pass ? S.step3.buttonPaid(tierNow.price) : S.step3.button}</SpecularButton></div>
@@ -388,7 +397,7 @@ export default function DrawPage() {
                   {[d.ev.name, d.ev.budget && S.results.budget(d.ev.budget), d.ev.date].filter(Boolean).map((b) => <span key={String(b)}>{b}</span>)}
                   {d.ev.where && <span><i className="tint-ico where-ico" aria-hidden="true" />{d.ev.where}</span>}
                 </div>
-                {result.demoUnlock && <div className="notice">{S.results.demo}</div>}
+                {result.demoUnlock && <Alert role="note" variant="info" icon={<IconInfo />} className="notice-alert">{S.results.demo}</Alert>}
                 <div className="tabs" role="tablist">
                   <button role="tab" aria-selected={tab === "links"} className={tab === "links" ? "on" : ""} onClick={() => setTab("links")}>{S.results.tabLinks}</button>
                   <button role="tab" aria-selected={tab === "phone"} className={tab === "phone" ? "on" : ""} onClick={() => setTab("phone")}>{S.results.tabPhone}</button>
@@ -406,7 +415,7 @@ export default function DrawPage() {
                             <div className="who"><span className="av" style={{ background: AV[i % AV.length] }}><i className="av-ico" aria-hidden="true" /></span>{name}</div>
                             <div className="acts">
                               <SpecularButton className="btn btn-primary btn-sm" href={wa} target="_blank" rel="noopener noreferrer">{S.results.whatsapp}</SpecularButton>
-                              <SpecularButton className="btn btn-ghost btn-sm" onClick={async () => say((await copyText(url)) ? common.copied : common.couldntCopy)}>{S.results.copyLink}</SpecularButton>
+                              <SpecularButton className="btn btn-ghost btn-sm" onClick={async () => sayCopy(await copyText(url), common.copied, common.couldntCopy)}>{S.results.copyLink}</SpecularButton>
                               {!d.blind && <SpecularButton className="btn btn-ghost btn-sm" onClick={() => openToken(token, "preview")}>{S.results.preview}</SpecularButton>}
                             </div>
                           </div>
@@ -414,10 +423,13 @@ export default function DrawPage() {
                       })}
                     </div>
                     <p className="hint">{S.results.weDontKeep}</p>
+                    {ask && <ConfirmAlert key={ask} title={S.results[`${ask}Ask`].title} description={S.results[`${ask}Ask`].text}
+                      confirmLabel={S.results[`${ask}Ask`].yes} cancelLabel={S.results.keep}
+                      onConfirm={ask === "redraw" ? redraw : resetDraw} onCancel={() => setAsk(null)} />}
                     <div className="nav-row" style={{ justifyContent: "flex-start" }}>
-                      <SpecularButton className="btn btn-ghost btn-sm" onClick={async () => say((await copyText(result.givers.map((g) => `${g.name}: ${linkFor(g.token)}`).join("\n\n"))) ? S.results.allCopied : common.couldntCopy)}>{S.results.copyAll}</SpecularButton>
+                      <SpecularButton className="btn btn-ghost btn-sm" onClick={async () => sayCopy(await copyText(result.givers.map((g) => `${g.name}: ${linkFor(g.token)}`).join("\n\n")), S.results.allCopied, common.couldntCopy)}>{S.results.copyAll}</SpecularButton>
                       {result.pairs && <SpecularButton className="btn btn-ghost btn-sm" onClick={() => setPeek(true)}>{S.results.showAll}</SpecularButton>}
-                      <SpecularButton className="btn btn-ghost btn-sm" onClick={() => { if (!window.confirm(S.results.redrawConfirm)) return; if (paid && PAYWALL_MODE === "live") openPaywall(); else runDraw(); }}>{S.results.redraw}</SpecularButton>
+                      <SpecularButton className="btn btn-ghost btn-sm" onClick={() => setAsk("redraw")}>{S.results.redraw}</SpecularButton>
                       <SpecularButton className="btn btn-ghost btn-sm" onClick={startAgain}>{S.results.startAgain}</SpecularButton>
                     </div>
                   </>
@@ -434,6 +446,9 @@ export default function DrawPage() {
                       ))}
                     </div>
                     {result.givers.every((g) => seen.includes(g.name)) && <p className="hint" role="status">{S.phone.allDone}</p>}
+                    {ask && <ConfirmAlert key={ask} title={S.results[`${ask}Ask`].title} description={S.results[`${ask}Ask`].text}
+                      confirmLabel={S.results[`${ask}Ask`].yes} cancelLabel={S.results.keep}
+                      onConfirm={ask === "redraw" ? redraw : resetDraw} onCancel={() => setAsk(null)} />}
                     <div className="nav-row" style={{ justifyContent: "flex-start" }}>
                       <SpecularButton className={`btn btn-sm ${result.givers.every((g) => seen.includes(g.name)) ? "btn-primary" : "btn-ghost"}`} onClick={startAgain}>{S.results.startAgain}</SpecularButton>
                     </div>
@@ -466,7 +481,7 @@ export default function DrawPage() {
               <p className="pass-code" aria-live="polite">{newCode.code}</p>
               <p className="sub">{S.pass.save(dayMonthYear(newCode.expiresAt))} {S.pass.once}</p>
               <div className="nav-row" style={{ justifyContent: "flex-start", marginTop: 14 }}>
-                <SpecularButton className="btn btn-ghost btn-sm" onClick={async () => say((await copyText(newCode.code)) ? S.pass.copied : common.couldntCopy)}>{S.pass.copy}</SpecularButton>
+                <SpecularButton className="btn btn-ghost btn-sm" onClick={async () => sayCopy(await copyText(newCode.code), S.pass.copied, common.couldntCopy)}>{S.pass.copy}</SpecularButton>
               </div>
               <div className="field"><label htmlFor="pass-email">{S.pass.emailLabel}</label>
                 <div className="chips-in">
@@ -474,7 +489,7 @@ export default function DrawPage() {
                   <SpecularButton className="btn btn-ghost" onClick={emailCode} disabled={payBusy || !passEmail}>{S.pass.send}</SpecularButton>
                 </div>
                 <span className="hint">{passSent ? S.pass.sent : S.pass.emailHint}</span></div>
-              <div className="err" role="alert">{payErr}</div>
+              <FormError>{payErr}</FormError>
               <div className="nav-row"><span /><SpecularButton className="btn btn-primary" onClick={() => drawWithPass(newCode.code)}>{S.pass.draw}</SpecularButton></div>
             </>
           ) : payView === "pass" ? (
@@ -485,7 +500,7 @@ export default function DrawPage() {
               <p className="sub">{S.pass.line}</p>
               <div className="field"><label htmlFor="pay-email">{S.paywall.email}</label>
                 <span className="pit"><input id="pay-email" className="in" type="email" autoComplete="email" value={payEmail} onChange={(e) => setPayEmail(e.target.value)} placeholder={S.paywall.emailPlaceholder} /></span><span className="hint">{S.paywall.emailHint}</span></div>
-              <div className="err" role="alert">{payErr}</div>
+              <FormError>{payErr}</FormError>
               <a className="hint" href="/terms#refunds" target="_blank" rel="noopener noreferrer">{S.paywall.refund}</a>
               <div className="nav-row"><SpecularButton className="btn btn-ghost" onClick={() => { setPayErr(""); setPayView("pay"); }}>{S.pass.back}</SpecularButton>
                 <SpecularButton className="btn btn-primary" onClick={buyPass} disabled={payBusy}>{S.pass.button}</SpecularButton></div>
@@ -520,7 +535,7 @@ export default function DrawPage() {
                     <span className="pit"><input id="pay-email" className="in" type="email" autoComplete="email" value={payEmail} onChange={(e) => setPayEmail(e.target.value)} placeholder={S.paywall.emailPlaceholder} /></span><span className="hint">{S.paywall.emailHint}</span></div>
                 </>
               )}
-              <div className="err" role="alert">{payErr}</div>
+              <FormError>{payErr}</FormError>
               {PAYWALL_MODE === "live" && (
                 <p className="hint pay-links">
                   {!pass && payView !== "enter" && <button type="button" className="gf-text-link" onClick={() => { setPayErr(""); setPayView("pass"); }}>{S.paywall.yearPass}</button>}
@@ -549,7 +564,7 @@ export default function DrawPage() {
         </div></div>
       )}
 
-      {toast && <div className="toast" role="status">{toast}</div>}
+      <Toast toast={toast} />
     </div>
   );
 }

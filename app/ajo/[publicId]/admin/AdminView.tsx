@@ -7,6 +7,9 @@ import { api, clockOffset, copyText, fragment } from "@/lib/ajo/client";
 import { ajo as A } from "@/lib/copy/ajo";
 import { common } from "@/lib/copy/common";
 import type { PublicGroup } from "@/lib/ajo/types";
+import { useToast } from "@/components/ui/toast";
+import FormError from "@/components/ui/form-error";
+import { Alert, IconInfo } from "@/components/ui/alert";
 
 type AdminData = { group: PublicGroup; canDraw: boolean; redrawUntil: string | null };
 const LIVE_SECONDS = 30;
@@ -21,8 +24,7 @@ export default function AdminView({ params }: { params: Promise<{ publicId: stri
   const [sowFrom, setSowFrom] = useState<number | null>(null);
   const [confirmRedraw, setConfirmRedraw] = useState(false);
   const [left, setLeft] = useState(0); // ms left in the redraw window
-  const [toast, setToast] = useState("");
-  const say = (t: string) => { setToast(t); setTimeout(() => setToast(""), 2400); };
+  const { toast, sayCopy } = useToast();
   const base = `/api/ajo/groups/${encodeURIComponent(publicId)}`;
 
   const take = useCallback((r: AdminData & { group: PublicGroup }) => { setOffset(clockOffset(r.group.serverNow)); setData(r); }, []);
@@ -95,7 +97,7 @@ export default function AdminView({ params }: { params: Promise<{ publicId: stri
                 <span><b>{A.admin.live}</b><span className="d">{A.admin.liveHelp}</span></span>
               </div>
             </div>
-            <div className="err" role="alert">{err}</div>
+            <FormError>{err}</FormError>
             <div className="nav-row">
               <SpecularButton className="btn btn-ghost" onClick={() => draw("live")} disabled={busy}>{A.admin.live}</SpecularButton>
               <SpecularButton className="btn btn-primary" onClick={() => draw("instant")} disabled={busy}>{busy ? A.admin.drawing : A.admin.now}</SpecularButton>
@@ -105,11 +107,11 @@ export default function AdminView({ params }: { params: Promise<{ publicId: stri
           <>
             <OrderView g={g} offset={offset} refresh={refresh} sowFrom={sowFrom}
               action={(t) => (
-                <SpecularButton className="btn btn-ghost btn-sm" onClick={async () => say((await copyText(A.announcement(t, pub))) ? A.admin.announced : common.couldntCopy)}>
+                <SpecularButton className="btn btn-ghost btn-sm" onClick={async () => sayCopy(await copyText(A.announcement(t, pub)), A.admin.announced, common.couldntCopy)}>
                   {A.admin.announce}
                 </SpecularButton>
               )} />
-            <div className="err" role="alert">{err}</div>
+            <FormError>{err}</FormError>
             {g.turns && (
               <div className="nav-row sched-acts" role="group" aria-label={A.schedule.actions}>
                 {data.redrawUntil && left > 0 && (
@@ -118,14 +120,14 @@ export default function AdminView({ params }: { params: Promise<{ publicId: stri
                   </SpecularButton>
                 )}
                 <ScheduleDownloads publicId={g.publicId} />
-                <SpecularButton className="btn btn-ghost btn-sm" onClick={async () => say((await copyText(pub)) ? A.admin.scheduleCopied : common.couldntCopy)}>{A.admin.shareSchedule}</SpecularButton>
+                <SpecularButton className="btn btn-ghost btn-sm" onClick={async () => sayCopy(await copyText(pub), A.admin.scheduleCopied, common.couldntCopy)}>{A.admin.shareSchedule}</SpecularButton>
                 <SpecularButton className="btn btn-ghost btn-sm" href={`/ajo/${g.publicId}`}>{A.admin.openSchedule}</SpecularButton>
               </div>
             )}
             {g.turns && !data.redrawUntil && g.draw?.mode === "instant" && <p className="hint">{A.admin.final}</p>}
           </>
         )}
-        <div className="notice">{NO_MONEY}</div>
+        <Alert role="note" variant="info" icon={<IconInfo />} className="notice-alert">{NO_MONEY}</Alert>
       </div>
 
       {confirmRedraw && (

@@ -3,9 +3,10 @@
 // a one-line "row" layout or a "complex" one with a title and description). Plain CSS
 // (.alert-* in globals.css) instead of Tailwind and class-variance-authority, and inline
 // icons (lucide shapes) instead of lucide-react, so nothing new is installed.
+// isNotification gives the floating toast look (Toast in toast.tsx).
 // Errors use role="alert" (read out at once); everything else role="status" (read out
 // politely), so screen readers hear each swap response without it interrupting them.
-import type { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, ReactNode, Ref } from "react";
 
 export type AlertVariant = "default" | "info" | "success" | "warning" | "error";
 
@@ -15,14 +16,17 @@ type AlertProps = HTMLAttributes<HTMLDivElement> & {
   icon?: ReactNode;
   action?: ReactNode;
   layout?: "row" | "complex";
+  /** A floating notification (the toast): a shadow and a width cap of 400px. */
+  isNotification?: boolean;
+  ref?: Ref<HTMLDivElement>;
 };
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 
-export function Alert({ variant = "default", size = "sm", icon, action, layout = "row", className, children, ...props }: AlertProps) {
+export function Alert({ variant = "default", size = "sm", icon, action, layout = "row", isNotification, className, children, ref, ...props }: AlertProps) {
   return (
-    <div role={variant === "error" ? "alert" : "status"} {...props}
-      className={cx("alert", `alert-${variant}`, `alert-${size}`, `alert-${layout}`, className)}>
+    <div ref={ref} role={variant === "error" ? "alert" : "status"} {...props}
+      className={cx("alert", `alert-${variant}`, `alert-${size}`, `alert-${layout}`, isNotification && "alert-note", className)}>
       {icon && <span className="alert-icon" aria-hidden="true">{icon}</span>}
       <div className="alert-body">{children}</div>
       {action && <div className="alert-action">{action}</div>}

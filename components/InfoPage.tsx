@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import StoreNav from "@/components/gifts/StoreNav";
 import { common } from "@/lib/copy/common";
+import { Alert, IconWarn } from "@/components/ui/alert";
 
 /** The frame for plain information pages (/vendors, /privacy, /terms): the store's top bar and policy layout. */
 export default function InfoPage({ children, draft }: { children: ReactNode; draft?: boolean }) {
@@ -9,7 +10,7 @@ export default function InfoPage({ children, draft }: { children: ReactNode; dra
       <StoreNav />
       <main className="store">
         <article className="gf-policy">
-          {draft && <div className="notice" role="note">{common.legalDraft}</div>}
+          {draft && <Alert role="note" variant="warning" icon={<IconWarn />} className="notice-alert">{common.legalDraft}</Alert>}
           {children}
         </article>
       </main>

@@ -81,10 +81,20 @@ export const santa = {
     allCopied: "All links copied",
     showAll: "Show all matches",
     redraw: "↻ Redraw",
-    redrawConfirm: "Redraw? Everyone's links will change.",
+    // The in-page "are you sure?" boxes (they replaced the browser's pop-ups).
+    redrawAsk: {
+      title: "Redraw everyone?",
+      text: "Everyone gets a new match and a new link. Any link you've already sent still shows the old match, so send the new ones.",
+      yes: "Redraw",
+    },
     circleFallback: "Your rules blocked a single circle, so we used a normal shuffle",
     startAgain: "Start a new draw",
-    startAgainConfirm: "Start a new draw? You'll go back to the first step, and these links won't show here again. Links you've already sent keep working.",
+    startAgainAsk: {
+      title: "Start a new draw?",
+      text: "You'll go back to the first step, and these links won't show here again. Links you've already sent keep working.",
+      yes: "Start again",
+    },
+    keep: "Cancel",
     /** The WhatsApp message each person gets with their link. */
     message: (name: string, event: string, link: string) =>
       `🎄 Hi ${name}, you're in "${event}" Secret Santa. Open your link to see who you're gifting. It's only for you, so don't forward it. ${link}`,
