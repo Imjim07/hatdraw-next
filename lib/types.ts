@@ -28,5 +28,12 @@ export type DrawRequest = {
 };
 
 export type DrawResponse =
-  | { ok: true; circle: boolean; demoUnlock: boolean; givers: { name: string; token: string }[]; pairs?: [string, string][]; pass?: { expiresAt: string; drawsLeft: number } }
-  | { ok: false; error: string; needsPayment?: boolean; code?: string; upgradeFrom?: string; extraKobo?: number };
+  | { ok: true; circle: boolean; givers: { name: string; token: string }[]; pairs?: [string, string][]; pass?: { expiresAt: string; drawsLeft: number } }
+  // error is a short code (DrawError); the page turns it into words (santa.apiErrors).
+  | { ok: false; error: DrawError; reference?: string; upgradeFrom?: string; extraKobo?: number; tier?: { id: string; label: string } };
+
+/** The draw and payment APIs' error codes. */
+export type DrawError =
+  | "invalid_request" | "no_name" | "too_few" | "too_many" | "rules_too_strict"
+  | "payment_required" | "payments_unavailable" | "payment_not_verified" | "payment_already_used" | "tier_upgrade"
+  | "pass_invalid" | "pass_too_big" | "server_error";

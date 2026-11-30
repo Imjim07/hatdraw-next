@@ -3,6 +3,30 @@
 // read, stored or logged here.
 import { createHmac, timingSafeEqual } from "node:crypto";
 
+/**
+ * Which Paystack keys this server has. The mode comes from the secret key itself, so there
+ * is no separate switch that could be left on "free". No key: "off".
+ */
+export const paystackMode = (): "live" | "test" | "off" => {
+  const sk = process.env.PAYSTACK_SECRET_KEY ?? "";
+  if (sk.startsWith("sk_live_")) return "live";
+  if (sk.startsWith("sk_test_")) return "test";
+  return "off";
+};
+
+/**
+ * Whether paid draws can be taken right now. Fails closed: with no keys, or with test keys
+ * on the production deploy, or a public key that doesn't match the secret key's mode,
+ * paid draws are refused (never given away).
+ */
+export function paymentsReady(): boolean {
+  const mode = paystackMode();
+  if (mode === "off") return false;
+  if (mode === "test" && process.env.VERCEL_ENV === "production") return false;
+  const pk = process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY ?? "";
+  return pk.startsWith(mode === "live" ? "pk_live_" : "pk_test_");
+}
+
 export type Verified = { reference: string; status: string; amountKobo: number; currency: string };
 
 /** Asks Paystack about a reference. Null if Paystack can't be reached or doesn't know it. */

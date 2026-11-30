@@ -79,7 +79,7 @@ Prices live in `PRICING` (`lib/config.ts`); `tierFor()` in `lib/pricing.ts` pick
 
 **Year pass** (₦15,000, 12 months, up to 25 draws of up to 500 people): bought the same way (`kind: "pass"`), then `/api/pass/issue` shows the code once (`KDR-XXXX-XXXX-XXXX-XXXX`); only its SHA-256 is stored. The buyer can email it to themselves (`/api/pass/email`; the address is used once and dropped). It's remembered on the phone (`localStorage` key `kdr-pass`). Lost code: `node scripts/reissue-pass.ts <Paystack reference>` prints a new one (same expiry and draws).
 
-Before `NEXT_PUBLIC_PAYWALL_MODE=live`: run the migrations, set `PAYSTACK_SECRET_KEY` and `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY`, add the webhook URL in Paystack, and test in Paystack test mode.
+Payments are on whenever `PAYSTACK_SECRET_KEY` and `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY` are a matching pair (`sk_live_`/`pk_live_` or `sk_test_`/`pk_test_`; `paymentsReady()` in `lib/paystack.ts`). Missing or mismatched keys, or test keys on the Production deploy, refuse paid draws with `payments_unavailable`. There is no free mode. A paid reference is kept on the phone (`kdr-pending-ref`) until its draw succeeds, so a closed tab can "Finish the draw" without paying again.
 
 ## Known gaps (next steps)
 

@@ -49,10 +49,8 @@ export const PRICING = {
 /** The most people one draw can have (the top tier's ceiling). */
 export const MAX_PEOPLE = PRICING.TIERS[PRICING.TIERS.length - 1].max;
 
-// "demo": big draws unlock without payment (shows a notice)
-// "live": big draws need a verified Paystack payment
-export const PAYWALL_MODE: "demo" | "live" =
-  process.env.NEXT_PUBLIC_PAYWALL_MODE === "live" ? "live" : "demo";
+// Paid draws: whether payments are on is decided on the server from the Paystack keys
+// (paystackMode() and paymentsReady() in lib/paystack.ts). There is no switch that unlocks paid draws for free.
 
 export const naira = (n: number | string) =>
   "₦" + Number(n).toLocaleString("en-NG");

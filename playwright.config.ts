@@ -11,7 +11,7 @@ const ENV = {
   AJO_STORE: "memory", CRON_SECRET: "e2e-cron-secret", DRAW_SECRET: "e2e-only-draw-secret",
   NEXT_PUBLIC_SITE_URL: `http://localhost:${PORT}`, NEXT_PUBLIC_KADARA_WHATSAPP: "10000000009", LEGAL_REVIEWED: "false",
   // Hermetic: blank anything .env.local might set, so the in-memory stores and outbox are used.
-  SUPABASE_URL: "", SUPABASE_SERVICE_ROLE_KEY: "", SUPABASE_ANON_KEY: "", RESEND_API_KEY: "", PAYSTACK_SECRET_KEY: "", NEXT_PUBLIC_PAYWALL_MODE: "demo",
+  SUPABASE_URL: "", SUPABASE_SERVICE_ROLE_KEY: "", SUPABASE_ANON_KEY: "", RESEND_API_KEY: "", PAYSTACK_SECRET_KEY: "", NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY: "",
 };
 export default defineConfig({
   testDir: "e2e",

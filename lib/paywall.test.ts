@@ -26,7 +26,7 @@ async function draw(people: number, extra: object) {
 }
 
 beforeEach(() => {
-  vi.stubEnv("NEXT_PUBLIC_PAYWALL_MODE", "live"); vi.stubEnv("PAYSTACK_SECRET_KEY", "sk_test_x");
+  vi.stubEnv("PAYSTACK_SECRET_KEY", "sk_test_x"); vi.stubEnv("NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY", "pk_test_x"); vi.stubEnv("VERCEL_ENV", "");
   vi.stubEnv("SUPABASE_URL", ""); vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", ""); vi.stubEnv("DRAW_SECRET", "test-draw-secret");
   resetMemoryPayments(); paidKobo.clear(); fakePaystack();
 });
@@ -50,7 +50,7 @@ describe("paying for one draw", () => {
     paidKobo.set(p.reference, 150_000);
     const r = await draw(60, { reference: p.reference });
     expect(r.status).toBe(402);
-    expect(r.body).toMatchObject({ ok: false, code: "tier_upgrade", upgradeFrom: p.reference, extraKobo: 600_000 });
+    expect(r.body).toMatchObject({ ok: false, error: "tier_upgrade", upgradeFrom: p.reference, extraKobo: 600_000 });
     expect(memoryPayments().pay.get(p.reference)!.status).toBe("paid"); // not used up
 
     // Paying the difference unlocks it.
@@ -66,7 +66,7 @@ describe("paying for one draw", () => {
     const p = await startPayment({ kind: "draw", peopleCount: 60 });
     if (!p.ok) throw new Error("start failed");
     paidKobo.set(p.reference, 150_000); // someone paid ₦1,500 against a ₦7,500 reference
-    expect((await draw(60, { reference: p.reference })).body.code).toBe("payment_pending");
+    expect((await draw(60, { reference: p.reference })).body).toMatchObject({ error: "payment_not_verified", reference: p.reference });
   });
 
   it("one reference unlocks one draw", async () => {
@@ -76,8 +76,8 @@ describe("paying for one draw", () => {
     paidKobo.set(p.reference, 150_000);
     expect((await draw(20, { reference: p.reference })).status).toBe(200);
     const again = await draw(20, { reference: p.reference });
-    expect(again.status).toBe(402);
-    expect(again.body.code).toBe("payment_used");
+    expect(again.status).toBe(409);
+    expect(again.body.error).toBe("payment_already_used");
   });
 
   it("a draw that fails on our side leaves the reference usable", async () => {
@@ -96,7 +96,96 @@ describe("paying for one draw", () => {
 
   it("an unknown reference unlocks nothing", async () => {
     expect((await draw(20, { reference: "KDR-AAAAAAAAAA" })).status).toBe(402);
-    expect((await draw(20, {})).status).toBe(402);
+    const none = await draw(20, {});
+    expect(none.status).toBe(402);
+    expect(none.body.error).toBe("payment_required");
+  });
+
+  it("a payment in the wrong currency, or that didn't succeed, never counts", async () => {
+    const { startPayment } = await import("./paywall");
+    const { paidExactly } = await import("./paystack");
+    expect(paidExactly({ reference: "R", status: "success", currency: "USD", amountKobo: 150_000 }, 150_000)).toBe(false);
+    expect(paidExactly({ reference: "R", status: "failed", currency: "NGN", amountKobo: 150_000 }, 150_000)).toBe(false);
+    expect(paidExactly({ reference: "R", status: "success", currency: "NGN", amountKobo: 150_000 }, 150_000)).toBe(true);
+    const p = await startPayment({ kind: "draw", peopleCount: 20 });
+    if (!p.ok) throw new Error("start failed");
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ status: true, data: { status: "success", currency: "USD", amount: 150_000 } })));
+    expect((await draw(20, { reference: p.reference })).status).toBe(402);
+  });
+
+  it("two requests at once can't both use one payment", async () => {
+    const { startPayment } = await import("./paywall");
+    const p = await startPayment({ kind: "draw", peopleCount: 20 });
+    if (!p.ok) throw new Error("start failed");
+    paidKobo.set(p.reference, 150_000);
+    const POST = await drawRoute();
+    const req = () => POST(new Request("https://x.test/api/draw", { method: "POST", body: JSON.stringify({ event: { name: "Office" }, people: names(20), ex: [], circle: false, blind: true, reference: p.reference }) }));
+    const statuses = (await Promise.all([req(), req(), req()])).map((r) => r.status).sort();
+    expect(statuses).toEqual([200, 409, 409]);
+  });
+
+  it("3 to 15 people never call Paystack or read the payments table", async () => {
+    const spy = vi.fn(async () => new Response("{}"));
+    vi.stubGlobal("fetch", spy);
+    vi.stubEnv("PAYSTACK_SECRET_KEY", ""); // even with payments off
+    for (const n of [3, 15]) expect((await draw(n, {})).status).toBe(200);
+    expect(spy).not.toHaveBeenCalled();
+    expect(memoryPayments().pay.size).toBe(0);
+  });
+});
+
+describe("payments switched off fail closed", () => {
+  it("no Paystack keys: paid draws are refused, never free", async () => {
+    vi.stubEnv("PAYSTACK_SECRET_KEY", "");
+    const r = await draw(16, {});
+    expect(r.status).toBe(503);
+    expect(r.body.error).toBe("payments_unavailable");
+    const { POST } = await import("@/app/api/pay/start/route");
+    const s = await POST(new Request("https://x.test/api/pay/start", { method: "POST", body: JSON.stringify({ kind: "draw", peopleCount: 16 }) }));
+    expect(s.status).toBe(503);
+    expect(await s.json()).toMatchObject({ error: "payments_unavailable" });
+  });
+
+  it("test keys on the production deploy are refused", async () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    expect((await draw(16, { reference: "KDR-AAAAAAAAAA" })).status).toBe(503);
+  });
+
+  it("works out the mode from the secret key", async () => {
+    const { paystackMode } = await import("./paystack");
+    vi.stubEnv("PAYSTACK_SECRET_KEY", "sk_live_abc"); expect(paystackMode()).toBe("live");
+    vi.stubEnv("PAYSTACK_SECRET_KEY", "sk_test_abc"); expect(paystackMode()).toBe("test");
+    vi.stubEnv("PAYSTACK_SECRET_KEY", ""); expect(paystackMode()).toBe("off");
+  });
+
+  it("a live secret key with a test public key is refused", async () => {
+    vi.stubEnv("PAYSTACK_SECRET_KEY", "sk_live_abc"); vi.stubEnv("NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY", "pk_test_abc");
+    const { paymentsReady } = await import("./paystack");
+    expect(paymentsReady()).toBe(false);
+  });
+});
+
+describe("prices", () => {
+  it("15 free, 16 and 50 Mid, 51 and 500 Big, 501 refused", async () => {
+    const { tierFor } = await import("./pricing");
+    expect(tierFor(15)).toBeNull();
+    expect(tierFor(16)?.id).toBe("mid"); expect(tierFor(50)?.id).toBe("mid");
+    expect(tierFor(51)?.id).toBe("big"); expect(tierFor(500)?.id).toBe("big");
+    expect(() => tierFor(501)).toThrow();
+    expect((await draw(501, {})).body.error).toBe("too_many");
+  });
+});
+
+describe("no demo anywhere", () => {
+  it("the word demo is in no user-facing copy, the draw and payment APIs, or the paywall", async () => {
+    const { readFileSync, readdirSync } = await import("node:fs");
+    const files = [
+      ...readdirSync("lib/copy").filter((f) => f.endsWith(".ts")).map((f) => `lib/copy/${f}`),
+      "app/api/draw/route.ts", "app/api/pay/start/route.ts", "app/api/paystack/webhook/route.ts",
+      "app/api/pass/issue/route.ts", "app/api/pass/status/route.ts", "app/api/pass/email/route.ts",
+      "app/draw/page.tsx", "lib/paywall.ts", "lib/paystack.ts", "lib/config.ts",
+    ];
+    for (const f of files) expect(readFileSync(f, "utf8"), f).not.toMatch(/demo/i);
   });
 });
 
@@ -127,12 +216,12 @@ describe("Year pass", () => {
     }
     const r26 = await draw(30, { passCode: code });
     expect(r26.status).toBe(403);
-    expect(r26.body.code).toBe("pass_invalid");
+    expect(r26.body.error).toBe("pass_invalid");
   });
 
   it("is refused once expired", async () => {
     const { code } = await buyPass(new Date(Date.now() - 366 * DAY));
-    expect((await draw(30, { passCode: code })).body.code).toBe("pass_invalid");
+    expect((await draw(30, { passCode: code })).body.error).toBe("pass_invalid");
   });
 
   it("refuses a wrong code with the same answer as an expired one", async () => {
@@ -184,6 +273,17 @@ describe("Paystack webhook", () => {
     expect(memoryPayments().pay.get(p.reference)!.status).toBe("paid");
     expect(memoryPayments().pass).toHaveLength(1); // the pass exists; its code comes from support or the buyer's screen
     expect(JSON.stringify(memoryPayments())).not.toContain("x@example.com");
+  });
+
+  it("ignores the same event sent twice", async () => {
+    const { startPayment } = await import("./paywall");
+    const p = await startPayment({ kind: "pass" });
+    if (!p.ok) throw new Error("start failed");
+    const body = JSON.stringify({ event: "charge.success", data: { reference: p.reference, amount: p.amountKobo, currency: "NGN", status: "success" } });
+    expect((await hook(body, sign(body))).status).toBe(200);
+    expect((await hook(body, sign(body))).status).toBe(200);
+    expect(memoryPayments().pay.get(p.reference)!.status).toBe("paid");
+    expect(memoryPayments().pass).toHaveLength(1);
   });
 
   it("ignores a payment of the wrong amount", async () => {

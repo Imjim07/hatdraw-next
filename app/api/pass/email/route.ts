@@ -15,11 +15,11 @@ export async function POST(req: Request) {
   try { raw = await req.json(); } catch { /* checked below */ }
   const email = String(raw.email ?? "").trim().slice(0, 254);
   const code = normalisePassCode(String(raw.code ?? ""));
-  if (!EMAIL.test(email)) return json({ ok: false, error: santa.pass.badEmail }, 400);
+  if (!EMAIL.test(email)) return json({ ok: false, error: "bad_email" }, 400);
   const status = code ? await passStatus(code).catch(() => null) : null;
-  if (!code || !status || !status.ok) return json({ ok: false, error: santa.paywall.passInvalid }, 403);
+  if (!code || !status || !status.ok) return json({ ok: false, error: "pass_invalid" }, 403);
   const site = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || new URL(req.url).origin;
   const date = dayMonthYear(status.expiresAt);
   const sent = await sendEmail({ to: email, subject: santa.pass.emailSubject, text: santa.pass.emailBody(code, date, site), html: passHtml({ site, code, date }) });
-  return sent ? json({ ok: true }) : json({ ok: false, error: santa.pass.sendFailed }, 502);
+  return sent ? json({ ok: true }) : json({ ok: false, error: "send_failed" }, 502);
 }

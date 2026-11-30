@@ -12,7 +12,7 @@ import DatePicker from "@/components/ui/DatePicker";
 import Select from "@/components/ui/select";
 import { serifName } from "@/lib/marks";
 import { burst } from "@/components/Ambient";
-import { PRICING, PAYWALL_MODE, dayMonthYear, mailto, naira, waLink } from "@/lib/config";
+import { PRICING, dayMonthYear, mailto, naira, waLink } from "@/lib/config";
 import { tierFor } from "@/lib/pricing";
 import { common } from "@/lib/copy/common";
 import { santa as S } from "@/lib/copy/santa";
@@ -28,8 +28,16 @@ type Result = Extract<DrawResponse, { ok: true }>;
 const DRAFT_KEY = "hd-draft-v2";
 /** A Year pass code remembered on this phone, so the organiser doesn't retype it. */
 const PASS_KEY = "kdr-pass";
+/** A paid draw's reference, kept until its draw succeeds, so a closed tab can still finish it. */
+const PENDING_KEY = "kdr-pending-ref";
+/** An API error code in words (santa.apiErrors), with the payment reference where it matters. */
+const words = (code: string | undefined, ref?: string) => {
+  const w = code ? S.apiErrors[code] : undefined;
+  return typeof w === "function" ? w(ref) : w ?? S.errors.server;
+};
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** What the server quoted: the amount and reference it made (or, for an upgrade, the payment it tops up). */
-type Quote = { reference: string; amountKobo: number; upgradeFrom?: string; message?: string };
+type Quote = { reference: string; amountKobo: number; publicKey: string; upgradeFrom?: string; message?: string };
 async function postJson(path: string, body: object) {
   try {
     const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -84,9 +92,20 @@ export default function DrawPage() {
   const [payRef, setPayRef] = useState("");
   // The paywall. The price always comes from the server (/api/pay/start); this only shows it.
   const [quote, setQuote] = useState<Quote | null>(null);
-  const [payView, setPayView] = useState<"pay" | "pass" | "code" | "enter">("pay");
+  const [payView, setPayView] = useState<"pay" | "pass" | "code" | "enter" | "ref">("pay");
   const [payBusy, setPayBusy] = useState(false);
   const [payErr, setPayErr] = useState("");
+  // "opening": loading Paystack; the draw screen says "Confirming your payment…" for a paid draw.
+  const [opening, setOpening] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  // The reference behind the error on the rules step (shown with a Copy button for support).
+  const [errRef, setErrRef] = useState("");
+  // A paid reference whose draw never finished (this browser only).
+  const [resumeRef, setResumeRef] = useState("");
+  const [refIn, setRefIn] = useState("");
+  const [passEmailed, setPassEmailed] = useState(false);
+  // The server couldn't give a price (payments unavailable, or no connection): stop saying "Getting your price…".
+  const [quoteFailed, setQuoteFailed] = useState(false);
   const [pass, setPass] = useState<{ code: string; expiresAt: string; drawsLeft: number } | null>(null);
   const [newCode, setNewCode] = useState<{ code: string; expiresAt: string } | null>(null);
   const [codeIn, setCodeIn] = useState("");
@@ -147,67 +166,104 @@ export default function DrawPage() {
       else try { localStorage.removeItem(PASS_KEY); } catch {}
     });
   }, []);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only value, read once after hydration
+    try { setResumeRef(localStorage.getItem(PENDING_KEY) || ""); } catch {}
+  }, []);
+  // A payment problem lands below the fold on a phone: bring it (and its reference) into view.
+  useEffect(() => {
+    if (!errRef) return;
+    const t = setTimeout(() => document.querySelector(".form-error")?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }), 400);
+    return () => clearTimeout(t);
+  }, [errRef]);
+  const keepPending = (ref: string) => {
+    setResumeRef(ref);
+    try { if (ref) localStorage.setItem(PENDING_KEY, ref); else localStorage.removeItem(PENDING_KEY); } catch {}
+  };
   const keepPass = (p: { code: string; expiresAt: string; drawsLeft: number } | null) => {
     setPass(p);
     try { if (p) localStorage.setItem(PASS_KEY, p.code); else localStorage.removeItem(PASS_KEY); } catch {}
   };
 
-  async function runDraw(opts: { reference?: string; passCode?: string } = {}) {
-    const { reference, passCode } = opts;
-    setErr(""); setDrawing(true); setResult(null); setSeen([]); go(3);
-    const minWait = new Promise((r) => setTimeout(r, 2000)); // long enough to see the shake
+  /**
+   * Runs the draw on the server. `justPaid`: Paystack has just said yes, so if the server
+   * can't confirm the payment yet it tries again a few times before saying so.
+   */
+  async function runDraw(opts: { reference?: string; passCode?: string; justPaid?: boolean } = {}) {
+    const { reference, passCode, justPaid } = opts;
+    setErr(""); setErrRef(""); setDrawing(true); setConfirming(!!reference); setResult(null); setSeen([]); go(3);
+    const minWait = wait(2000); // long enough to see the shake
+    const body = JSON.stringify({ event: d.ev, people: d.people, ex: d.ex, circle: d.circle, blind: d.blind, reference, passCode });
+    let res: Response | null = null, j: DrawResponse | null = null;
     try {
-      const res = await fetch("/api/draw", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ event: d.ev, people: d.people, ex: d.ex, circle: d.circle, blind: d.blind, reference, passCode }),
-      });
-      const j: DrawResponse = await res.json();
+      for (let i = 0; ; i++) {
+        try {
+          res = await fetch("/api/draw", { method: "POST", headers: { "Content-Type": "application/json" }, body });
+        } catch {
+          // Only a failed fetch means the connection: anything the server answers is said as it is.
+          await minWait; setStep(2); setErr(S.errors.network); if (reference) setErrRef(reference);
+          return;
+        }
+        try { j = await res.json(); } catch { j = null; }
+        if (justPaid && j && !j.ok && j.error === "payment_not_verified" && i < 4) { await wait(2500); continue; }
+        break;
+      }
       await minWait;
-      if (!j.ok) {
-        setStep(2); setErr(j.error);
-        if (j.code === "pass_invalid") keepPass(null);
-        if (j.code === "tier_upgrade" && j.upgradeFrom) {
+      if (!j || !j.ok) {
+        const code = j && !j.ok ? j.error : "server_error";
+        console.warn("[draw]", res.status, code);
+        setStep(2);
+        const ref = (j && !j.ok && j.reference) || reference || "";
+        if (j && !j.ok && j.error === "tier_upgrade" && j.upgradeFrom) {
           // Names were added after paying: offer to pay the difference.
-          setQuote({ reference: "", amountKobo: j.extraKobo ?? 0, upgradeFrom: j.upgradeFrom, message: j.error });
+          const msg = S.paywall.upgrade(n, j.tier?.label ?? "", (j.extraKobo ?? 0) / 100);
+          setErr(msg);
+          setQuote({ reference: "", amountKobo: j.extraKobo ?? 0, publicKey: "", upgradeFrom: j.upgradeFrom, message: msg });
           setPayView("pay"); setPayErr(""); setPayOpen(true);
-        } else if (j.needsPayment) openPaywall();
+          return;
+        }
+        setErr(words(code, ref));
+        if (ref && code !== "payment_already_used") setErrRef(ref);
+        if (code === "payment_already_used") keepPending("");
+        if (code === "pass_invalid") keepPass(null);
+        if (code === "payment_required") openPaywall();
         return;
       }
-      setResult(j); burst();
+      setResult(j); burst(); keepPending("");
       if (j.pass && pass) keepPass({ ...pass, expiresAt: j.pass.expiresAt, drawsLeft: j.pass.drawsLeft });
       if (d.circle && !j.circle) say(S.results.circleFallback, "info");
-    } catch {
-      await minWait; setStep(2); setErr(S.errors.network);
-    } finally { setDrawing(false); }
+    } finally { setDrawing(false); setConfirming(false); }
   }
 
   const shake = () => { if (paid) openPaywall(); else runDraw(); };
 
   function openPaywall() {
     setPayErr(""); setPayView("pay"); setQuote(null); setPayOpen(true);
-    if (PAYWALL_MODE === "live" && !pass) quoteDraw();
+    if (!pass) quoteDraw();
   }
   async function quoteDraw(upgradeFrom?: string): Promise<Quote | null> {
-    setPayBusy(true);
+    setPayBusy(true); setQuoteFailed(false);
     const j = await postJson("/api/pay/start", { kind: "draw", peopleCount: n, upgradeFrom });
     setPayBusy(false);
-    if (!j?.ok) { setPayErr(j?.error ?? S.errors.network); return null; }
-    const q: Quote = { reference: j.reference, amountKobo: j.amountKobo, upgradeFrom, message: upgradeFrom ? quote?.message : undefined };
+    if (!j?.ok) { setPayErr(j ? words(j.error) : S.errors.network); setQuoteFailed(true); return null; }
+    const q: Quote = { reference: j.reference, amountKobo: j.amountKobo, publicKey: j.publicKey, upgradeFrom, message: upgradeFrom ? quote?.message : undefined };
     setQuote(q);
     return q;
   }
   /** Opens Paystack for an amount and reference the server made. */
-  async function paystack(reference: string, amountKobo: number, onPaid: () => void) {
+  async function paystack(reference: string, amountKobo: number, publicKey: string, onPaid: () => void) {
     if (!/^\S+@\S+\.\S+$/.test(payEmail)) { setPayErr(S.paywall.badEmail); return; }
-    setPayErr("");
+    setPayErr(""); setOpening(true);
     try {
       await loadPaystack();
       new window.PaystackPop!().newTransaction({
-        key: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY, email: payEmail, amount: amountKobo, currency: "NGN", reference,
-        onSuccess: () => { setPayRef(reference); onPaid(); },
-        onCancel: () => say(S.paywall.cancelled, "info"),
+        key: publicKey, email: payEmail, amount: amountKobo, currency: "NGN", reference,
+        onLoad: () => setOpening(false),
+        onSuccess: () => { setOpening(false); setPayRef(reference); onPaid(); },
+        onCancel: () => setOpening(false), // closed without paying: nothing to say
+        onError: () => { setOpening(false); setPayErr(S.paywall.paystackFailed); },
       });
-    } catch { say(S.paywall.paystackFailed, "error"); }
+    } catch { setOpening(false); setPayErr(S.paywall.paystackFailed); }
   }
 
   // Back to the first step with an empty wizard. The drawn links aren't kept anywhere, so
@@ -219,7 +275,7 @@ export default function DrawPage() {
     if (!allSeen) { setAsk("startAgain"); return; }
     resetDraw();
   };
-  const redraw = () => { setAsk(null); if (paid && PAYWALL_MODE === "live") openPaywall(); else runDraw(); };
+  const redraw = () => { setAsk(null); if (paid) openPaywall(); else runDraw(); };
   const resetDraw = () => {
     setAsk(null);
     const fresh = blankDraft();
@@ -229,11 +285,12 @@ export default function DrawPage() {
   };
 
   async function pay() {
-    if (PAYWALL_MODE !== "live") { setPayOpen(false); runDraw(); return; }
     // An upgrade gets its own reference (for the difference) only when the organiser chooses to pay.
     const q = quote?.upgradeFrom && !quote.reference ? await quoteDraw(quote.upgradeFrom) : quote;
     if (!q?.reference) return;
-    paystack(q.reference, q.amountKobo, () => { setPayOpen(false); runDraw({ reference: q.reference }); });
+    // Kept until the draw succeeds: if this tab closes now, the names (the draft) and this
+    // reference are still here, and "Finish the draw" runs it without paying again.
+    paystack(q.reference, q.amountKobo, q.publicKey, () => { keepPending(q.reference); setPayOpen(false); runDraw({ reference: q.reference, justPaid: true }); });
   }
   function drawWithPass(code = pass?.code) { if (!code) return; setPayOpen(false); runDraw({ passCode: code }); }
 
@@ -241,16 +298,18 @@ export default function DrawPage() {
     setPayBusy(true); setPayErr("");
     const j = await postJson("/api/pay/start", { kind: "pass" });
     setPayBusy(false);
-    if (!j?.ok) { setPayErr(j?.error ?? S.errors.network); return; }
-    paystack(j.reference, j.amountKobo, async () => {
+    if (!j?.ok) { setPayErr(j ? words(j.error) : S.errors.network); return; }
+    paystack(j.reference, j.amountKobo, j.publicKey, async () => {
       setPayBusy(true);
       // Paystack may take a moment to confirm; try a few times.
       let r: Awaited<ReturnType<typeof postJson>> = null;
-      for (let i = 0; i < 5; i++) { r = await postJson("/api/pass/issue", { reference: j.reference }); if (r?.ok || r?.code !== "payment_pending") break; await new Promise((ok) => setTimeout(ok, 2000)); }
+      for (let i = 0; i < 5; i++) { r = await postJson("/api/pass/issue", { reference: j.reference }); if (r?.ok || r?.error !== "payment_not_verified") break; await wait(2000); }
       setPayBusy(false);
-      if (!r?.ok) { setPayErr(r?.error ?? S.pass.issueFailed); return; }
-      setNewCode({ code: r.code, expiresAt: r.expiresAt }); setPassSent(false); setPayView("code");
+      if (!r?.ok) { setPayErr(r?.error === "already_issued" ? words("already_issued") : words("payment_not_verified", j.reference)); setPayRef(j.reference); return; }
+      setNewCode({ code: r.code, expiresAt: r.expiresAt }); setPassSent(false); setPassEmailed(false); setPayView("code");
       keepPass({ code: r.code, expiresAt: r.expiresAt, drawsLeft: r.drawsLeft });
+      // Email the code to the address they paid with: sent, then dropped (never stored).
+      postJson("/api/pass/email", { code: r.code, email: payEmail }).then((e) => setPassEmailed(!!e?.ok));
     });
   }
   async function useCode() {
@@ -266,7 +325,7 @@ export default function DrawPage() {
     setPayBusy(true); setPayErr("");
     const j = await postJson("/api/pass/email", { code: newCode.code, email: passEmail });
     setPayBusy(false);
-    if (j?.ok) { setPassSent(true); setPassEmail(""); } else setPayErr(j?.error ?? S.pass.sendFailed);
+    if (j?.ok) { setPassSent(true); setPassEmail(""); } else setPayErr(j ? words(j.error) : S.errors.network);
   }
 
   const linkFor = (token: string) => `${window.location.origin}/r#${token}`;
@@ -293,6 +352,12 @@ export default function DrawPage() {
       <main className="app">
         {step === 0 && <DrawKindSwitch current="gift" />}
         <Stepper steps={STEPS} current={step} />
+        {resumeRef && step < 3 && paid && (
+          <Alert variant="info" icon={<IconInfo />} className="notice-alert" style={{ marginBottom: 16 }}
+            action={<SpecularButton className="btn btn-primary btn-sm" onClick={() => runDraw({ reference: resumeRef })}>{S.paywall.finish}</SpecularButton>}>
+            {S.paywall.resume}
+          </Alert>
+        )}
 
         {step === 0 && (
           <div className="panel rise">
@@ -376,7 +441,11 @@ export default function DrawPage() {
               </div>
             </div>
             <FormError>{err}</FormError>
-            {paid && PAYWALL_MODE === "live" && err && <a className="hint" href={mailto(S.paywall.support, S.paywall.problemSubject(payRef))}>{S.paywall.problem}</a>}
+            {err && errRef && (
+              <p className="hint pay-ref">{S.paywall.refLabel}: <b>{errRef}</b>{" "}
+                <button type="button" className="gf-text-link" onClick={async () => sayCopy(await copyText(errRef), S.paywall.refCopied, common.couldntCopy)}>{S.paywall.copyRef}</button>{" · "}
+                <a className="gf-text-link" href={mailto(S.paywall.support, S.paywall.problemSubject(errRef))}>{S.paywall.problem}</a></p>
+            )}
             <div className="nav-row"><SpecularButton className="btn btn-ghost" onClick={() => go(1)}>{common.back}</SpecularButton>
               <SpecularButton className="btn btn-primary" onClick={shake} disabled={drawing}>{drawing ? S.shaking.heading : paid && tierNow && !pass ? S.step3.buttonPaid(tierNow.price) : S.step3.button}</SpecularButton></div>
           </div>
@@ -387,7 +456,7 @@ export default function DrawPage() {
             {drawing || !result ? (
               <div className="drum" role="status">
                 <Shekere names={d.people} maxLabeled={0} beadsFromNames shakeOnTap={false} shaking={drawing} vigour="strong" />
-                <div><div className="big">{S.shaking.heading}</div><p className="hint">{S.shaking.helper}</p></div>
+                <div><div className="big">{S.shaking.heading}</div><p className="hint">{confirming ? S.paywall.confirming : S.shaking.helper}</p></div>
               </div>
             ) : (
               <>
@@ -397,7 +466,6 @@ export default function DrawPage() {
                   {[d.ev.name, d.ev.budget && S.results.budget(d.ev.budget), d.ev.date].filter(Boolean).map((b) => <span key={String(b)}>{b}</span>)}
                   {d.ev.where && <span><i className="tint-ico where-ico" aria-hidden="true" />{d.ev.where}</span>}
                 </div>
-                {result.demoUnlock && <Alert role="note" variant="info" icon={<IconInfo />} className="notice-alert">{S.results.demo}</Alert>}
                 <div className="tabs" role="tablist">
                   <button role="tab" aria-selected={tab === "links"} className={tab === "links" ? "on" : ""} onClick={() => setTab("links")}>{S.results.tabLinks}</button>
                   <button role="tab" aria-selected={tab === "phone"} className={tab === "phone" ? "on" : ""} onClick={() => setTab("phone")}>{S.results.tabPhone}</button>
@@ -488,7 +556,7 @@ export default function DrawPage() {
                   <span className="pit"><input id="pass-email" className="in" type="email" autoComplete="email" value={passEmail} onChange={(e) => setPassEmail(e.target.value)} placeholder={S.pass.emailPlaceholder} /></span>
                   <SpecularButton className="btn btn-ghost" onClick={emailCode} disabled={payBusy || !passEmail}>{S.pass.send}</SpecularButton>
                 </div>
-                <span className="hint">{passSent ? S.pass.sent : S.pass.emailHint}</span></div>
+                <span className="hint">{passSent ? S.pass.sent : passEmailed ? S.pass.emailed : S.pass.emailHint}</span></div>
               <FormError>{payErr}</FormError>
               <div className="nav-row"><span /><SpecularButton className="btn btn-primary" onClick={() => drawWithPass(newCode.code)}>{S.pass.draw}</SpecularButton></div>
             </>
@@ -503,24 +571,25 @@ export default function DrawPage() {
               <FormError>{payErr}</FormError>
               <a className="hint" href="/terms#refunds" target="_blank" rel="noopener noreferrer">{S.paywall.refund}</a>
               <div className="nav-row"><SpecularButton className="btn btn-ghost" onClick={() => { setPayErr(""); setPayView("pay"); }}>{S.pass.back}</SpecularButton>
-                <SpecularButton className="btn btn-primary" onClick={buyPass} disabled={payBusy}>{S.pass.button}</SpecularButton></div>
+                <SpecularButton className="btn btn-primary" onClick={buyPass} disabled={payBusy || opening}>{opening ? S.paywall.opening : S.pass.button}</SpecularButton></div>
             </>
           ) : (
             <>
               <div className="eyebrow">{tierNow?.label}</div>
               <h2 id="pay-title" style={{ fontSize: "1.8rem" }}>{S.paywall.heading(n)}</h2>
-              {PAYWALL_MODE !== "live" ? (
-                <>
-                  {tierNow && <p className="sub">{S.paywall.line(n, tierNow.price)}</p>}
-                  <p className="hint">{S.paywall.demo}</p>
-                </>
-              ) : pass && payView !== "enter" ? (
+              {pass && payView !== "enter" && payView !== "ref" ? (
                 <>
                   {/* A Year pass on this phone: no payment needed */}
                   <p className="sub">{S.paywall.passActive(dayMonthYear(pass.expiresAt), pass.drawsLeft)}</p>
                   {n > PRICING.YEAR_PASS.maxPeople && <p className="hint">{S.paywall.passTooBig}</p>}
                   <button type="button" className="gf-text-link" onClick={() => { keepPass(null); quoteDraw(); }}>{S.paywall.forget}</button>
                 </>
+              ) : payView === "ref" ? (
+                <div className="field"><label htmlFor="pay-ref">{S.paywall.refLabel}</label>
+                  <div className="chips-in">
+                    <span className="pit"><input id="pay-ref" className="in" autoCapitalize="characters" autoComplete="off" spellCheck={false} value={refIn} onChange={(e) => setRefIn(e.target.value)} placeholder={S.paywall.refPlaceholder} /></span>
+                    <SpecularButton className="btn btn-primary" onClick={() => { const r = refIn.trim().toUpperCase(); setPayOpen(false); runDraw({ reference: r }); }} disabled={!refIn.trim()}>{S.paywall.finish}</SpecularButton>
+                  </div></div>
               ) : payView === "enter" ? (
                 <div className="field"><label htmlFor="pass-code">{S.paywall.codeLabel}</label>
                   <div className="chips-in">
@@ -530,26 +599,24 @@ export default function DrawPage() {
               ) : (
                 <>
                   <p className="sub">{quote?.message ?? (tierNow ? S.paywall.line(n, tierNow.price) : "")}</p>
-                  <div className="amt" style={{ margin: "18px 0 6px" }}><strong>{quote?.amountKobo ? naira(quote.amountKobo / 100) : S.paywall.preparing}</strong>{quote?.amountKobo ? <small>{S.paywall.oneOff}</small> : null}</div>
+                  <div className="amt" style={{ margin: "18px 0 6px" }}><strong>{quote?.amountKobo ? naira(quote.amountKobo / 100) : quoteFailed && tierNow ? naira(tierNow.price) : S.paywall.preparing}</strong>{quote?.amountKobo ? <small>{S.paywall.oneOff}</small> : null}</div>
                   <div className="field"><label htmlFor="pay-email">{S.paywall.email}</label>
                     <span className="pit"><input id="pay-email" className="in" type="email" autoComplete="email" value={payEmail} onChange={(e) => setPayEmail(e.target.value)} placeholder={S.paywall.emailPlaceholder} /></span><span className="hint">{S.paywall.emailHint}</span></div>
                 </>
               )}
               <FormError>{payErr}</FormError>
-              {PAYWALL_MODE === "live" && (
-                <p className="hint pay-links">
-                  {!pass && payView !== "enter" && <button type="button" className="gf-text-link" onClick={() => { setPayErr(""); setPayView("pass"); }}>{S.paywall.yearPass}</button>}
-                  {!pass && payView !== "enter" && <button type="button" className="gf-text-link" onClick={() => { setPayErr(""); setPayView("enter"); }}>{S.paywall.haveCode}</button>}
-                  <a className="gf-text-link" href="/terms#refunds" target="_blank" rel="noopener noreferrer">{S.paywall.refund}</a>
-                  <a className="gf-text-link" href={mailto(S.paywall.support, S.paywall.problemSubject(payRef || quote?.reference))}>{S.paywall.problem}</a>
-                </p>
-              )}
-              <div className="nav-row"><SpecularButton className="btn btn-ghost" onClick={() => { if (payView === "enter") setPayView("pay"); else setPayOpen(false); }}>{payView === "enter" ? S.pass.back : S.paywall.notNow}</SpecularButton>
-                {PAYWALL_MODE !== "live"
-                  ? <SpecularButton className="btn btn-primary" onClick={pay}>{S.paywall.buttonDemo}</SpecularButton>
+              <p className="hint pay-links">
+                {!pass && payView === "pay" && <button type="button" className="gf-text-link" onClick={() => { setPayErr(""); setPayView("pass"); }}>{S.paywall.yearPass}</button>}
+                {!pass && payView === "pay" && <button type="button" className="gf-text-link" onClick={() => { setPayErr(""); setPayView("enter"); }}>{S.paywall.haveCode}</button>}
+                {payView === "pay" && <button type="button" className="gf-text-link" onClick={() => { setPayErr(""); setRefIn(""); setPayView("ref"); }}>{S.paywall.paidNoFinish}</button>}
+                <span>{S.paywall.trust} · <a className="gf-text-link" href="/terms#refunds" target="_blank" rel="noopener noreferrer">{S.paywall.refund}</a></span>
+                <a className="gf-text-link" href={mailto(S.paywall.support, S.paywall.problemSubject(payRef || quote?.reference))}>{S.paywall.problem}</a>
+              </p>
+              <div className="nav-row"><SpecularButton className="btn btn-ghost" onClick={() => { if (payView !== "pay") setPayView("pay"); else setPayOpen(false); }}>{payView !== "pay" ? S.pass.back : S.paywall.notNow}</SpecularButton>
+                {payView === "ref" ? null
                   : pass && payView !== "enter"
                     ? <SpecularButton className="btn btn-primary" onClick={() => drawWithPass()} disabled={n > PRICING.YEAR_PASS.maxPeople}>{S.paywall.passButton}</SpecularButton>
-                    : payView !== "enter" && <SpecularButton className="btn btn-primary" onClick={pay} disabled={payBusy || !quote?.amountKobo && !quote?.upgradeFrom}>{quote?.upgradeFrom ? S.paywall.upgradeButton(quote.amountKobo / 100) : quote?.amountKobo ? S.paywall.button(quote.amountKobo / 100) : S.paywall.preparing}</SpecularButton>}</div>
+                    : payView !== "enter" && <SpecularButton className="btn btn-primary" onClick={pay} disabled={payBusy || opening || !quote?.amountKobo && !quote?.upgradeFrom}>{opening ? S.paywall.opening : quote?.upgradeFrom ? S.paywall.upgradeButton(quote.amountKobo / 100) : quote?.amountKobo ? S.paywall.button(quote.amountKobo / 100) : quoteFailed && tierNow ? S.paywall.button(tierNow.price) : S.paywall.preparing}</SpecularButton>}</div>
             </>
           )}
         </div></div>
