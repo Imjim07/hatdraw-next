@@ -19,6 +19,7 @@ import { BRAND, CONTACT, PRICING, mailto } from "@/lib/config";
 import { common } from "@/lib/copy/common";
 import { landing } from "@/lib/copy/landing";
 import { Headline } from "@/components/GradientText";
+import FooterWordmark from "@/components/FooterWordmark";
 
 
 // Prices from PRICING (lib/config.ts); the copy is from the deck's Pricing table.
@@ -142,9 +143,9 @@ export default function Home() {
               <Link href="/terms">{F.links.terms}</Link>
             </nav>
           </div>
-          {/* the wordmark with Yoruba tone marks (kádàrá, destiny), cut by the rule below it;
-              each letter is filled with adire cloth */}
-          <div className="sf-mark" aria-hidden="true"><span>káDàrá</span></div>
+          {/* the wordmark with Yoruba tone marks (kádàrá, destiny), faded into the rule below it:
+              the striped images, or the adire-filled text until they load */}
+          <FooterWordmark />
           <div className="sf-bottom">
             <span>© <Year /> {F.line}</span>
             <span>{F.credit}</span>

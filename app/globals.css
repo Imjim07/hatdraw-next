@@ -319,6 +319,18 @@ h2{font-family:var(--display);font-weight:600;font-size:clamp(2rem,4vw,3rem);let
 .sf-mark span{display:block;text-align:center;font-family:var(--display);font-weight:800;font-size:var(--sf-size);line-height:.9;letter-spacing:-.04em;
   color:transparent;background:url(/adire-fill.jpg) center/cover;-webkit-background-clip:text;background-clip:text;
   -webkit-text-stroke:1.5px color-mix(in srgb,var(--ink) 40%,transparent)}
+/* The striped wordmark images: hidden until both have loaded (the adire text shows till then).
+   Then they take the text's place: centred, full width up to 64rem, same fade into the rule. */
+.sf-mark img{display:none}
+.sf-mark.has-img{height:auto;display:flex;justify-content:center}
+.sf-mark.has-img img{width:100%;max-width:64rem;height:auto}
+.sf-mark.has-img .sf-mark-light{display:block}
+:root[data-theme="dark"] .sf-mark.has-img .sf-mark-light,:root.dark .sf-mark.has-img .sf-mark-light{display:none}
+:root[data-theme="dark"] .sf-mark.has-img .sf-mark-dark,:root.dark .sf-mark.has-img .sf-mark-dark{display:block}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]):not(.light) .sf-mark.has-img .sf-mark-light{display:none}
+  :root:not([data-theme="light"]):not(.light) .sf-mark.has-img .sf-mark-dark{display:block}
+}
 .sf-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-top:22px;border-top:1px solid var(--line);color:var(--text-muted);font-size:var(--fs-sm)}
 .sf-bottom a{color:var(--indigo);text-decoration:none}
 .sf-bottom a:hover{color:var(--ink)}
