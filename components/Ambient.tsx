@@ -123,6 +123,7 @@ export default function Ambient() {
   // Weather scene
   useEffect(() => {
     const c = bg.current!, ctx = c.getContext("2d")!;
+    if (!mode) { ctx.clearRect(0, 0, c.width, c.height); return; } // no scene
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let W = 0, H = 0, ps: P[] = [], raf = 0;
     const s = { flash: 0, shoot: null as P | null };
@@ -178,7 +179,7 @@ export default function Ambient() {
 
   return (
     <>
-      <canvas ref={bg} className="ambient" aria-hidden="true" data-mode={mode} />
+      <canvas ref={bg} className="ambient" aria-hidden="true" data-mode={mode ?? "none"} />
       <canvas ref={fx} className="fx" aria-hidden="true" />
     </>
   );

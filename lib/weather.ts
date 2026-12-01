@@ -40,3 +40,15 @@ export function modeFromMet(symbol: string, humidity: number | undefined, countr
   if (s.endsWith("_night") || s.endsWith("_polartwilight")) return "clear-night";
   return "clear-day";
 }
+
+/**
+ * The run-up to Christmas, when it snows on every screen: 1 to 26 December, Lagos time.
+ * Outside it, snow falls only if the real weather is snow (or someone taps "Let it snow").
+ */
+export const SNOW_FROM = { month: 12, day: 1 }, SNOW_UNTIL = { month: 12, day: 26 };
+export function christmasIsClose(now: Date): boolean {
+  const [m, d] = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", month: "numeric", day: "numeric" })
+    .formatToParts(now).filter((p) => p.type === "month" || p.type === "day").sort((a) => (a.type === "month" ? -1 : 1)).map((p) => Number(p.value));
+  const at = m * 100 + d;
+  return at >= SNOW_FROM.month * 100 + SNOW_FROM.day && at <= SNOW_UNTIL.month * 100 + SNOW_UNTIL.day;
+}

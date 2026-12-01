@@ -98,6 +98,8 @@ a{color:inherit}
 .wx-chip{position:fixed;left:16px;bottom:16px;z-index:80;display:flex;align-items:center;gap:10px;padding:7px 8px 7px 14px;border-radius:999px;background:color-mix(in srgb,var(--cloud) 92%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);font-size:.8rem;color:var(--text-muted);max-width:calc(100vw - 32px)}
 .wx-chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wx-chip button{flex:none;padding:5px 11px;min-height:32px;border-radius:999px;background:var(--indigo);color:var(--cloud);font-weight:700;font-size:.75rem}
+/* Phones: no weather chip (it covered the page's bottom buttons). Snow still comes at Christmas. */
+@media (max-width:600px){.wx-chip{display:none}}
 
 /* nav */
 /* the top bar stays on screen while the page scrolls: sticky on the app pages (its background
