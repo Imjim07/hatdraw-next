@@ -322,7 +322,7 @@ h2{font-family:var(--display);font-weight:600;font-size:clamp(2rem,4vw,3rem);let
 /* The striped wordmark images: hidden until both have loaded (the adire text shows till then).
    Then they take the text's place: centred, full width up to 64rem, same fade into the rule. */
 .sf-mark img{display:none}
-.sf-mark.has-img{height:auto;display:flex;justify-content:center}
+.sf-mark.has-img{height:auto;display:flex;justify-content:center;-webkit-mask-image:none;mask-image:none}
 .sf-mark.has-img img{width:100%;max-width:64rem;height:auto}
 .sf-mark.has-img .sf-mark-light{display:block}
 :root[data-theme="dark"] .sf-mark.has-img .sf-mark-light,:root.dark .sf-mark.has-img .sf-mark-light{display:none}
