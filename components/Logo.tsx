@@ -2,11 +2,12 @@ import Link from "next/link";
 import { BRAND } from "@/lib/config";
 import { common } from "@/lib/copy/common";
 
-/** The wordmark only (Ojuju, heaviest weight). The top hat left over from HatDraw is gone;
- *  the final mark is being designed separately. */
+/** The mark (the upright "á" tile, also the site icon) and the wordmark (Ojuju, heaviest weight). */
 export default function Logo() {
   return (
     <Link href="/" className="logo" aria-label={common.logoHome}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- a 4.6 KB fixed-size PNG: next/image would add JS to every page for nothing */}
+      <img className="logo-mark" src="/kadara-mark.png" width={36} height={36} alt="" />
       {BRAND.display}
     </Link>
   );
