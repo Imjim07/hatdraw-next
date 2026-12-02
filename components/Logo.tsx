@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BRAND } from "@/lib/config";
 import { common } from "@/lib/copy/common";
 
-/** The mark (the upright "á" tile, also the site icon) and the wordmark (Ojuju, heaviest weight). */
+/** The mark (the upright "á" tile, also the site icon) and the wordmark (Hanken Grotesk 700, the display font). */
 export default function Logo() {
   return (
     <Link href="/" className="logo" aria-label={common.logoHome}>
