@@ -1156,6 +1156,19 @@ section.band{padding:clamp(56px,7vw,88px) 0}
   .hero-cta .btn{width:100%;min-height:52px;white-space:normal}
   .hero-shekere{max-width:min(300px,80vw)}
 }
+/* Buttons on phones: easy thumb targets that fill the row. In the wizards' button rows (Back /
+   Next, Not now / Pay, the results actions) Back / Not now keeps its own width and the main
+   action takes the rest of the row; small actions share the row and wrap; a lone action fills it; long labels wrap instead of overflowing.
+   Main actions are 52px tall, the smaller ones 48px. The offer cards' buttons match. */
+@media (max-width:600px){
+  .nav-row{gap:10px}
+  .nav-row>span:empty{display:none}
+  .nav-row>.btn{flex:1 1 auto;min-height:48px;padding-inline:16px;white-space:normal;text-align:center}
+  .nav-row>.btn:not(.btn-sm){min-height:52px}
+  .nav-row>.btn-ghost:not(.btn-sm){flex:0 0 auto}
+  .nav-row>.btn-primary{flex:1 1 0;min-width:0}
+  .of-btn{min-height:48px;font-size:var(--fs-md)}
+}
 /* Pricing on desktop: the three cards share rows, so their names, prices, feature lists and
    buttons line up across the row even when one card's text runs longer. */
 @media (min-width:861px){
