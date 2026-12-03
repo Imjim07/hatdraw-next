@@ -46,7 +46,7 @@ The site has 12 pages, and each one does exactly one job. Two of them, Vendors a
 | --- | --- | --- |
 | `/` Landing | Explain Kadara and get people into a draw | Start a draw |
 | `/draw` Secret Santa wizard | Set up and run a gift exchange | Shake the ṣẹ̀kẹ̀rẹ̀ |
-| `/r` Reveal | Show one person their match | Beat the starch |
+| `/r` Reveal | Show one person their match | Beat the adire |
 | `/ajo` Ajo setup | Create a group and its payout order | Draw the order |
 | `/ajo/[id]` Ajo schedule | Show everyone the fair order and dates | Add to calendar |
 | `/ajo/[id]/me` Member page | One member's turn, reminders, swaps | Remind me |
@@ -81,7 +81,7 @@ The landing page leads with fair draws in general, then lets the visitor pick Se
 
 | Card | One line | Points | Link |
 | --- | --- | --- | --- |
-| Secret Santa | Everyone gets a private link and beats the starch to see who they're gifting. | Private links · Keep couples apart · Pass-the-phone mode | Start a Secret Santa |
+| Secret Santa | Everyone gets a private link and beats the adire to see who they're gifting. | Private links · Keep couples apart · Pass-the-phone mode | Start a Secret Santa |
 | Ajo payout order | Draw the order once, in front of everyone. | Locked or live draw · Reminders before each turn · Swaps both members agree to | Draw an ajo order |
 | Gift Finder | Gifts from trusted Nigerian vendors, by budget. | Browse by budget · Order on WhatsApp · Vendors deliver | Find a gift |
 | Giveaway picker | For vendors: pick winners fairly, with a link your followers can check. | Coming soon | None (not clickable) |
@@ -94,7 +94,7 @@ The landing page leads with fair draws in general, then lets the visitor pick Se
 | --- | --- | --- |
 | 1 | **String the names.** Add everyone, or paste your WhatsApp list. | **Add your members.** Set the amount, how often, and the start date. |
 | 2 | **Shake the ṣẹ̀kẹ̀rẹ̀.** Nobody draws themselves. Couples can be kept apart. | **Draw in front of everyone.** Draw now, or live so the whole group watches. |
-| 3 | **Beat the starch.** Each person taps their cloth three times to see their match. | **Share the schedule.** One link for the group chat, with reminders before every turn. |
+| 3 | **Beat the adire.** Each person taps their cloth three times to see their match. | **Share the schedule.** One link for the group chat, with reminders before every turn. |
 
 ### 4. Gift Finder teaser
 
@@ -171,7 +171,7 @@ The Santa flow is the playful one: four wizard steps, the link hand-off, then th
 
 | Moment | Copy |
 | --- | --- |
-| Before | **Hi [Name].** Your cloth is still covered in starch. Tap it three times to beat the starch off. |
+| Before | **Hi [Name].** Your adire cloth is still covered in starch. Tap it three times to beat the adire. |
 | Explainer (small) | Adire makers beat dried starch off the cloth to reveal the pattern. |
 | Mid-taps | Keep going, 2 more taps. / One more. |
 | After | **This Christmas, you're gifting [Match].** Keep it to yourself. |

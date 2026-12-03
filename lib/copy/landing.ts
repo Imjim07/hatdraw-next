@@ -42,7 +42,7 @@ export const landing = {
     cards: {
       santa: {
         title: "Secret Santa",
-        line: "Everyone gets a private link and beats the starch to see who they're gifting.",
+        line: "Everyone gets a private link and beats the adire to see who they're gifting.",
         points: ["Private links", "Keep couples apart", "Pass-the-phone mode"],
         link: "Start a Secret Santa",
       },
@@ -73,7 +73,7 @@ export const landing = {
     santa: [
       { title: "String the names.", text: "Add everyone, or paste your WhatsApp list." },
       { title: `Shake the ${SHEKERE}.`, text: "Nobody draws themselves. Couples can be kept apart." },
-      { title: "Beat the starch.", text: "Each person taps their cloth three times to see their match." },
+      { title: "Beat the adire.", text: "Each person taps their cloth three times to see their match." },
     ],
     ajo: [
       { title: "Add your members.", text: "Set the amount, how often, and the start date." },

@@ -4,12 +4,12 @@ import { naira } from "@/lib/config";
 // docs/copy-deck.md, "Reveal page". Loaded with the screen itself, after the page.
 export const revealScreen = {
   hi: "Hi",
-  before: "Your cloth is still covered in starch. Tap it three times to beat the starch off.",
+  before: "Your adire cloth is still covered in starch. Tap it three times to beat the adire.",
   explainer: "Adire makers beat dried starch off the cloth to reveal the pattern.",
   midTaps: (left: number) => (left === 1 ? "One more." : `Keep going, ${left} more taps.`),
   gifting: "This Christmas, you're gifting",
   keepIt: "Keep it to yourself.",
-  clothLabel: (left: number) => `Tap to beat the starch, ${left} left`,
+  clothLabel: (left: number) => `Tap to beat the adire, ${left} left`,
   clothOpen: (name: string) => `You're gifting ${name}`,
   preview: "preview",
   budget: "Budget",
