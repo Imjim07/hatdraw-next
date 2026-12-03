@@ -12,13 +12,14 @@ export const CONTACT = {
   privacy: process.env.NEXT_PUBLIC_EMAIL_PRIVACY || `privacy@${BRAND.domain}`, // data access and deletion requests
 };
 
-// Social links (footer; Instagram and TikTok also in the phone/tablet menu). Instagram is live;
-// the others are placeholders pointing at the platform's home page until their profile URL and
-// `handle` are set (the menu shows the platform's name until a handle is set).
+// Social links (footer; Instagram and TikTok also in the phone/tablet menu). Instagram, TikTok and
+// LinkedIn are live; Facebook is a placeholder pointing at the platform's home page until its profile
+// URL and `handle` are set (the menu shows the platform's name until a handle is set).
 export const SOCIAL = [
   { id: "instagram", label: "Instagram", href: "https://www.instagram.com/kadaradraw", handle: "@kadaradraw" as string },
-  { id: "tiktok", label: "TikTok", href: "https://www.tiktok.com/", handle: "" as string },
-  { id: "snapchat", label: "Snapchat", href: "https://www.snapchat.com/", handle: "" as string },
+  { id: "tiktok", label: "TikTok", href: "https://www.tiktok.com/@kadaradraw", handle: "@kadaradraw" as string },
+  // The page's address is linkedin.com/company/káDàrá/; the accents are written percent-encoded.
+  { id: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/company/k%C3%A1D%C3%A0r%C3%A1/", handle: "" as string },
   { id: "facebook", label: "Facebook", href: "https://www.facebook.com/", handle: "" as string },
 ] as const;
 
