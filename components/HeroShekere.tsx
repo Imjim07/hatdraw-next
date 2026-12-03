@@ -6,7 +6,6 @@ export default function HeroShekere() {
   return (
     <div className="hero-shekere" data-speed="clamp(0.95)">
       <Shekere names={["Tolu", "Chidinma", "Mum", "Uncle Femi", "You?"]} autoShake />
-      <p className="shekere-cap" aria-hidden="true">{"Ṣẹ̀kẹ̀rẹ̀"} · every name is a bead</p>
     </div>
   );
 }

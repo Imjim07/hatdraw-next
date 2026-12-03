@@ -175,7 +175,6 @@ h1 em{font-style:italic}
 .hero-shekere{max-width:440px;width:100%;margin-left:auto;text-align:center}
 .shekere-btn{display:block;width:100%;border-radius:24px;-webkit-tap-highlight-color:transparent}
 .shekere{display:block;width:100%;height:auto;overflow:visible}
-.shekere-cap{font-size:var(--fs-sm);color:var(--text-muted);margin-top:4px}
 .names-head{display:grid;grid-template-columns:1fr 150px;gap:18px;align-items:center}
 .names-head .shekere{width:150px}
 .drum{display:grid;place-items:center;gap:6px;min-height:300px;text-align:center}
@@ -1146,6 +1145,17 @@ section.band{padding:clamp(56px,7vw,88px) 0}
 .pricing-table .prices{width:100%;margin-top:32px}
 /* The hero: less dead space under the buttons before How it works */
 .hero{padding:56px 0 40px}
+/* The hero on phones: one column, a tighter rhythm so the headline, the line under it and both
+   buttons fit on the first screen; the buttons stack full width at the same 52px height (easy
+   thumb targets, no ragged widths); the ṣẹ̀kẹ̀rẹ̀ follows, smaller, so the page doesn't sit empty. */
+@media (max-width:600px){
+  .hero{gap:28px;padding:16px 0 32px}
+  .hero h1{font-size:clamp(2.2rem,10.5vw,2.75rem);line-height:1.06;margin:18px 0 14px}
+  .hero .lede{font-size:var(--fs-md);line-height:1.6;max-width:34ch}
+  .hero-cta{flex-direction:column;align-items:stretch;gap:10px;margin-top:24px}
+  .hero-cta .btn{width:100%;min-height:52px;white-space:normal}
+  .hero-shekere{max-width:min(300px,80vw)}
+}
 /* Pricing on desktop: the three cards share rows, so their names, prices, feature lists and
    buttons line up across the row even when one card's text runs longer. */
 @media (min-width:861px){
