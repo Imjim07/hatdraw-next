@@ -1242,6 +1242,9 @@ section.band{padding:clamp(56px,7vw,88px) 0}
 .lm-social{list-style:none;display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;flex:none;width:100%;margin:16px 0 0;padding:14px 0 0;border-top:1px solid rgba(var(--lm-rgb),.16)}
 .lm-social a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;border-radius:12px;color:var(--lm-soft);font-size:.92rem;font-weight:600;text-decoration:none}
 .lm-social a:hover{color:var(--lm-fg)}
+.lm-social:has(.lm-handle){gap:4px;align-items:center}
+.lm-social:has(.lm-handle) a{justify-content:center;min-width:44px;padding:0}
+.lm-handle{display:inline-flex;align-items:center;min-height:44px;margin-left:6px;color:var(--lm-soft);font-size:.92rem;font-weight:600}
 .lm-close:focus-visible,.lm-link:focus-visible,.lm-social a:focus-visible{outline:2px solid var(--lm-focus);outline-offset:-2px}
 .specular-button.lm-cta:focus-visible{outline:2px solid var(--lm-focus);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){

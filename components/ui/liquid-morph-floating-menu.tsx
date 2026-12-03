@@ -34,6 +34,9 @@ export const SITE_MENU: MenuItem[] = [
 ];
 
 const SOCIALS = SOCIAL.filter((s) => s.id === "instagram" || s.id === "tiktok");
+// Instagram and TikTok are both @kadaradraw: show the two icons side by side and the handle once
+// (two "icon + @kadaradraw" pills don't fit one row, and the panel cuts off a second row).
+const SHARED_HANDLE = SOCIALS.every((s) => s.handle && s.handle === SOCIALS[0].handle) ? SOCIALS[0].handle : "";
 const noop = () => () => {};
 // Where the top section nav is hidden (globals.css uses the same query).
 const SMALL = "(max-width: 1024px), (hover: none) and (pointer: coarse) and (max-width: 1366px)";
@@ -113,10 +116,11 @@ export default function FloatingMenu({ items, cta }: { items: MenuItem[]; cta?: 
                   <li key={s.id}>
                     <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`${BRAND.name} on ${s.label}`}>
                       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{SOCIAL_ICONS[s.id]}</svg>
-                      <span aria-hidden="true">{s.handle || s.label}</span>
+                      {!SHARED_HANDLE && <span aria-hidden="true">{s.handle || s.label}</span>}
                     </a>
                   </li>
                 ))}
+                {SHARED_HANDLE && <li className="lm-handle" aria-hidden="true">{SHARED_HANDLE}</li>}
               </ul>
             </nav>
           </div>
