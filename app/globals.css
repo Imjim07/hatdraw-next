@@ -1128,6 +1128,20 @@ select.in option{background:var(--cloud);color:var(--ink)}
   .sf-col:last-child h3{grid-column:1/-1}
   .sf-bottom{grid-template-columns:minmax(0,1fr);gap:4px}
 }
+/* Phones: the pricing cards and the footer read from the centre of the screen. The feature
+   lists stay left-aligned (ticks in a line) but sit centred as a block. */
+@media (max-width:600px){
+  .price{text-align:center}
+  .price .amt{justify-content:center}
+  .price-more{justify-content:center;gap:10px;text-align:center}
+  .price ul{width:fit-content;max-width:100%;margin-inline:auto;text-align:left}
+  .sf-intro{text-align:center}
+  .sf-tag{margin-inline:auto}
+  .sf-social{justify-content:center}
+  .sf-col{align-items:center;text-align:center}
+  .sf-col:last-child{justify-items:center}
+  .sf-bottom{grid-template-columns:minmax(0,1fr);gap:4px;justify-items:center;text-align:center}
+}
 
 /* ---- Desktop reading pass ----
    One rhythm for every home section: a centred head (eyebrow, heading, one short line),
