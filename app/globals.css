@@ -111,6 +111,14 @@ main.home{padding-top:88px}
 @media (min-width:1025px) and (hover:hover),(min-width:1367px){main.home{padding-top:101px}} /* the section pills make the bar taller */
 html{scroll-padding-top:104px}
 .logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:1.45rem;letter-spacing:-.01em;text-decoration:none;color:var(--indigo)}
+.logo-wm{display:block;width:auto;height:32px}
+.logo-wm-dark{display:none}
+:root[data-theme="dark"] .logo-wm-light,:root.dark .logo-wm-light{display:none}
+:root[data-theme="dark"] .logo-wm-dark,:root.dark .logo-wm-dark{display:block}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]):not(.light) .logo-wm-light{display:none}
+  :root:not([data-theme="light"]):not(.light) .logo-wm-dark{display:block}
+}
 
 .nav-end{display:flex;align-items:center;gap:10px}
 /* theme toggle: moon on the light page, sun on the dark one (swapped by CSS, so no flash) */
