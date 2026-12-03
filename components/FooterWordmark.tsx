@@ -1,7 +1,6 @@
 "use client";
-// The footer's big wordmark. It shows the striped images (one for the light page, one for
-// dark mode) where the adire-filled text used to be, with the same size, centring and fade
-// into the rule below. If an image is missing or fails to load, the adire text stays, so
+// The footer's big wordmark: the same striped images as the header (cloud background on the
+// light page, ink on the dark), where the adire-filled text used to be, centred. If an image is missing or fails to load, the adire text stays, so
 // the footer is never empty.
 import { useEffect, useRef, useState } from "react";
 
