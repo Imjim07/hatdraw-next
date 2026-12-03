@@ -229,9 +229,8 @@ h2{font-family:var(--display);font-weight:600;font-size:clamp(2rem,4vw,3rem);let
 .how-head{text-align:center}.how-head .sub{margin:0 auto}
 .how-steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:56px auto 0;padding:0}
 .how-card{background:var(--cloud);border:1px solid var(--line);border-radius:var(--r-lg);padding:32px 24px;text-align:center}
-.how-deco{position:relative;width:144px;height:144px;margin:0 auto;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 70%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 70%,transparent 100%)}
-.how-deco-grid{position:absolute;inset:0;opacity:.14;background:linear-gradient(to right,var(--indigo) 1px,transparent 1px),linear-gradient(to bottom,var(--indigo) 1px,transparent 1px);background-size:24px 24px}
-.how-deco-mark{position:absolute;inset:0;margin:auto;width:56px;height:56px;display:grid;place-items:center;background:var(--cloud);border-top:1px solid color-mix(in srgb,var(--indigo) 35%,transparent);border-left:1px solid color-mix(in srgb,var(--indigo) 35%,transparent)}
+.how-deco{display:grid;place-items:center;width:96px;height:96px;margin:0 auto;color:var(--indigo)}
+.how-deco .how-ico{width:100%;height:100%;margin:0;vertical-align:0}
 .how-num{margin-top:24px;font-size:var(--fs-xs);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted)}
 .how-card h3{font-family:var(--display);font-weight:600;font-size:var(--fs-2xl);margin:8px 0}
 .how-card p{color:var(--text-muted);font-size:var(--fs-md)}
@@ -240,9 +239,7 @@ h2{font-family:var(--display);font-weight:600;font-size:clamp(2rem,4vw,3rem);let
 @media (max-width:600px){
   .how-steps{gap:12px}
   .how-card{display:grid;grid-template-columns:72px 1fr;grid-template-rows:auto auto 1fr;column-gap:16px;align-items:start;padding:16px;text-align:left}
-  .how-card .how-deco{grid-row:1/4;width:72px;height:72px;margin:0}
-  .how-card .how-deco-grid{background-size:18px 18px}
-  .how-card .how-deco-mark{width:44px;height:44px}
+  .how-card .how-deco{grid-row:1/4;width:64px;height:64px;margin:0}
   .how-card .how-num{margin-top:0}
   .how-card h3{margin:4px 0;font-size:var(--fs-xl)}
 }
@@ -1200,9 +1197,9 @@ section.band{padding:clamp(56px,7vw,88px) 0}
 .ob .dp-group{min-height:53px}
 
 /* How it works: the Icons8 step icons sit in the framed mark at the motifs' size */
-.how-deco-mark .how-ico{width:30px;height:30px;margin:0;vertical-align:0;color:var(--indigo)}
+.how-deco .how-ico{color:var(--indigo)}
 /* flat one-colour icons: fill the shape with the text colour (multiply would keep black icons black in dark mode) */
-.how-deco-mark .tint-ico.how-ico{background:currentColor;background-blend-mode:normal;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat;filter:none}
+.how-deco .tint-ico.how-ico{background:currentColor;background-blend-mode:normal;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat;filter:none}
 
 /* ---- Liquid morph menu (components/ui/liquid-morph-floating-menu.tsx): phones and tablets.
    The trigger is a round hamburger in the top bar beside the theme toggle. The panel grows
