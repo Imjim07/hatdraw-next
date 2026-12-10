@@ -3,7 +3,8 @@
 // In the run-up to Christmas (1–26 Dec, Lagos time; <html data-xmas>, set before paint in
 // app/layout.tsx) it becomes a night stage: the words centred, then the Kádàrá wordmark and the
 // ṣẹ̀kẹ̀rẹ̀ standing on a snowdrift while snow settles on their top edges (components/WinterLayer.tsx,
-// loaded only then). Tap either one, or "Shake off the snow", to knock the snow off.
+// loaded only then), and the whole page turns to the same night sky with snow falling behind
+// everything (components/WinterSky.tsx; colours in app/globals.css). Tap either one, or "Shake off the snow", to knock the snow off.
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import HeroShekere from "./HeroShekere";
@@ -11,6 +12,7 @@ import type { SnowCappedLogoApi } from "./ui/snow-capped-logo";
 import { landing } from "@/lib/copy/landing";
 
 const WinterLayer = dynamic(() => import("./WinterLayer"), { ssr: false });
+const WinterSky = dynamic(() => import("./WinterSky"), { ssr: false });
 
 export default function HeroBand({ children }: { children: ReactNode }) {
   const [xmas, setXmas] = useState(false);
@@ -21,6 +23,7 @@ export default function HeroBand({ children }: { children: ReactNode }) {
 
   return (
     <div className="hero-band" ref={band}>
+      {xmas && <WinterSky />}
       {xmas && <WinterLayer band={band} scene={scene} word={word} gourd={gourd} />}
       <div className="wrap">
         <div className="hero">

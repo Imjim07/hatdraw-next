@@ -1,8 +1,8 @@
 "use client";
 // The Christmas hero's snow scene (see components/HeroBand.tsx): night-sky lights, the Kádàrá
 // wordmark on a snowdrift, and the ṣẹ̀kẹ̀rẹ̀ beside it, both catching snow on their top edges.
-// The wordmark's canvas fills the whole band, so its flakes fall behind the words too; the
-// ṣẹ̀kẹ̀rẹ̀ has a small canvas of its own (no flakes of its own: snow just settles on it).
+// The falling snow is the page-wide sky (components/WinterSky.tsx); these canvases only
+// settle snow on the wordmark (whose canvas fills the band) and the ṣẹ̀kẹ̀rẹ̀ (a small canvas of its own).
 // Both stand on the empty .ws-scene row, measured here so they follow the layout.
 import { useLayoutEffect, useState, type CSSProperties, type RefObject } from "react";
 import { SnowCappedLogo, type SnowCappedLogoApi } from "./ui/snow-capped-logo";
@@ -63,7 +63,7 @@ export default function WinterLayer({ band, scene, word, gourd }: {
       {at && (
         <>
           <SnowCappedLogo className="ws-word" src={WORDMARK} alt={W.wordmarkAlt} shakeLabel={W.shakeWord}
-            logoX={at.wX} logoBase={at.wBase} logoSize={at.wSize} initial={0.45} rate={0.12} intensity={0.8}
+            logoX={at.wX} logoBase={at.wBase} logoSize={at.wSize} initial={0.45} rate={0.12} intensity={0}
             snowLight="rgb(240 245 255)" snowShade="rgb(150 172 230)" apiRef={word} />
           <div className="ws-gourd" style={at.box}>
             <SnowCappedLogo src={SHEKERE} alt={W.shekereAlt} shakeLabel={W.shakeGourd}
