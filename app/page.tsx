@@ -14,7 +14,7 @@ import HowItWorks from "@/components/HowItWorks";
 // Old features section, replaced by "What <brand> offers" (Offers) in its place.
 // import Features from "@/components/Features";
 import SpecularButton from "@/components/SpecularButton";
-import Countdown, { Year } from "@/components/Countdown";
+import { Year } from "@/components/Countdown";
 import { BRAND, CONTACT, PRICING, mailto } from "@/lib/config";
 import { common } from "@/lib/copy/common";
 import { landing } from "@/lib/copy/landing";
@@ -79,7 +79,7 @@ export default function Home() {
     <main className="home">
       <HeroBand>
           <div className="hero-copy">
-            <Countdown />
+            <p className="ws-eyebrow">{landing.winter.eyebrow}</p>
             <h1>{landing.hero.headline[0]} <em><Headline>{landing.hero.headline[1]}</Headline></em></h1>
             <p className="lede">{landing.hero.subline}</p>
             <div className="hero-cta">

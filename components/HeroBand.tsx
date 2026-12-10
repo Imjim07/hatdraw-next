@@ -31,7 +31,7 @@ export default function HeroBand({ children }: { children: ReactNode }) {
           <HeroShekere />
           <div className="ws-scene" ref={scene} aria-hidden="true" />
           {xmas && (
-            <button type="button" className="btn btn-ghost btn-sm ws-shake" onClick={() => { word.current?.shake(); gourd.current?.shake(); }}>
+            <button type="button" className="ws-shake" onClick={() => { word.current?.shake(); gourd.current?.shake(); }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M12 2v20M4.2 6.5l15.6 11M19.8 6.5l-15.6 11M9.5 3.8 12 6l2.5-2.2M9.5 20.2 12 18l2.5 2.2" />
               </svg>

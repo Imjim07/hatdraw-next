@@ -67,6 +67,7 @@ export const landing = {
   },
   /** The Christmas hero (1–26 Dec): snow settles on the wordmark and the ṣẹ̀kẹ̀rẹ̀. */
   winter: {
+    eyebrow: "Season's greetings",
     shake: "Shake off the snow",
     shakeWord: `Shake the snow off the ${BRAND.name} wordmark`,
     shakeGourd: `Shake the snow off the ${SHEKERE}`,
