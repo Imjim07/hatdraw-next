@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Logo from "@/components/Logo";
-import HeroShekere from "@/components/HeroShekere";
+import HeroBand from "@/components/HeroBand";
 import SectionNav from "@/components/SectionNav";
 import ThemeToggle from "@/components/ThemeToggle";
 import SmoothScroll from "@/components/SmoothScroll";
@@ -77,9 +77,8 @@ export default function Home() {
     </header>
     <SmoothScroll>
     <main className="home">
-      <div className="wrap">
-        <div className="hero">
-          <div>
+      <HeroBand>
+          <div className="hero-copy">
             <Countdown />
             <h1>{landing.hero.headline[0]} <em><Headline>{landing.hero.headline[1]}</Headline></em></h1>
             <p className="lede">{landing.hero.subline}</p>
@@ -88,9 +87,7 @@ export default function Home() {
               <SpecularButton className="btn btn-ghost" href="/ajo">{landing.hero.ajo.button}</SpecularButton>
             </div>
           </div>
-          <HeroShekere />
-        </div>
-      </div>
+      </HeroBand>
 
       <HowItWorks />
 

@@ -1438,3 +1438,37 @@ section.band{padding:clamp(56px,7vw,88px) 0}
 .ob .alert-desc{color:var(--ob-muted)}
 .ob .alert-note{background:color-mix(in srgb,var(--tone) 12%,var(--ob-card))}
 @media (prefers-reduced-motion:reduce){.toast-dock .alert-in{animation:none}}
+
+/* ---- The Christmas hero (components/HeroBand.tsx + WinterLayer.tsx) ----
+   1–26 Dec (<html data-xmas>, set before paint): the hero becomes a night stage in both themes.
+   The words sit centred on top; below them an empty row (.ws-scene) where the wordmark and the
+   ṣẹ̀kẹ̀rẹ̀ stand on a snowdrift, drawn on canvases behind the words. The stage carries the dark
+   theme's colours so the headline and buttons read on it even when the page is light. */
+.ws-scene{display:none}
+.ws-layer{position:absolute;inset:0;z-index:0}
+.ws-word{position:absolute;inset:0}
+.ws-gourd{position:absolute}
+.ws-lights{position:absolute;inset:0;pointer-events:none}
+.ws-lights i{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s) * -.5);border-radius:50%;background:radial-gradient(closest-side,var(--c),transparent);animation:ws-twinkle var(--t) ease-in-out var(--d) infinite;mix-blend-mode:screen}
+@keyframes ws-twinkle{0%,100%{opacity:.16}50%{opacity:.9}}
+.ws-shake{position:relative;z-index:1;gap:8px;margin-top:2px}
+:root[data-xmas] .hero-band{position:relative;isolation:isolate;overflow:clip;color-scheme:dark;
+  --cloud:#141A33;--ink:#F4F1EA;--indigo:#DDE3F5;--indigo-mist:#24315F;--text-muted:#A8B3D9;--line:rgba(244,241,234,.14);
+  --mode-cta-bg:var(--indigo);--mode-cta-fg:var(--cloud);--hl-1:#DDE3F5;--hl-2:#F2B33D;--hl-3:#8DB2FF;
+  color:var(--ink);
+  background:radial-gradient(70% 55% at 50% 70%,#22305f 0%,rgba(20,26,51,0) 72%),linear-gradient(180deg,#0b1026 0%,#141A33 58%,#1a2347 100%)}
+:root[data-xmas] .hero-band .wrap{pointer-events:none}
+:root[data-xmas] .hero-band .hero{display:flex;flex-direction:column;align-items:center;gap:0;padding:48px 0 32px;text-align:center}
+:root[data-xmas] .hero-copy{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;max-width:100%;pointer-events:auto}
+:root[data-xmas] .hero-band h1 em{color:var(--palm-gold)}
+:root[data-xmas] .hero-band .lede{margin-inline:auto}
+:root[data-xmas] .hero-band .hero-cta{justify-content:center}
+:root[data-xmas] .hero-band .hero-shekere{display:none}
+:root[data-xmas] .ws-scene{display:block;width:100%;height:clamp(240px,34vh,340px);pointer-events:none}
+:root[data-xmas] .ws-shake{pointer-events:auto}
+@media (max-width:600px){
+  :root[data-xmas] .hero-band .hero{padding:20px 0 24px}
+  :root[data-xmas] .hero-band .hero-cta{width:100%}
+  :root[data-xmas] .ws-scene{height:210px}
+}
+@media (prefers-reduced-motion:reduce){.ws-lights i{animation:none;opacity:.5}}
