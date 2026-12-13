@@ -1465,31 +1465,36 @@ section.band{padding:clamp(56px,7vw,88px) 0}
 .sf-snowfall{position:fixed;inset:0;overflow:hidden;pointer-events:none;user-select:none}
 .sf-snowfall.ws-hero-snow{position:absolute}
 .sf-flake{position:absolute;top:0;pointer-events:none;user-select:none;line-height:1}
-/* The whole landing page (navbar to footer) takes the night: the dark theme's colours in both
-   themes, one fixed night-sky gradient behind everything, and WinterSky's snow falling over it.
-   :has(main.home) / :has(main.store) keep it to the landing page and the Gift Finder (store pages),
-   and let go as soon as you navigate away. */
-:root[data-xmas]:is(:has(main.home),:has(main.store)){color-scheme:dark;
+/* The whole landing page (navbar to footer) takes the night: the dark theme's colours, one fixed
+   night-sky gradient behind everything, and WinterSky's snow falling behind the content.
+   It is the default over Christmas, whatever the device's setting; the theme toggle still works:
+   choosing light (data-theme="light") brings back the light page, with the hero stage and the
+   footer staying night. :has(main.home) / :has(main.store) keep it to the landing page and the
+   Gift Finder (store pages), and let go as soon as you navigate away. */
+:root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)){color-scheme:dark;
   --cloud:#141A33;--ink:#F4F1EA;--indigo:#DDE3F5;--indigo-mist:#24315F;--pine:#3F7A63;--text-muted:#A8B3D9;--danger:#FF8F78;--line:rgba(244,241,234,.14);
   --mode-cta-bg:var(--indigo);--mode-cta-fg:var(--cloud);--hl-1:#DDE3F5;--hl-2:#F2B33D;--hl-3:#8DB2FF}
-:root[data-xmas]:is(:has(main.home),:has(main.store)) body{background:#0b1026 linear-gradient(180deg,#0b1026 0%,#141A33 55%,#1a2347 100%) fixed}
-:root[data-xmas]:is(:has(main.home),:has(main.store)) .ambient{display:none} /* the night sky's snow replaces the weather layer here */
-:root[data-xmas] .site-head{background:rgba(11,16,38,.72);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);border-bottom:1px solid rgba(244,241,234,.08)}
-/* the toggle would change nothing here (the night holds in both themes), so it steps aside */
-:root[data-xmas] .site-head .theme-toggle,:root[data-xmas]:has(main.store) .theme-toggle{display:none}
+:root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)) body{background:#0b1026 linear-gradient(180deg,#0b1026 0%,#141A33 55%,#1a2347 100%) fixed}
+:root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)) .ambient{display:none} /* the night sky's snow replaces the weather layer here */
+:root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)) .site-head{background:rgba(11,16,38,.72);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);border-bottom:1px solid rgba(244,241,234,.08)}
+/* the toggle shows the sun (switch to light) on the night, as on the dark theme */
+:root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)) .theme-toggle .tt-sun{opacity:1;transform:none}
+:root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)) .theme-toggle .tt-moon{opacity:0;transform:rotate(90deg) scale(.5)}
+/* chose light: the page snow turns soft indigo so it still shows on the light page */
+:root[data-xmas][data-theme="light"] .ws-sky .sf-flake{color:#8EA2D8!important;text-shadow:none!important}
 /* the header wordmark: the transparent striped one, light letters on the night */
-:root[data-xmas]:is(:has(main.home),:has(main.store)) .logo-wm-light{display:none}
-:root[data-xmas]:is(:has(main.home),:has(main.store)) .logo-wm-dark{display:block;content:url(/winter/kadara-wordmark.png)}
-:root[data-xmas]:is(:has(main.home),:has(main.store)) .lm{--lm-bg:#1B2A5C;--lm-fill:#24357A;--lm-fg:#F4F1EA;--lm-rgb:244,241,234;--lm-soft:#C9D1EE;--lm-focus:#F2B33D;--lm-shadow:rgba(0,0,0,.6)}
-:root[data-xmas]:is(:has(main.home),:has(main.store)) .pill.pill-glass{box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 10%,transparent),0 10px 24px -14px rgba(0,0,0,.5)}
+:root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)) .logo-wm-light{display:none}
+:root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)) .logo-wm-dark{display:block;content:url(/winter/kadara-wordmark.png)}
+:root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)) .lm{--lm-bg:#1B2A5C;--lm-fill:#24357A;--lm-fg:#F4F1EA;--lm-rgb:244,241,234;--lm-soft:#C9D1EE;--lm-focus:#F2B33D;--lm-shadow:rgba(0,0,0,.6)}
+:root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)) .pill.pill-glass{box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 10%,transparent),0 10px 24px -14px rgba(0,0,0,.5)}
 /* the footer slides up over pricing, so it stays solid: the night again, deepening downwards */
-:root[data-xmas] .site-foot{background:linear-gradient(180deg,#141A33 0%,#0b1026 100%)}
+:root[data-xmas] .site-foot{--cloud:#141A33;--ink:#F4F1EA;--indigo:#DDE3F5;--indigo-mist:#24315F;--pine:#3F7A63;--text-muted:#A8B3D9;--danger:#FF8F78;--line:rgba(244,241,234,.14);--mode-cta-bg:var(--indigo);--mode-cta-fg:var(--cloud);color-scheme:dark;color:var(--ink);background:linear-gradient(180deg,#141A33 0%,#0b1026 100%)}
 /* the snow-capped wordmark's canvas is wider than the footer (the logo takes 62% of it); the
    drift's ends fade out at the footer's edges instead of stopping square */
 .sf-mark.sf-mark-snow{height:auto;display:flex;justify-content:center;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 .sf-snow{flex:none;width:140%;max-width:96rem;aspect-ratio:4.6/1}
-:root[data-xmas] .hero-band{position:relative;isolation:isolate;overflow:clip;color:oklch(0.97 0.012 250);background-color:oklch(0.16 0.05 262);
+:root[data-xmas] .hero-band{--cloud:#141A33;--ink:#F4F1EA;--indigo:#DDE3F5;--indigo-mist:#24315F;--pine:#3F7A63;--text-muted:#A8B3D9;--danger:#FF8F78;--line:rgba(244,241,234,.14);--mode-cta-bg:var(--indigo);--mode-cta-fg:var(--cloud);color-scheme:dark;position:relative;isolation:isolate;overflow:clip;color:oklch(0.97 0.012 250);background-color:oklch(0.16 0.05 262);
   --hl-1:oklch(0.97 0.012 250);--hl-2:oklch(0.97 0.012 250);--hl-3:oklch(0.97 0.012 250)}
 :root[data-xmas] .hero-band .wrap{pointer-events:none}
 :root[data-xmas] .hero-band .hero{display:flex;flex-direction:column;align-items:center;gap:0;padding:clamp(28px,6vh,64px) 0 clamp(20px,4vh,38px);text-align:center}

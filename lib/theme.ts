@@ -10,6 +10,11 @@ export { THEME_KEY } from "./palette";
 
 export function currentTheme(): Theme {
   const el = document.documentElement;
+  // What the page actually shows: over Christmas the landing page and the Gift Finder are night
+  // (dark colours) unless light was chosen, whatever the device's setting (app/globals.css).
+  const cloud = getComputedStyle(el).getPropertyValue("--cloud").trim().toLowerCase();
+  if (cloud === "#141a33") return "dark";
+  if (cloud === "#f4f1ea") return "light";
   const set = el.dataset.theme || (el.classList.contains("dark") ? "dark" : el.classList.contains("light") ? "light" : "");
   if (set === "dark" || set === "light") return set;
   return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
