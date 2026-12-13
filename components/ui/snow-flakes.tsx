@@ -3,12 +3,14 @@
 // Snow Flakes (21st.dev), ported to plain CSS (no Tailwind here): ❄ characters falling on
 // per-flake CSS keyframes, with a little sideways wind. Two small additions: each flake starts at a
 // random point of its fall (a negative delay), so the sky is full from the first frame rather than
-// one curtain dropping in; and with reduced motion the flakes are frozen where they are.
+// one curtain dropping in; with reduced motion the flakes are frozen where they are; and a name
+// prefix for the keyframes, so the page and the hero can each have a snowfall.
 
 import { useEffect, useState } from "react";
 
 interface SnowflakeProps {
   id: number;
+  name: string;
   size: number;
   left: number;
   animationDuration: number;
@@ -37,9 +39,11 @@ interface SnowfallBackgroundProps {
   /** Whether to enable wind effect */
   wind?: boolean;
   className?: string;
+  /** Prefix for the generated keyframes, so two snowfalls on one page don't share names */
+  name?: string;
 }
 
-const Snowflake = ({ id, size, left, animationDuration, delay, opacity, color }: SnowflakeProps) => (
+const Snowflake = ({ id, name, size, left, animationDuration, delay, opacity, color }: SnowflakeProps) => (
   <div
     className="sf-flake"
     style={{
@@ -47,7 +51,7 @@ const Snowflake = ({ id, size, left, animationDuration, delay, opacity, color }:
       fontSize: `${size}px`,
       opacity,
       color,
-      animation: `snowfall-${id} ${animationDuration}s linear ${delay}s infinite`,
+      animation: `${name}-${id} ${animationDuration}s linear ${delay}s infinite`,
       textShadow: "0 0 1px rgba(255,255,255,0.8)",
     }}
   >
@@ -66,6 +70,7 @@ export function SnowfallBackground({
   zIndex = -1,
   wind = true,
   className,
+  name = "snowfall",
 }: SnowfallBackgroundProps) {
   const [snowflakes, setSnowflakes] = useState<SnowflakeProps[]>([]);
   const [mounted, setMounted] = useState(false);
@@ -78,6 +83,7 @@ export function SnowfallBackground({
       const animationDuration = (Math.random() * 3 + 2) / speed;
       flakes.push({
         id: i,
+        name,
         size: Math.random() * (maxSize - minSize) + minSize,
         left: Math.random() * 100,
         animationDuration,
@@ -87,7 +93,7 @@ export function SnowfallBackground({
       });
     }
     setSnowflakes(flakes);
-  }, [count, color, speed, minSize, maxSize, minOpacity, maxOpacity]);
+  }, [count, color, speed, minSize, maxSize, minOpacity, maxOpacity, name]);
 
   useEffect(() => {
     if (!mounted) return;
@@ -96,7 +102,7 @@ export function SnowfallBackground({
     let cssRules = "";
     snowflakes.forEach((flake) => {
       const windOffset = wind ? Math.random() * 100 - 50 : 0;
-      cssRules += `@keyframes snowfall-${flake.id}{0%{transform:translateY(-100vh) translateX(0px) rotate(0deg)}100%{transform:translateY(100vh) translateX(${windOffset}px) rotate(360deg)}}`;
+      cssRules += `@keyframes ${flake.name}-${flake.id}{0%{transform:translateY(-100vh) translateX(0px) rotate(0deg)}100%{transform:translateY(100vh) translateX(${windOffset}px) rotate(360deg)}}`;
     });
     styleSheet.textContent = cssRules;
     document.head.appendChild(styleSheet);

@@ -2,13 +2,15 @@
 // The Christmas hero's stage (see components/HeroBand.tsx), after the Snow-Capped Logo demo:
 // the snowy night scene with bokeh trees (public/winter/scene.webp), a veil so the words read,
 // twinkling lights, and the Kádàrá wordmark (on the demo's snow mound, public/winter/ground.webp)
-// with the ṣẹ̀kẹ̀rẹ̀ beside it, both catching snow on their top edges.
+// with the ṣẹ̀kẹ̀rẹ̀ beside it, both catching snow on their top edges, and ❄ flakes falling on the
+// photo behind them and the words.
 // As in the demo, the snow fills up quickly and shakes itself off, over and over, until the visitor
 // touches the stage; then it settles slowly and waits to be tapped or brushed.
 // Both stand on the empty .ws-scene row, measured here; the photo is placed so its snow line
 // meets their feet.
 import { useLayoutEffect, useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { SnowCappedLogo, type SnowCappedLogoApi } from "./ui/snow-capped-logo";
+import { SnowfallBackground } from "./ui/snow-flakes";
 import { landing } from "@/lib/copy/landing";
 
 const WORDMARK = "/winter/kadara-wordmark.png", WORD_RATIO = 1517 / 361;
@@ -94,6 +96,9 @@ export default function WinterLayer({ band, scene, word, gourd }: {
           <i key={i} style={{ left: `${l[0]}%`, top: `${l[1]}%`, "--s": `clamp(14px, ${l[2]}vw, ${l[2] * 16}px)`, "--c": l[3] ? "rgb(255 96 72 / .5)" : "rgb(255 206 128 / .5)", "--t": `${l[4]}s`, "--d": `${l[5]}s` } as CSSProperties} />
         ))}
       </div>
+      {/* the hero's own ❄ snowfall, on the photo but behind the logos and the words */}
+      <SnowfallBackground className="ws-hero-snow" name="hero-snow" count={70} speed={0.1} minSize={1} maxSize={40}
+        minOpacity={0} maxOpacity={1} color="#ffffff" wind zIndex={0} />
       {at && (
         <>
           <SnowCappedLogo className="ws-word" src={WORDMARK} alt={W.wordmarkAlt} shakeLabel={W.shakeWord}

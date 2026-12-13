@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { gifts } from "@/lib/copy/gifts";
 import StoreNav from "@/components/gifts/StoreNav";
+import WinterSnow from "@/components/WinterSnow";
 
 export const metadata: Metadata = {
   title: gifts.meta.title,
@@ -13,6 +14,7 @@ export default function GiftsLayout({ children }: LayoutProps<"/gifts">) {
     <div className="wrap">
       <StoreNav />
       <main className="store">{children}</main>
+      <WinterSnow />
     </div>
   );
 }
