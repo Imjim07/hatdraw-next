@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import type { HowItWorksRow as Row } from "@/lib/howItWorks";
 import { landing } from "@/lib/copy/landing";
@@ -44,6 +45,8 @@ export default function HowItWorksRow({ row }: { row: Row }) {
       <motion.div className="hw-media" style={live ? { opacity, clipPath, willChange } : undefined}>
         {row.video ? <RowVideo row={row} video={row.video} reduced={!!reduced} /> : (
           <div className={`hw-panel hw-${row.id}`} aria-hidden="true">
+            {/* a placeholder photo until the video is made; decorative, so no alt text */}
+            <Image className="hw-photo" src={row.photo} alt="" fill sizes="(min-width: 1024px) 360px, 320px" />
             <span className="hw-panel-tag">{row.eyebrow}</span>
           </div>
         )}
