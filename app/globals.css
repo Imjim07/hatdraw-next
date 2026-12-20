@@ -227,21 +227,25 @@ h2{font-family:var(--display);font-weight:600;font-size:clamp(2rem,4vw,3rem);let
 @media (max-width:1100px){.of-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:600px){.of-grid{grid-template-columns:1fr}}
 .how-head{text-align:center}.how-head .sub{margin:0 auto}
-.how-steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:56px auto 0;padding:0}
-.how-card{background:var(--cloud);border:1px solid var(--line);border-radius:var(--r-lg);padding:32px 24px;text-align:center}
-.how-deco{display:grid;place-items:center;width:96px;height:96px;margin:0 auto;color:var(--indigo)}
-.how-deco .how-ico{width:100%;height:100%;margin:0;vertical-align:0}
-.how-num{margin-top:24px;font-size:var(--fs-xs);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted)}
-.how-card h3{font-family:var(--display);font-weight:600;font-size:var(--fs-2xl);margin:8px 0}
-.how-card p{color:var(--text-muted);font-size:var(--fs-md)}
-/* Phones: each step is one compact row (the mark on the left, the words beside it), so
-   the three steps fit in about one screen instead of two. */
-@media (max-width:600px){
-  .how-steps{gap:12px}
-  .how-card{display:grid;grid-template-columns:72px 1fr;grid-template-rows:auto auto 1fr;column-gap:16px;align-items:start;padding:16px;text-align:left}
-  .how-card .how-deco{grid-row:1/4;width:64px;height:64px;margin:0}
-  .how-card .how-num{margin-top:0}
-  .how-card h3{margin:4px 0;font-size:var(--fs-xl)}
+/* "How it works": one row per step, the words left and the recording right (HowItWorks.tsx).
+   Desktop rows are a screen tall, as in the parallax demo; phones stack words over the frame. */
+.how-rows{list-style:none;margin:0;padding:0}
+.how-row{min-height:100svh;display:grid;grid-template-columns:minmax(0,28rem) minmax(0,26rem);justify-content:center;align-items:center;gap:clamp(48px,10vw,160px)}
+.how-words,.how-words p{transform:translate3d(0,var(--how-y,0px),0)}
+.how-num{font-size:var(--fs-xs);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted)}
+.how-words h3{font-family:var(--display);font-weight:500;font-size:clamp(2.5rem,5vw,3.75rem);line-height:1.05;letter-spacing:-.02em;margin:12px 0 0;color:var(--text)}
+.how-words p{color:var(--text-muted);font-size:var(--fs-lg,1.125rem);line-height:1.6;margin:32px 0 0;max-width:24rem}
+.how-media{position:relative;aspect-ratio:1;width:100%;opacity:var(--how-reveal,1);clip-path:inset(0 calc((1 - var(--how-reveal,1)) * 100%) 0 0)}
+.how-media video{display:block;width:100%;height:100%;object-fit:cover;border-radius:var(--r-lg)}
+.how-ph{position:absolute;inset:0;display:grid;place-items:center;border-radius:var(--r-lg);background:var(--cloud);border:1px solid var(--line)}
+.how-ph .how-ico{width:32%;height:32%;margin:0;color:var(--indigo)}
+.how-ph-tag{position:absolute;left:16px;bottom:16px;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:var(--fs-xs);font-weight:600;color:var(--text-muted)}
+.how-rows{margin-top:24px}
+@media (max-width:760px){
+  .how-row{min-height:0;grid-template-columns:minmax(0,1fr);gap:24px;padding:48px 0}
+  .how-words h3{font-size:clamp(2rem,9vw,2.5rem)}
+  .how-words p{margin-top:16px;transform:none}
+  .how-media{max-width:26rem}
 }
 /* Features: centred head over a ruled grid (1px lines drawn by the gap) */
 .fg-head{text-align:center;max-width:760px;margin:0 auto}
@@ -627,7 +631,6 @@ select.in option{background:var(--cloud);color:var(--ink)}
   .hero{grid-template-columns:1fr;padding-top:30px}
   .hero-shekere{margin:0 auto;max-width:360px}
   .grid3,.prices{grid-template-columns:1fr}
-  .how-steps{grid-template-columns:1fr;max-width:24rem}
   .fg-grid{grid-template-columns:1fr 1fr}
   nav.top .section-nav{display:none}
   .sf-top{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px}.sf-intro{grid-column:1/-1}
@@ -1151,7 +1154,7 @@ section.band{padding:clamp(56px,7vw,88px) 0}
 .how-head,.of-head,#pricing>.wrap>:is(.eyebrow,h2,.sub){text-align:center;margin-left:auto;margin-right:auto}
 .how-head,.of-head{max-width:760px}
 #pricing>.wrap>.sub,.how-head .sub,.of-head .sub{max-width:34rem}
-.how-steps,.of-grid{margin-top:48px}
+.of-grid{margin-top:48px}
 .pricing-table{margin-top:40px;display:flex;flex-direction:column;align-items:center}
 .pricing-table .prices{width:100%;margin-top:32px}
 /* The hero: less dead space under the buttons before How it works */
@@ -1197,9 +1200,9 @@ section.band{padding:clamp(56px,7vw,88px) 0}
 .ob .dp-group{min-height:53px}
 
 /* How it works: the Icons8 step icons sit in the framed mark at the motifs' size */
-.how-deco .how-ico{color:var(--indigo)}
+.how-ph .how-ico{color:var(--indigo)}
 /* flat one-colour icons: fill the shape with the text colour (multiply would keep black icons black in dark mode) */
-.how-deco .tint-ico.how-ico{background:currentColor;background-blend-mode:normal;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat;filter:none}
+.how-ph .tint-ico.how-ico{background:currentColor;background-blend-mode:normal;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat;filter:none}
 
 /* ---- Liquid morph menu (components/ui/liquid-morph-floating-menu.tsx): phones and tablets.
    The trigger is a round hamburger in the top bar beside the theme toggle. The panel grows

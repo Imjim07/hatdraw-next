@@ -79,6 +79,9 @@ export const landing = {
     heading: "Three steps. Two minutes.",
     subline: "No apps to install and no accounts. Everyone keeps their surprise until gift day.",
     step: (n: number) => `Step ${n}`,
+    /** The frame beside each step, until its screen recording is added. */
+    recording: (n: number) => `Screen recording of step ${n}`,
+    recordingSoon: "Recording coming soon",
     santa: [
       { title: "String the names.", text: "Add everyone, or paste your WhatsApp list." },
       { title: `Shake the ${SHEKERE}.`, text: "Nobody draws themselves. Couples can be kept apart." },
