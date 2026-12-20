@@ -19,6 +19,7 @@ import { BRAND, CONTACT, PRICING, mailto } from "@/lib/config";
 import { common } from "@/lib/copy/common";
 import { landing } from "@/lib/copy/landing";
 import { Headline } from "@/components/GradientText";
+import ScrollReveal from "@/components/motion/ScrollReveal";
 import FooterWordmark from "@/components/FooterWordmark";
 
 
@@ -102,11 +103,13 @@ export default function Home() {
       */}
 
       <section className="band stack-under" id="pricing"><div className="wrap">
+        <ScrollReveal kind="head" className="pr-head">
         <div className="eyebrow">{P.eyebrow}</div>
         {/* one sentence per line, each balanced on its own (so no word is left alone on a line) */}
         <h2>{P.heading.split(/(?<=\.) /).map((line, i) => <span key={line} className="h-line">{i > 0 && " "}<Headline>{line}</Headline></span>)}</h2>
         <p className="sub">{P.subline}</p>
-        <PricingTable plans={PLANS} />
+        </ScrollReveal>
+        <ScrollReveal kind="block"><PricingTable plans={PLANS} /></ScrollReveal>
       </div></section>
 
       {/* One sheet that slides up over the pricing section on the last scroll (FooterStack) */}

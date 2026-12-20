@@ -3,6 +3,7 @@ import { landing } from "@/lib/copy/landing";
 import BorderGlow from "./ui/BorderGlow";
 import SpecularButton from "./SpecularButton";
 import { Headline } from "@/components/GradientText";
+import ScrollReveal from "@/components/motion/ScrollReveal";
 
 // "What <brand> offers": four cards after the hero, on the same cloud surface as the
 // how-it-works and pricing cards. Each card is bordered in its own colour (green for Secret
@@ -32,11 +33,12 @@ const OFFERS: Offer[] = [
 export default function Offers() {
   return (
     <section className="band" id="features"><div className="wrap">
-      <div className="of-head">
+      <ScrollReveal kind="head" className="of-head">
         <div className="eyebrow">{O.eyebrow}</div>
         <h2><Headline>{O.heading}</Headline></h2>
         <p className="sub">{O.subline}</p>
-      </div>
+      </ScrollReveal>
+      <ScrollReveal kind="block">
       <ul className="of-grid">
         {OFFERS.map((o) => (
           <li key={o.title} className="of-item">
@@ -50,6 +52,7 @@ export default function Offers() {
           </li>
         ))}
       </ul>
+      </ScrollReveal>
     </div></section>
   );
 }

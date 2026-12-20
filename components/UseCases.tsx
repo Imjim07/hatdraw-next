@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import InteractiveSelector, { type SelectorOption } from "@/components/ui/interactive-selector";
 import { Headline } from "@/components/GradientText";
 import { landing } from "@/lib/copy/landing";
+import ScrollReveal from "@/components/motion/ScrollReveal";
 
 // "Who it's for": the groups Kádàrá is made for, as photo panels (InteractiveSelector),
 // between "What Kádàrá offers" and Pricing. Live uses link to the draw they need; the
@@ -38,14 +39,14 @@ const options: SelectorOption[] = (Object.keys(ICONS) as Id[]).map((id) => {
 export default function UseCases() {
   return (
     <section className="band uc-section" id="who-its-for" aria-labelledby="who-its-for-title"><div className="wrap">
-      <div className="of-head">
+      <ScrollReveal kind="head" className="of-head">
         <div className="eyebrow">{U.eyebrow}</div>
         <h2 id="who-its-for-title"><Headline>{U.heading}</Headline></h2>
         <p className="sub">{U.subline}</p>
-      </div>
-      <div className="uc-wrap">
+      </ScrollReveal>
+      <ScrollReveal kind="block" className="uc-wrap">
         <InteractiveSelector options={options} soonLabel={U.soon} />
-      </div>
+      </ScrollReveal>
     </div></section>
   );
 }

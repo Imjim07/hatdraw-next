@@ -74,24 +74,32 @@ export const landing = {
     wordmarkAlt: `The ${BRAND.name} wordmark, with snow settling on its top edges`,
     shekereAlt: `A ${SHEKERE} with snow settling on top`,
   },
+  /** "How it works": one row per product, each with a 9:16 video beside it (lib/howItWorks.ts). */
   how: {
     eyebrow: "How it works",
-    heading: "Three steps. Two minutes.",
-    subline: "No apps to install and no accounts. Everyone keeps their surprise until gift day.",
-    step: (n: number) => `Step ${n}`,
-    /** The frame beside each step, until its screen recording is added. */
-    recording: (n: number) => `Screen recording of step ${n}`,
-    recordingSoon: "Recording coming soon",
-    santa: [
-      { title: "String the names.", text: "Add everyone, or paste your WhatsApp list." },
-      { title: `Shake the ${SHEKERE}.`, text: "Nobody draws themselves. Couples can be kept apart." },
-      { title: "Beat the adire.", text: "Each person taps their cloth three times to see their match." },
-    ],
-    ajo: [
-      { title: "Add your members.", text: "Set the amount, how often, and the start date." },
-      { title: "Draw in front of everyone.", text: "Draw now, or live so the whole group watches." },
-      { title: "Share the schedule.", text: "One link for the group chat, with reminders before every turn." },
-    ],
+    heading: `Three things ${BRAND.name} does well.`,
+    video: (what: string) => `Video: how ${what} works`,
+    play: "Play",
+    rows: {
+      santa: {
+        eyebrow: "Secret Santa",
+        title: "Secret Santa, sorted.",
+        body: `Add everyone's names, or paste your WhatsApp list, and shake the ${SHEKERE}. Nobody draws themselves, and couples can be kept apart. Each person gets a private link and taps their cloth three times to beat off the starch and see who they're gifting. Even the organiser can't see the list, so they can play too.`,
+        link: "Start a Secret Santa",
+      },
+      ajo: {
+        eyebrow: "Ajo payout order",
+        title: "A fair order for your ajo.",
+        body: `Add your members, the amount, how often you contribute and the start date. Draw the order once, right away or live while the whole group watches, then share one schedule to the group chat. Everyone gets a reminder before each turn. ${BRAND.name} never holds or moves your money.`,
+        link: "Draw an ajo order",
+      },
+      gifts: {
+        eyebrow: "Gift Finder",
+        title: "Know who you're gifting?",
+        body: "Browse gifts from Nigerian vendors by budget and by who they're for. When you find the one, you order straight from the vendor on WhatsApp, and they handle payment and delivery.",
+        link: "Browse gifts",
+      },
+    },
   },
   giftTeaser: {
     heading: "Know who you're gifting? Find them something good.",
