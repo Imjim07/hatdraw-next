@@ -5,6 +5,7 @@ import SmoothScroll from "@/components/SmoothScroll";
 import SpecularButton from "@/components/SpecularButton";
 import UseCases from "@/components/UseCases";
 import HowItWorks from "@/components/HowItWorks";
+import HeroHandover from "@/components/motion/HeroHandover";
 // Old features section, replaced by "What <brand> offers" (Offers) in its place.
 // import Features from "@/components/Features";
 import { landing } from "@/lib/copy/landing";
@@ -18,28 +19,32 @@ export default function Home() {
     <SiteHeader />
     <SmoothScroll>
     <main className="home">
-      <HeroBand>
-          <div className="hero-copy">
-            <p className="ws-eyebrow">{landing.winter.eyebrow}</p>
-            <h1>{landing.hero.headline[0]} <em><Headline>{landing.hero.headline[1]}</Headline></em></h1>
-            <p className="lede">{landing.hero.subline}</p>
-            <div className="hero-cta">
-              <SpecularButton href="/draw" className="btn btn-primary">{landing.hero.santa.button} →</SpecularButton>
-              <SpecularButton className="btn btn-ghost" href="/ajo">{landing.hero.ajo.button}</SpecularButton>
+      {/* The hero holds still while the content slides up over it as one card
+          (components/motion/HeroHandover.tsx). The hero itself is unchanged. */}
+      <HeroHandover hero={
+        <HeroBand>
+            <div className="hero-copy">
+              <p className="ws-eyebrow">{landing.winter.eyebrow}</p>
+              <h1>{landing.hero.headline[0]} <em><Headline>{landing.hero.headline[1]}</Headline></em></h1>
+              <p className="lede">{landing.hero.subline}</p>
+              <div className="hero-cta">
+                <SpecularButton href="/draw" className="btn btn-primary">{landing.hero.santa.button} →</SpecularButton>
+                <SpecularButton className="btn btn-ghost" href="/ajo">{landing.hero.ajo.button}</SpecularButton>
+              </div>
             </div>
-          </div>
-      </HeroBand>
+        </HeroBand>
+      }>
+        <HowItWorks />
 
-      <HowItWorks />
+        {/* "What <brand> offers" is its own page now (/offers). */}
 
-      {/* "What <brand> offers" is its own page now (/offers). */}
+        {/* "Who it's for": photo panels, the last section before the footer */}
+        <UseCases />
 
-      {/* "Who it's for": photo panels, the last section before the footer */}
-      <UseCases />
-
-      {/* Old features section, kept for reference:
-      <Features />
-      */}
+        {/* Old features section, kept for reference:
+        <Features />
+        */}
+      </HeroHandover>
 
       {/* Pricing is its own page now (/pricing). The footer slides up over "Who it's for". */}
       <SiteFooter under="#who-its-for" />

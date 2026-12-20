@@ -85,7 +85,14 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
         requestAnimationFrame(() => smoother.scrollTo(spot(arrived), false));
       }
 
+      // The phone menu is a modal: freeze the page behind it while it's open (its own list
+      // still scrolls natively), and let it go when it closes.
+      const trigger = document.querySelector(".lm-trigger");
+      const menu = trigger && new MutationObserver(() => smoother.paused(trigger.getAttribute("aria-expanded") === "true"));
+      if (trigger && menu) menu.observe(trigger, { attributes: true, attributeFilter: ["aria-expanded"] });
+
       cleanup = () => {
+        menu?.disconnect();
         document.removeEventListener("click", onClick, true);
         smoother.kill();
         root.classList.remove("smooth-on");

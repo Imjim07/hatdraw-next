@@ -1542,3 +1542,24 @@ section.band{padding:clamp(56px,7vw,88px) 0}
   :root[data-xmas] .hero-copy>*{animation:none}
   .sf-flake{animation-play-state:paused!important}
 }
+
+/* ---- Hero-to-content handover (components/motion/HeroHandover.tsx), landing page only.
+   The hero sits underneath (z 0); the content slides up over it as one solid card (z 1), with
+   rounded top corners and a soft shadow; the footer (z 2) still slides over the card's last
+   section and the fixed navbar (z 60) stays above all of it. With smooth scrolling the hero is
+   held by a ScrollTrigger pin; without it (reduced motion) by position: sticky, its top set so
+   its bottom is on screen (--hero-sticky-top). */
+.hc-hero{position:relative;z-index:0}
+html:not(.smooth-on) .hc-hero{position:sticky;top:var(--hero-sticky-top,0px)}
+.hc-hero-in{transform-origin:50% 40%}
+.hc-card{position:relative;z-index:1;background:var(--cloud);border-radius:28px 28px 0 0;box-shadow:0 -24px 48px -24px rgba(0,0,0,.35)}
+.hc-card>:not(.hc-snow){position:relative;z-index:1}
+/* Christmas: the card's own snowfall, one screen tall, held to the screen as the card passes
+   (the page's snowfall is behind the solid card, so it is switched off on this page) */
+.hc-snow{position:absolute;top:0;left:0;right:0;height:100svh;z-index:0;overflow:hidden;pointer-events:none;border-radius:28px 28px 0 0}
+.hc-snow .sf-snowfall{position:absolute}
+body:has(.hc-card)>.sf-snowfall.ws-sky{display:none}
+/* once the card covers the hero, its snow stops falling (nobody can see it) */
+.hc-hero[inert] .sf-flake{animation-play-state:paused}
+/* sections land just under the fixed navbar when jumped to without smooth scrolling */
+main.home section[id]{scroll-margin-top:110px}
