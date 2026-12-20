@@ -226,7 +226,6 @@ h2{font-family:var(--display);font-weight:600;font-size:clamp(2rem,4vw,3rem);let
 @media (max-width:600px){.of-card{padding:24px 16px 16px}.of-btn{align-self:stretch}}
 @media (max-width:1100px){.of-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:600px){.of-grid{grid-template-columns:1fr}}
-.how-head{text-align:center}.how-head .sub{margin:0 auto}
 /* "How it works": one row per product (components/home/HowItWorksRow.tsx). Desktop: words and
    a 9:16 video slot side by side, a screen tall, alternating sides. Under 1024px: words, then
    video, for every row. The slot reserves its size, so nothing moves when a video loads. */
@@ -1171,9 +1170,9 @@ h1,h2,h3,.sub,.lede,.h-line{text-wrap:balance}
 .h-line{display:block}
 p{text-wrap:pretty}
 section.band{padding:clamp(56px,7vw,88px) 0}
-.how-head,.of-head,#pricing>.wrap>.pr-head>:is(.eyebrow,h1,h2,.sub){text-align:center;margin-left:auto;margin-right:auto}
-.how-head,.of-head{max-width:760px}
-#pricing>.wrap>.pr-head>.sub,.how-head .sub,.of-head .sub{max-width:34rem}
+.of-head,#pricing>.wrap>.pr-head>:is(.eyebrow,h1,h2,.sub){text-align:center;margin-left:auto;margin-right:auto}
+.of-head{max-width:760px}
+#pricing>.wrap>.pr-head>.sub,.of-head .sub{max-width:34rem}
 .of-grid{margin-top:48px}
 .pricing-table{margin-top:40px;display:flex;flex-direction:column;align-items:center}
 .pricing-table .prices{width:100%;margin-top:32px}
@@ -1524,7 +1523,7 @@ section.band{padding:clamp(56px,7vw,88px) 0}
 :root[data-xmas] .hero-copy>:nth-child(4){animation-delay:.38s}
 :root[data-xmas] .ws-eyebrow{display:block;margin:0;font-size:clamp(11px,.84vw,12.5px);letter-spacing:.32em;text-transform:uppercase;font-weight:600;color:oklch(0.86 0.1 84)}
 /* the title: bright white italic serif, one colour throughout, with the demo's soft shadow */
-:root[data-xmas] .hero-band h1{margin:0;font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-style:italic;font-weight:500;font-size:clamp(2.4rem,min(6.2vw,9.6vh),5.25rem);line-height:1.04;letter-spacing:-.012em;color:oklch(0.97 0.012 250);text-shadow:0 2px 26px rgb(2 6 30 / .55)}
+:root[data-xmas] .hero-band h1{margin:0;font-family:var(--display);font-style:normal;font-weight:600;font-size:clamp(2.4rem,min(6.2vw,9.6vh),5.25rem);line-height:1.04;letter-spacing:-.025em;color:oklch(0.97 0.012 250);text-shadow:0 2px 26px rgb(2 6 30 / .55)}
 :root[data-xmas] .hero-band h1 em{font-style:italic;color:inherit}
 :root[data-xmas] .hero-band .headline .gradient-text__content{background:none;-webkit-text-fill-color:currentColor;filter:none}
 :root[data-xmas] .hero-band .headline .gradient-text__glow{display:none}

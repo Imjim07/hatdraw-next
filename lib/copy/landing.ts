@@ -76,8 +76,8 @@ export const landing = {
   },
   /** "How it works": one row per product, each with a 9:16 video beside it (lib/howItWorks.ts). */
   how: {
+    /** The section's name for screen readers (no heading is shown). */
     eyebrow: "How it works",
-    heading: `Three things ${BRAND.name} does well.`,
     video: (what: string) => `Video: how ${what} works`,
     play: "Play",
     rows: {
