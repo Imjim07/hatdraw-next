@@ -4,7 +4,8 @@ import { Headline } from "@/components/GradientText";
 import { landing } from "@/lib/copy/landing";
 import ScrollReveal from "@/components/motion/ScrollReveal";
 
-// "Who it's for": the groups Kádàrá is made for, as photo panels (InteractiveSelector),
+// "Who it's for": the landing page's last section, which the footer slides up over
+// (stack-under, FooterStack). The groups Kádàrá is made for, as photo panels (InteractiveSelector),
 // between "What Kádàrá offers" and Pricing. Live uses link to the draw they need; the
 // giveaway uses aren't built yet, so they show "Coming soon" and no link.
 // Photos: Unsplash placeholders, self-hosted in public/use-cases/ (CREDITS.md there).
@@ -38,7 +39,7 @@ const options: SelectorOption[] = (Object.keys(ICONS) as Id[]).map((id) => {
 
 export default function UseCases() {
   return (
-    <section className="band uc-section" id="who-its-for" aria-labelledby="who-its-for-title"><div className="wrap">
+    <section className="band uc-section stack-under" id="who-its-for" aria-labelledby="who-its-for-title"><div className="wrap">
       <ScrollReveal kind="head" className="of-head">
         <div className="eyebrow">{U.eyebrow}</div>
         <h2 id="who-its-for-title"><Headline>{U.heading}</Headline></h2>

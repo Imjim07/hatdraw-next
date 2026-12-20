@@ -151,6 +151,8 @@ export const landing = {
   },
   /** Source: docs/copy-deck.md, "Pricing" (prices locked for launch). */
   pricing: {
+    /** The /pricing page's tab title. */
+    meta: `Pricing · ${BRAND.name}`,
     eyebrow: "Pricing",
     heading: "Free for small groups. One small fee for big ones.",
     subline: `Any Secret Santa with up to ${PRICING.FREE_MAX} people is free. Bigger circles pay once per draw, or get the Year pass.`,

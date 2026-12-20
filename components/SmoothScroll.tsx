@@ -68,7 +68,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
       // capture: runs before Next's <Link> handler, which would jump natively
       document.addEventListener("click", onClick, true);
 
-      // Arrived with a hash (e.g. /#pricing from another page): undo any native jump
+      // Arrived with a hash (e.g. /#how from another page): undo any native jump
       // of the wrapper and go there through the smoother.
       const arrived = target(location.hash);
       if (arrived) {

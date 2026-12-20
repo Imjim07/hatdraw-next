@@ -1161,7 +1161,7 @@ h1,h2,h3,.sub,.lede,.h-line{text-wrap:balance}
 .h-line{display:block}
 p{text-wrap:pretty}
 section.band{padding:clamp(56px,7vw,88px) 0}
-.how-head,.of-head,#pricing>.wrap>.pr-head>:is(.eyebrow,h2,.sub){text-align:center;margin-left:auto;margin-right:auto}
+.how-head,.of-head,#pricing>.wrap>.pr-head>:is(.eyebrow,h1,h2,.sub){text-align:center;margin-left:auto;margin-right:auto}
 .how-head,.of-head{max-width:760px}
 #pricing>.wrap>.pr-head>.sub,.how-head .sub,.of-head .sub{max-width:34rem}
 .of-grid{margin-top:48px}

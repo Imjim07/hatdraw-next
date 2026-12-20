@@ -30,7 +30,7 @@ export const SITE_MENU: MenuItem[] = [
   { heading: M.santa, href: "/draw" },
   { heading: M.ajo, href: "/ajo" },
   { heading: M.gifts, href: "/gifts" },
-  { heading: M.pricing, href: "/#pricing" },
+  { heading: M.pricing, href: "/pricing" },
 ];
 
 const SOCIALS = SOCIAL.filter((s) => s.id === "instagram" || s.id === "tiktok");
