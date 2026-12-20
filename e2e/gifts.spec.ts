@@ -27,8 +27,8 @@ async function bringIntoView(page: Page, el: Locator) {
   await page.waitForTimeout(1500);
 }
 
-test("landing: four offers, the giveaway picker isn't clickable, the other three links work", async ({ page }) => {
-  await page.goto("/");
+test("offers page: four offers, the giveaway picker isn't clickable, the other three links work", async ({ page }) => {
+  await page.goto("/offers");
   const offers = page.locator("#features");
   const cards = offers.locator(".of-card");
   await expect(cards).toHaveCount(4);
@@ -44,12 +44,31 @@ test("landing: four offers, the giveaway picker isn't clickable, the other three
   await shot(page, "offers", offers);
 
   for (const [name, path] of [["Start a Secret Santa", "/draw"], ["Draw an ajo order", "/ajo"], ["Find a gift", "/gifts"]] as const) {
-    await page.goto("/");
+    await page.goto("/offers");
     const link = page.locator("#features").getByRole("link", { name });
-    await bringIntoView(page, link);
+    // /offers is short: centring a card's button would scroll into the stretch where the
+    // footer slides up over the cards, so scroll only far enough to show it.
+    await link.evaluate((n) => window.scrollTo(0, Math.max(0, n.getBoundingClientRect().bottom + window.scrollY - innerHeight + 40)));
+    await page.waitForTimeout(1500);
     await link.click();
     await page.waitForURL(`**${path}`);
   }
+});
+
+test("landing: How it works has four rows, each with a button to its product", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#features")).toHaveCount(0);
+  await expect(page.locator("#pricing")).toHaveCount(0);
+  const rows = page.locator("#how .hw-row");
+  await expect(rows).toHaveCount(4);
+  for (const [i, href] of ["/draw", "/ajo", "/gifts", "/offers#giveaway"].entries()) {
+    await expect(rows.nth(i).locator("a.btn-glass")).toHaveAttribute("href", href);
+  }
+  const link = rows.nth(3).locator("a.btn-glass");
+  await bringIntoView(page, link);
+  await link.click();
+  await page.waitForURL("**/offers#giveaway");
+  await expect(page.locator("#giveaway")).toContainText("Coming soon");
 });
 
 test("gifts: budget and for-whom filters go in the URL and survive a reload", async ({ page }) => {

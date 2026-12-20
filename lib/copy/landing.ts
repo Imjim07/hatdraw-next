@@ -99,6 +99,13 @@ export const landing = {
         body: "Browse gifts from Nigerian vendors by budget and by who they're for. When you find the one, you order straight from the vendor on WhatsApp, and they handle payment and delivery.",
         link: "Browse gifts",
       },
+      // Not built yet: its button opens the giveaway card on /offers, which says "Coming soon".
+      giveaway: {
+        eyebrow: "Giveaway picker",
+        title: "A winner everyone can check.",
+        body: `For vendors and creators running a giveaway: add the entries and pick the winners fairly, with a link your followers can check. The giveaway picker is coming soon to ${BRAND.name}.`,
+        link: "See the giveaway picker",
+      },
     },
   },
   giftTeaser: {
@@ -150,6 +157,8 @@ export const landing = {
     },
   },
   /** Source: docs/copy-deck.md, "Pricing" (prices locked for launch). */
+  /** The /offers page's tab title (the "What we offer" section moved there). */
+  offersMeta: `What we offer · ${BRAND.name}`,
   pricing: {
     /** The /pricing page's tab title. */
     meta: `Pricing · ${BRAND.name}`,

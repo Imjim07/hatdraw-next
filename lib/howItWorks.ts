@@ -4,7 +4,7 @@ import { landing } from "@/lib/copy/landing";
 // are in lib/copy/landing.ts. Videos go in public/how-it-works/ (see the README there);
 // until a row has one, it shows a patterned panel instead.
 export type HowItWorksRow = {
-  id: "santa" | "ajo" | "gifts";
+  id: "santa" | "ajo" | "gifts" | "giveaway";
   eyebrow: string;
   title: string;
   body: string;
@@ -14,9 +14,10 @@ export type HowItWorksRow = {
 };
 
 const R = landing.how.rows;
-const HREF = { santa: "/draw", ajo: "/ajo", gifts: "/gifts" } as const;
+// The giveaway picker isn't built yet: its button opens its card on /offers ("Coming soon").
+const HREF = { santa: "/draw", ajo: "/ajo", gifts: "/gifts", giveaway: "/offers#giveaway" } as const;
 
-export const HOW_IT_WORKS_ROWS: HowItWorksRow[] = (["santa", "ajo", "gifts"] as const).map((id, i) => ({
+export const HOW_IT_WORKS_ROWS: HowItWorksRow[] = (["santa", "ajo", "gifts", "giveaway"] as const).map((id, i) => ({
   id,
   eyebrow: R[id].eyebrow,
   title: R[id].title,

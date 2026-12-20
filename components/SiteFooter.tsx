@@ -31,7 +31,7 @@ export default function SiteFooter({ under }: { under: string }) {
           <nav className="sf-col" aria-label={BRAND.name}>
             <h3>{BRAND.name}</h3>
             <Link href="/#how">{M.how}</Link>
-            <Link href="/#features">{M.offers}</Link>
+            <Link href="/offers">{M.offers}</Link>
             <Link href="/pricing">{M.pricing}</Link>
             <Link href="/gifts/policy">{F.links.policy}</Link>
           </nav>

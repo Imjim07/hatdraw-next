@@ -236,8 +236,18 @@ h2{font-family:var(--display);font-weight:600;font-size:clamp(2rem,4vw,3rem);let
 .hw-eyebrow{margin:0;font-size:var(--fs-sm);font-weight:700;font-variant:all-small-caps;letter-spacing:.08em;color:var(--mode-accent)}
 .hw-words h3{font-family:var(--display);font-weight:600;font-size:clamp(2.25rem,6vw,4.5rem);line-height:1.02;letter-spacing:-.02em;margin:12px 0 0;color:var(--ink)}
 .hw-body{max-width:36ch;margin:24px 0 0;color:var(--text-muted);font-size:var(--fs-md);line-height:1.65}
-.hw-link{display:inline-flex;align-items:center;min-height:44px;margin-top:16px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
-.hw-link:hover{text-decoration-thickness:2px}
+/* the rows' buttons: frosted glass with the specular edge (as the hero pill and the menu's
+   Start a draw), in the theme's mist so it reads on light, dark and the Christmas night */
+.btn.btn-glass{--sb-line:var(--indigo);--sb-base:var(--text-muted);margin-top:24px;color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--indigo-mist) 70%,transparent),color-mix(in srgb,var(--indigo-mist) 30%,transparent));
+  -webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 55%,transparent),inset 0 -1px 0 rgba(20,26,51,.06),0 10px 24px -14px rgba(20,26,51,.3)}
+.btn.btn-glass:hover{transform:translateY(-2px);background:linear-gradient(160deg,color-mix(in srgb,var(--indigo-mist) 90%,transparent),color-mix(in srgb,var(--indigo-mist) 45%,transparent))}
+:root[data-theme="dark"] .btn.btn-glass,:root.dark .btn.btn-glass{box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 14%,transparent),0 10px 24px -14px rgba(0,0,0,.55)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not(.light) .btn.btn-glass{box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 14%,transparent),0 10px 24px -14px rgba(0,0,0,.55)}}
+:root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)) .btn.btn-glass{box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 14%,transparent),0 10px 24px -14px rgba(0,0,0,.55)}
+/* the giveaway card, opened from How it works: land below the fixed navbar */
+.of-item{scroll-margin-top:120px}
 .hw-media{position:relative;flex:none;aspect-ratio:9/16;width:min(320px,78vw,calc(75svh * 9 / 16));border-radius:28px}
 .hw-video,.hw-panel{position:absolute;inset:0;width:100%;height:100%;border-radius:28px;border:1px solid var(--line)}
 .hw-video{object-fit:cover;background:var(--cloud)}

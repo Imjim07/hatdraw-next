@@ -1,10 +1,10 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import type { HowItWorksRow as Row } from "@/lib/howItWorks";
 import { landing } from "@/lib/copy/landing";
 import { useMounted } from "@/components/motion/useMounted";
+import SpecularButton from "@/components/SpecularButton";
 
 // One "How it works" row, after the 21st.dev Parallax Scroll Feature Section, with its own
 // ref and useScroll (the demo called hooks inside .map()). Progress runs from the row's top
@@ -39,7 +39,7 @@ export default function HowItWorksRow({ row }: { row: Row }) {
         <p className="hw-eyebrow">{row.eyebrow}</p>
         <h3>{row.title}</h3>
         <p className="hw-body">{row.body}</p>
-        <Link className="hw-link" href={row.link.href}>{row.link.label}</Link>
+        <SpecularButton href={row.link.href} className="btn btn-sm btn-glass hw-btn">{row.link.label}</SpecularButton>
       </motion.div>
       <motion.div className="hw-media" style={live ? { opacity, clipPath, willChange } : undefined}>
         {row.video ? <RowVideo row={row} video={row.video} reduced={!!reduced} /> : (

@@ -10,7 +10,7 @@ import { common } from "@/lib/copy/common";
 const M = common.menuItems;
 const MENU = [
   { heading: M.how, href: "/#how" },
-  { heading: M.offers, href: "/#features" },
+  { heading: M.offers, href: "/offers" },
   { heading: M.who, href: "/#who-its-for" },
   { heading: M.pricing, href: "/pricing" },
   { heading: M.ajo, href: "/ajo" },

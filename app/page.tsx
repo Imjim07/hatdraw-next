@@ -3,7 +3,6 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import SmoothScroll from "@/components/SmoothScroll";
 import SpecularButton from "@/components/SpecularButton";
-import Offers from "@/components/Offers";
 import UseCases from "@/components/UseCases";
 import HowItWorks from "@/components/HowItWorks";
 // Old features section, replaced by "What <brand> offers" (Offers) in its place.
@@ -33,8 +32,7 @@ export default function Home() {
 
       <HowItWorks />
 
-      {/* "What <brand> offers" now sits where the features section was (it carries id="features"). */}
-      <Offers />
+      {/* "What <brand> offers" is its own page now (/offers). */}
 
       {/* "Who it's for": photo panels, the last section before the footer */}
       <UseCases />

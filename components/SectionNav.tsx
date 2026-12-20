@@ -15,7 +15,7 @@ import { landing } from "@/lib/copy/landing";
 const N = landing.nav;
 const ITEMS = [
   { label: N.how, href: "/#how" },
-  { label: N.offers, href: "/#features" },
+  { label: N.offers, href: "/offers" },
   { label: N.who, href: "/#who-its-for" },
   { label: N.pricing, href: "/pricing" }, // pages, not sections: the spy below skips them
   { label: N.gifts, href: "/gifts" },

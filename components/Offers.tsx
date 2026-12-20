@@ -30,18 +30,21 @@ const OFFERS: Offer[] = [
   { title: C.giveaway.title, tone: "give", motif: "giveaway", text: C.giveaway.line, points: C.giveaway.points },
 ];
 
-export default function Offers() {
+// On /offers (`page`) the heading is the page's h1, and the section is what the footer
+// slides up over (stack-under). The giveaway card has id="giveaway": How it works links to it.
+export default function Offers({ page = false }: { page?: boolean }) {
+  const Heading = page ? "h1" : "h2";
   return (
-    <section className="band" id="features"><div className="wrap">
+    <section className={page ? "band stack-under" : "band"} id="features"><div className="wrap">
       <ScrollReveal kind="head" className="of-head">
         <div className="eyebrow">{O.eyebrow}</div>
-        <h2><Headline>{O.heading}</Headline></h2>
+        <Heading><Headline>{O.heading}</Headline></Heading>
         <p className="sub">{O.subline}</p>
       </ScrollReveal>
       <ScrollReveal kind="block">
       <ul className="of-grid">
         {OFFERS.map((o) => (
-          <li key={o.title} className="of-item">
+          <li key={o.title} className="of-item" id={o.tone === "give" ? "giveaway" : undefined}>
             <BorderGlow className={`of-card of-${o.tone}`} colors={GLOW[o.tone].colors} glowColor={GLOW[o.tone].glow} aria-disabled={o.link ? undefined : true}>
               <span className="of-motif" aria-hidden="true"><i className="tint-ico of-ico" style={{ "--ico": `url(/icons/of-${o.motif}.png)` } as CSSProperties} /></span>
               <h3>{o.title}{!o.link && <span className="pill of-soon">{O.soon}</span>}</h3>

@@ -50,6 +50,15 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
       // Land a section just below the fixed nav (.site-head) rather than under it.
       const at = () => `top ${Math.round(document.querySelector(".site-head")?.getBoundingClientRect().height ?? 0) + 16}px`;
 
+      // Where to scroll for a section or card. Inside the section the footer slides up over
+      // (.stack-under, FooterStack), never past the point where the footer starts to cover it:
+      // on a short page (/offers#giveaway) the card's own position is in the covered stretch.
+      const spot = (el: HTMLElement) => {
+        const y = smoother.offset(el, at());
+        const under = el.closest<HTMLElement>(".stack-under");
+        return under ? Math.max(0, Math.min(y, smoother.offset(under, "bottom bottom"))) : y;
+      };
+
       const target = (hash: string) => {
         try { return hash.length > 1 ? document.querySelector<HTMLElement>(decodeURIComponent(hash)) : null; }
         catch { return null; }
@@ -62,7 +71,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
         const el = target(a.hash);
         if (!el) return;
         e.preventDefault();
-        smoother.scrollTo(el, true, at());
+        smoother.scrollTo(spot(el), true);
         history.pushState(null, "", a.hash);
       };
       // capture: runs before Next's <Link> handler, which would jump natively
@@ -73,7 +82,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
       const arrived = target(location.hash);
       if (arrived) {
         wrapper.current.scrollTop = 0;
-        requestAnimationFrame(() => smoother.scrollTo(arrived, false, at()));
+        requestAnimationFrame(() => smoother.scrollTo(spot(arrived), false));
       }
 
       cleanup = () => {
