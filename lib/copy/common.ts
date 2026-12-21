@@ -1,5 +1,7 @@
 import { BRAND, CONTACT } from "@/lib/config";
 
+const SHEKERE = "ṣẹ̀kẹ̀rẹ̀";
+
 // Words shared by every page. Source: docs/copy-deck.md ("Microcopy library", "Footer").
 export const common = {
   home: "← Home",
@@ -29,14 +31,21 @@ export const common = {
   stepOf: (n: number, of: number) => `Step ${n} of ${of}`,
   done: " (done)",
   theme: { toLight: "Switch to light theme", toDark: "Switch to dark theme", light: "Light", dark: "Dark" },
+  /** The site footer (components/footer/KadaraFooter.tsx). */
   footer: {
-    line: `${BRAND.name} · by ${BRAND.by}`,
-    tag: `${BRAND.name} runs fair draws for gift exchanges and ajo payout orders.`,
-    products: "Products",
-    company: "Company",
-    links: { santa: "Secret Santa", ajo: "Ajo", gifts: "Gifts", vendors: `Sell on ${BRAND.name}`, privacy: "Privacy", terms: "Terms", policy: "Buying policy" },
-    contact: "Contact",
-    help: "Help",
+    tagline: "Fair draws, for whatever needs one.",
+    columns: { brand: BRAND.name, help: "Help", elsewhere: "Elsewhere" },
+    links: {
+      santa: "Secret Santa", ajo: "Ajo payout order", gifts: "Gift Finder", pricing: "Pricing",
+      support: "Support", contact: "Contact", vendors: `Sell on ${BRAND.name}`, policy: "Buying policy",
+      privacy: "Privacy", terms: "Terms",
+    },
+    line: `${BRAND.name} · by ${BRAND.by} · Made in Lagos`,
+    /** The button that drops the objects in again */
+    shakeAgain: "Shake again",
+    /** For screen readers: the stage itself is hidden from them */
+    stage: `Cowries, beads, a gift and a ${SHEKERE} rest along the bottom of the footer. Drag them around, or tap one to make it hop.`,
+    // attributions the licences ask for (MET Norway's CC BY 4.0, Icons8)
     credit: "Motifs drawn in tribute to Yoruba adire makers",
     weather: "Weather data from",
     icons: "Icons by",

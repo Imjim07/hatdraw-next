@@ -47,7 +47,7 @@ export default function Home() {
       </HeroHandover>
 
       {/* Pricing is its own page now (/pricing). The footer slides up over "Who it's for". */}
-      <SiteFooter under="#who-its-for" />
+      <SiteFooter under="#who-its-for" drop />
     </main>
     </SmoothScroll>
     </>
