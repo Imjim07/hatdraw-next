@@ -15,7 +15,16 @@ export type RevealPayload = {
   e: EventInfo;
   g: string; // giver
   r: string; // receiver
+  // Links from a tracked draw (the organiser dashboard) also carry, inside the sealed token:
+  d?: string; // the draw's id
+  i?: number; // this link's position in the organiser's list (0..n-1); never a name
 };
+
+/** What /api/reveal sends back: the match without the tracking fields. */
+export type RevealMatch = Omit<RevealPayload, "d" | "i">;
+
+/** The organiser dashboard's handle on a draw: its id and a key only the organiser gets (once). */
+export type DrawTrack = { drawId: string; organiserKey: string };
 
 export type DrawRequest = {
   event: EventInfo;
@@ -28,7 +37,9 @@ export type DrawRequest = {
 };
 
 export type DrawResponse =
-  | { ok: true; circle: boolean; givers: { name: string; token: string }[]; pairs?: [string, string][]; pass?: { expiresAt: string; drawsLeft: number } }
+  | { ok: true; circle: boolean; givers: { name: string; token: string }[]; pairs?: [string, string][]; pass?: { expiresAt: string; drawsLeft: number };
+      /** Absent when tracking storage isn't available: the draw still works, without a dashboard. */
+      track?: DrawTrack }
   // error is a short code (DrawError); the page turns it into words (santa.apiErrors).
   | { ok: false; error: DrawError; reference?: string; upgradeFrom?: string; extraKobo?: number; tier?: { id: string; label: string } };
 

@@ -1,0 +1,58 @@
+/* The dashboard's stand-in for Tailwind's preflight, scoped to .kdr-dash (the dashboard's
+   wrapper, and <body> while the dashboard is open). Each rule weighs one class (0,1,0):
+   enough to beat the site's element rules in globals.css (h1, h2, button…), while
+   Tailwind's utilities, which come after this file, win ties. */
+.kdr-dash :where(*, ::before, ::after) {
+  box-sizing: border-box;
+  border: 0 solid var(--border);
+}
+.kdr-dash :where(h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+.kdr-dash :where(p, figure, blockquote, dl, dd) {
+  margin: 0;
+}
+.kdr-dash :where(ol, ul, menu) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kdr-dash :where(img, svg, video, canvas) {
+  display: block;
+  vertical-align: middle;
+}
+.kdr-dash :where(button, input, select, textarea) {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background-color: transparent;
+  border-radius: 0;
+}
+.kdr-dash :where(button, [role="button"], summary) {
+  cursor: pointer;
+}
+.kdr-dash :where(:disabled) {
+  cursor: default;
+}
+.kdr-dash :where(input::placeholder, textarea::placeholder) {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+.kdr-dash :where(table) {
+  border-collapse: collapse;
+  text-indent: 0;
+  border-color: inherit;
+}
+.kdr-dash :where(a) {
+  color: inherit;
+  text-decoration: inherit;
+}
+.kdr-dash :where(b, strong) {
+  font-weight: 600;
+}
+.kdr-dash :where([hidden]:not([hidden="until-found"])) {
+  display: none !important;
+}

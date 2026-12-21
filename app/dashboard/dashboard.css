@@ -1,0 +1,141 @@
+/* The organiser dashboard (/dashboard): Tailwind CSS v4 and shadcn/ui, kept away from the
+   rest of the site, which is plain CSS (app/globals.css).
+   - Only app/dashboard/layout.tsx loads this file. Links between the dashboard and the site
+     are full page loads (plain <a>), because Next.js keeps a route's CSS after client-side
+     navigation.
+   - No preflight: dashboard-base.css is a reset scoped to .kdr-dash (the dashboard's wrapper,
+     and <body> while the dashboard is open, for menus and the phone sheet that render there).
+   - Utilities come only from the dashboard's own files (source(none) and @source below), and
+     they're unlayered on purpose: globals.css is unlayered, and unlayered rules beat layered
+     ones whatever their weight, so layered utilities would lose to its h1, h2 and button rules.
+   - The shadcn tokens point at the site's palette variables, which already switch between the
+     light and dark themes (data-theme, the .dark class, or the device setting). */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tw-animate-css";
+@import "./dashboard-base.css";
+@import "tailwindcss/utilities.css" source(none);
+
+@source "../../components/dashboard";
+@source "../../components/{app-sidebar,chart-area-interactive,dashboard-header,data-table,nav-draws,nav-main,nav-secondary,section-cards}.tsx";
+@source "../../app/dashboard";
+
+/* dark: the site's rule (globals.css): an explicit choice on <html> wins, else the device. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]):not(.light), :root:not([data-theme="light"]):not(.light) *) {
+      @slot;
+    }
+  }
+}
+
+/* Only the brand's colours (lib/palette.ts), plus black and white for overlays. */
+@theme {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-black: #000;
+}
+
+@theme inline {
+  --font-sans: var(--sans);
+  --font-display: var(--display);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  /* the palette by name, for the brand's own touches (progress bars, badges) */
+  --color-persimmon: var(--persimmon);
+  --color-pine: var(--pine);
+  --color-palm-gold: var(--palm-gold);
+  --color-on-accent: var(--on-accent);
+  --color-dye-fg: var(--dye-fg);
+}
+
+/* The shadcn tokens, in the site's palette. Most point at variables that already switch with
+   the theme; only the surfaces and the second chart colour need their own dark values. */
+:root {
+  --radius: 0.875rem; /* cards: radius-xl = 18px, the site's --r */
+  --background: var(--cloud);
+  --foreground: var(--ink);
+  --card: color-mix(in oklab, var(--cloud) 55%, #fff);
+  --card-foreground: var(--ink);
+  --popover: var(--card);
+  --popover-foreground: var(--ink);
+  --primary: var(--indigo);
+  --primary-foreground: var(--cloud);
+  --secondary: var(--indigo-mist);
+  --secondary-foreground: var(--indigo);
+  --muted: color-mix(in oklab, var(--indigo-mist) 45%, var(--cloud));
+  --muted-foreground: var(--text-muted);
+  --accent: var(--indigo-mist);
+  --accent-foreground: var(--indigo);
+  --destructive: var(--danger);
+  --border: var(--line);
+  --input: color-mix(in oklab, var(--ink) 26%, transparent);
+  --ring: var(--indigo);
+  /* Opened: persimmon, the Secret Santa accent (as fills and lines, never text). Gift ready:
+     pine on the light theme (palm gold may not be a thin line on cloud, and wouldn't reach
+     3:1 against it), palm gold on the dark one. */
+  --chart-1: var(--persimmon);
+  --chart-2: var(--pine);
+  --sidebar: color-mix(in oklab, var(--indigo-mist) 38%, var(--cloud));
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--indigo);
+  --sidebar-primary-foreground: var(--cloud);
+  --sidebar-accent: var(--indigo-mist);
+  --sidebar-accent-foreground: var(--indigo);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--indigo);
+}
+:root[data-theme="dark"],
+:root.dark {
+  --card: color-mix(in oklab, var(--indigo-mist) 55%, var(--cloud));
+  --sidebar: color-mix(in oklab, var(--cloud) 78%, #000);
+  --chart-2: var(--palm-gold);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not(.light) {
+    --card: color-mix(in oklab, var(--indigo-mist) 55%, var(--cloud));
+    --sidebar: color-mix(in oklab, var(--cloud) 78%, #000);
+    --chart-2: var(--palm-gold);
+  }
+}
+
+/* The page around the dashboard: the sidebar's colour shows through, and in-page links
+   (Overview, People…) stop below the dashboard's own sticky header, not the site's navbar. */
+html:has(.kdr-dash) {
+  scroll-padding-top: 80px;
+}
+html:has(.kdr-dash) body {
+  background: var(--sidebar);
+}

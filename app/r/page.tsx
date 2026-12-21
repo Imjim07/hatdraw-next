@@ -2,7 +2,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import LoaderOne from "@/components/ui/loader-one";
-import type { RevealPayload } from "@/lib/types";
+import type { RevealMatch } from "@/lib/types";
 import { reveal as T } from "@/lib/copy/reveal";
 
 // The reveal UI loads in parallel with the decrypt request (both start on mount),
@@ -22,7 +22,8 @@ function Opening() {
 // Links look like /r#<token>. The token stays in the URL fragment, which
 // browsers never send to servers, and is posted to /api/reveal to decrypt.
 export default function RevealPage() {
-  const [state, setState] = useState<{ data?: RevealPayload; error?: string }>({});
+  // token: set when the link is from a draw with an organiser dashboard, so "I've got my gift" shows.
+  const [state, setState] = useState<{ data?: RevealMatch; error?: string; token?: string }>({});
 
   useEffect(() => {
     const token = window.location.hash.slice(1);
@@ -31,14 +32,14 @@ export default function RevealPage() {
     if (!token) { setState({ error: T.broken }); return; }
     fetch("/api/reveal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }) })
       .then((r) => r.json())
-      .then((j) => setState(j.ok ? { data: j.data } : { error: T.broken }))
+      .then((j) => setState(j.ok ? { data: j.data, token: j.track ? token : undefined } : { error: T.broken }))
       .catch(() => setState({ error: T.network }));
   }, []);
 
   if (state.data)
     return (
       <Suspense fallback={<Opening />}>
-        <GiftReveal data={state.data} context="link" cta={{ href: "/draw", label: T.loopBack }} />
+        <GiftReveal data={state.data} context="link" cta={{ href: "/draw", label: T.loopBack }} readyToken={state.token} />
       </Suspense>
     );
   if (!state.error) return <Opening />;

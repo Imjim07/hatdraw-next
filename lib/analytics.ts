@@ -2,13 +2,14 @@
 // the pages' JavaScript bundles).
 //
 // It never loads on pages opened from a private link: the reveal (/r#token), an ajo
-// member's or organiser's page (/ajo/x/me#token, /ajo/x/admin#token) and the unsubscribe
-// page. Their URLs carry the secret that opens a match or a group, and the rule is that no
-// name (and nothing that unlocks one) ever reaches analytics.
+// member's or organiser's page (/ajo/x/me#token, /ajo/x/admin#token), the unsubscribe
+// page and the Secret Santa organiser dashboard (/dashboard, /dashboard/x#k=key), which
+// shows the organiser's names. Their URLs carry the secret that opens a match, a group or
+// a dashboard, and the rule is that no name (and nothing that unlocks one) ever reaches analytics.
 export const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || "GTM-54342JSB";
 
 /** Paths where the tag must never run. */
-export const PRIVATE_PATH = /^\/(r|ajo\/[^/]+\/(me|admin)|ajo\/unsubscribe)\/?$/;
+export const PRIVATE_PATH = /^\/(r|ajo\/[^/]+\/(me|admin)|ajo\/unsubscribe|dashboard(\/[^/]+)?)\/?$/;
 
 /** The inline loader: the standard GTM bootstrap plus gtag(), skipped on private pages. */
 export const gtmLoader = (id = GTM_ID) =>

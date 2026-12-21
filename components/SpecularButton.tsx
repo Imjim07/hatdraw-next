@@ -215,7 +215,9 @@ type Common = {
   style?: CSSProperties;
 };
 type AsButton = Common & Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof Common> & { href?: undefined };
-type AsLink = Common & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof Common> & { href: string; disabled?: undefined };
+type AsLink = Common & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof Common> & { href: string; disabled?: undefined;
+  /** A full page load instead of next/link: for the organiser dashboard, whose stylesheet must not stay on the site's pages. */
+  reload?: boolean };
 /** A non-interactive badge (e.g. the hero countdown pill) with the same glass edge. */
 type AsSpan = Common & { as: "span"; href?: undefined; disabled?: undefined };
 export type SpecularButtonProps = AsButton | AsLink | AsSpan;
@@ -433,10 +435,10 @@ export default function SpecularButton(props: SpecularButtonProps) {
     return <span ref={elRef as React.RefObject<HTMLSpanElement>} className={cls} style={vars}>{inner}</span>;
   }
   if (rest.href !== undefined) {
-    const { href, ...a } = rest as AnchorHTMLAttributes<HTMLAnchorElement> & { href: string };
+    const { href, reload, ...a } = rest as AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; reload?: boolean };
     const ref = elRef as React.RefObject<HTMLAnchorElement>;
-    // Pages go through next/link; files and API routes (downloads) are plain links.
-    return href.startsWith("/") && !href.startsWith("/api/") && a.download === undefined
+    // Pages go through next/link; files, API routes (downloads) and `reload` links are plain links.
+    return href.startsWith("/") && !href.startsWith("/api/") && a.download === undefined && !reload
       ? <Link ref={ref} href={href} className={cls} style={vars} {...a}>{inner}</Link>
       : <a ref={ref} href={href} className={cls} style={vars} {...a}>{inner}</a>;
   }

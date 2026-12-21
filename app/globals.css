@@ -580,6 +580,16 @@ select.in option{background:var(--cloud);color:var(--ink)}
 .res-row .who{display:flex;align-items:center;gap:12px;font-weight:600}
 .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.85rem;color:var(--on-accent);flex:none}
 .res-row .acts{display:flex;gap:8px;flex-wrap:wrap}
+/* results: the way to the organiser dashboard */
+.track-box{margin-top:22px;padding:16px 18px 18px;border:1px solid var(--line);border-radius:var(--r)}
+.track-box .hint{margin:0}
+.track-box .nav-row{margin-top:12px}
+/* the reveal: "I've got my gift" (links from a tracked draw) */
+.gift-ready{margin:26px auto 0;max-width:30em;padding:18px 18px 4px;border:1px solid var(--line);border-radius:var(--r);text-align:center}
+.gift-ready .hint{margin:0 0 12px}
+.gift-ready [role=status]{margin:10px 0 14px;min-height:1px}
+.gift-ready [role=status]:focus{outline:none}
+.gift-ready-done{font-weight:600;color:var(--ink)}
 .seen{opacity:.5}
 .tabs{display:flex;gap:6px;background:var(--indigo-mist);padding:5px;border-radius:999px;margin-top:22px;width:max-content;max-width:100%}
 .tabs button{padding:10px 18px;min-height:40px;border-radius:999px;font-weight:600;font-size:.9rem;color:var(--text-muted)}

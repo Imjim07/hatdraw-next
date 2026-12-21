@@ -18,6 +18,7 @@ import { ideas } from "./copy/ideas";
 import { ajo } from "./copy/ajo";
 import { gifts } from "./copy/gifts";
 import { legal } from "./copy/legal";
+import { dashboard } from "./copy/dashboard";
 
-export { common, landing, santa, reveal, revealScreen, ideas, weather, ajo, gifts, legal };
-export const copy = { common, landing, santa, reveal, revealScreen, ideas, weather, ajo, gifts, legal };
+export { common, landing, santa, reveal, revealScreen, ideas, weather, ajo, gifts, legal, dashboard };
+export const copy = { common, landing, santa, reveal, revealScreen, ideas, weather, ajo, gifts, legal, dashboard };

@@ -16,7 +16,8 @@ import { PRICING, dayMonthYear, mailto, naira, waLink } from "@/lib/config";
 import { tierFor } from "@/lib/pricing";
 import { common } from "@/lib/copy/common";
 import { santa as S } from "@/lib/copy/santa";
-import type { DrawResponse, EventInfo, Kind, RevealPayload } from "@/lib/types";
+import type { DrawResponse, DrawTrack, EventInfo, Kind, RevealPayload } from "@/lib/types";
+import { saveDraw, savedFromDraw, type Plan } from "@/lib/dashboard/saved";
 import { Toast, useToast } from "@/components/ui/toast";
 import FormError from "@/components/ui/form-error";
 import { Alert, IconInfo } from "@/components/ui/alert";
@@ -230,10 +231,26 @@ export default function DrawPage() {
         return;
       }
       setResult(j); burst(); keepPending("");
+      keepForDashboard(j, passCode);
       if (j.pass && pass) keepPass({ ...pass, expiresAt: j.pass.expiresAt, drawsLeft: j.pass.drawsLeft });
       if (d.circle && !j.circle) say(S.results.circleFallback, "info");
     } finally { setDrawing(false); setConfirming(false); }
   }
+
+  // The organiser dashboard: the draw's event, names (in link order) and key, saved on this
+  // device only; never the links or the matches. A redraw replaces the draw it redraws.
+  const dashFor = useRef("");
+  function keepForDashboard(j: Result, passCode?: string) {
+    if (!j.track) return;
+    const tier = tierFor(j.givers.length);
+    const plan: Plan = !tier ? { kind: "free" }
+      : passCode && j.pass ? { kind: "pass", used: PRICING.YEAR_PASS.maxDraws - j.pass.drawsLeft, total: PRICING.YEAR_PASS.maxDraws }
+      : { kind: "tier", label: tier.label };
+    saveDraw(savedFromDraw({ track: j.track, event: d.ev, names: j.givers.map((g) => g.name), plan }), dashFor.current);
+    dashFor.current = j.track.drawId;
+  }
+  /** The dashboard on another device: the key rides in the fragment, which browsers never send to servers. */
+  const dashLink = (t: DrawTrack) => `${window.location.origin}/dashboard/${t.drawId}#k=${t.organiserKey}`;
 
   const shake = () => { if (paid) openPaywall(); else runDraw(); };
 
@@ -278,6 +295,7 @@ export default function DrawPage() {
   const redraw = () => { setAsk(null); if (paid) openPaywall(); else runDraw(); };
   const resetDraw = () => {
     setAsk(null);
+    dashFor.current = "";
     const fresh = blankDraft();
     fresh.ev = { ...fresh.ev, date: `${new Date().getFullYear()}-12-24` };
     setD(fresh); setResult(null); setSeen([]); setTab("links"); setPayRef(""); setNameIn(""); setExA(""); setExB("");
@@ -330,7 +348,8 @@ export default function DrawPage() {
 
   const linkFor = (token: string) => `${window.location.origin}/r#${token}`;
   async function openToken(token: string, context: "preview" | "phone") {
-    const r = await fetch("/api/reveal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }) });
+    // The organiser's preview doesn't count as that person opening their link.
+    const r = await fetch("/api/reveal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, preview: context === "preview" }) });
     const j = await r.json();
     if (j.ok) { setView({ data: j.data, context }); window.scrollTo(0, 0); } else say(S.phone.couldntOpen, "error");
   }
@@ -490,6 +509,16 @@ export default function DrawPage() {
                         );
                       })}
                     </div>
+                    {result.track && (
+                      <div className="track-box">
+                        <p className="hint">{S.results.trackHint}</p>
+                        <div className="nav-row" style={{ justifyContent: "flex-start" }}>
+                          {/* A full page load: the dashboard has its own stylesheet (app/dashboard/dashboard.css). */}
+                          <SpecularButton className="btn btn-primary btn-sm" href={`/dashboard/${result.track.drawId}`} reload>{S.results.track}</SpecularButton>
+                          <SpecularButton className="btn btn-ghost btn-sm" onClick={async () => sayCopy(await copyText(dashLink(result.track!)), S.results.otherDeviceCopied, common.couldntCopy)}>{S.results.otherDevice}</SpecularButton>
+                        </div>
+                      </div>
+                    )}
                     <p className="hint">{S.results.weDontKeep}</p>
                     {ask && <ConfirmAlert key={ask} title={S.results[`${ask}Ask`].title} description={S.results[`${ask}Ask`].text}
                       confirmLabel={S.results[`${ask}Ask`].yes} cancelLabel={S.results.keep}

@@ -1,6 +1,6 @@
 "use client";
 import SpecularButton from "@/components/SpecularButton";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { burst } from "./Ambient";
 import { AdireGrid, IgiIye, Ododo } from "./motifs";
@@ -29,10 +29,15 @@ const CHUNKS = ["M66 13 L71 9 L79 11 L80 15 L85 19 L79 23 L76 28 L71 24 L65 21 Z
 
 type Props = { data: RevealPayload; context: "link" | "preview" | "phone"; actions?: React.ReactNode;
   /** A link button rendered here, so pages that lazy-load the reveal (/r) don't ship the button code up front. */
-  cta?: { href: string; label: string } };
+  cta?: { href: string; label: string };
+  /** Links from a tracked draw: the link's own token, sent with "I've got my gift" (POST /api/gift-ready).
+   *  The request lives here, in the lazy-loaded reveal, so /r's first load doesn't grow. */
+  readyToken?: string };
 
-export default function GiftReveal({ data, context, actions, cta }: Props) {
+export default function GiftReveal({ data, context, actions, cta, readyToken }: Props) {
   const [taps, setTaps] = useState(0);
+  const [ready, setReady] = useState<"idle" | "busy" | "done" | "failed">("idle");
+  const readyNote = useRef<HTMLParagraphElement>(null);
   const [idea, setIdea] = useState(IDLE_IDEA);
   const spinning = useRef(false);
   const { e, g, r } = data;
@@ -58,6 +63,16 @@ export default function GiftReveal({ data, context, actions, cta }: Props) {
       if (++k > 12) { clearInterval(iv); setIdea(pick()); spinning.current = false; }
     }, 70);
   };
+
+  const markReady = async () => {
+    if (!readyToken || ready === "busy") return;
+    setReady("busy");
+    const ok = await fetch("/api/gift-ready", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: readyToken }) })
+      .then((r) => r.ok, () => false);
+    setReady(ok ? "done" : "failed");
+  };
+  // The button goes once it's done: keep keyboard and screen reader users on the confirmation.
+  useEffect(() => { if (ready === "done") readyNote.current?.focus(); }, [ready]);
 
   const dd = e.date ? daysTo(e.date) : null;
   const details: { k: string; wide?: boolean; body: React.ReactNode }[] = [];
@@ -124,6 +139,19 @@ export default function GiftReveal({ data, context, actions, cta }: Props) {
             <Link href={`/gifts?max=${Number(e.budget)}`} className="idea-shop">{T.seeGifts(e.budget)} <span aria-hidden="true">→</span></Link>
           )}
           {e.note && <p className="note">&ldquo;{e.note}&rdquo; {T.fromOrganiser}</p>}
+          {readyToken && (
+            <div className="gift-ready">
+              {ready === "done" ? null : (
+                <>
+                  <p className="hint">{T.ready.ask}</p>
+                  <SpecularButton className="btn btn-primary" onClick={markReady} disabled={ready === "busy"}>{T.ready.button}</SpecularButton>
+                </>
+              )}
+              <p ref={readyNote} tabIndex={-1} className={ready === "failed" ? "hint" : "gift-ready-done"} role="status">
+                {ready === "done" ? T.ready.done : ready === "failed" ? T.ready.failed : ""}
+              </p>
+            </div>
+          )}
           <div style={{ marginTop: 26, display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>{actions}{cta && <SpecularButton href={cta.href} className="btn btn-ghost">{cta.label}</SpecularButton>}</div>
         </div>
       )}

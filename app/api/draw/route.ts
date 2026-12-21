@@ -6,6 +6,7 @@ import { tierFor } from "@/lib/pricing";
 import { paymentsReady } from "@/lib/paystack";
 import { REFERENCE } from "@/lib/payments";
 import { unlockWithPayment, spendPassDraw, type Fail, type PassInfo, type Unlock } from "@/lib/paywall";
+import { startTracking } from "@/lib/tracking";
 import type { DrawError, DrawRequest, DrawResponse, EventInfo, RevealPayload } from "@/lib/types";
 
 // Draws a Secret Santa. Up to PRICING.FREE_MAX people: free, and nothing to do with
@@ -90,17 +91,24 @@ export async function POST(req: Request) {
     pass = { expiresAt: r.expiresAt, drawsLeft: r.drawsLeft };
   }
 
+  // The organiser dashboard: an id for this draw and a key only the organiser gets. Each link
+  // then also carries the draw's id and its position in the list (never a name), so its
+  // opening and "I've got my gift" can be counted. Without tracking storage the draw goes
+  // ahead untracked.
+  const track = await startTracking(people.length, event.date);
+
   try {
     const map = new Map(result.pairs);
-    const givers = people.map((g) => ({
+    const givers = people.map((g, i) => ({
       name: g,
-      token: seal({ v: 1, e: event, g, r: map.get(g)! } satisfies RevealPayload),
+      token: seal({ v: 1, e: event, g, r: map.get(g)!, ...(track ? { d: track.drawId, i } : {}) } satisfies RevealPayload),
     }));
     const res: DrawResponse = {
       ok: true,
       circle: result.circle,
       ...(pass ? { pass } : {}),
       givers,
+      ...(track ? { track } : {}),
       ...(body.blind === false ? { pairs: result.pairs } : {}),
     };
     return Response.json(res, { headers: { "Cache-Control": "no-store" } });

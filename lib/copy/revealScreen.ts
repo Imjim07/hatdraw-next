@@ -19,4 +19,11 @@ export const revealScreen = {
   idea: { head: "Stuck for ideas?", idle: "Spin for a gift idea", spin: "Spin", again: "Spin again" },
   seeGifts: (budget: string) => `See gifts under ${naira(budget)}`,
   fromOrganiser: "(from the organiser)",
+  // Links from a tracked draw: tells the organiser's dashboard this person is sorted.
+  ready: {
+    ask: "Got your gift sorted? Let your organiser know.",
+    button: "I've got my gift",
+    done: "Nice. Your organiser can see you're ready (not who you're gifting).",
+    failed: "That didn't go through. Check your connection and tap again.",
+  },
 };
