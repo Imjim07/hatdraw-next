@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Year } from "@/components/Countdown";
-import { BRAND, CONTACT, SOCIAL, brandWhatsApp, mailto } from "@/lib/config";
+import { BRAND, CONTACT, SOCIAL, mailto } from "@/lib/config";
 import { common } from "@/lib/copy/common";
 import { arcFor, bendFor } from "@/lib/footerPhysics";
 import type { ObjectId } from "@/lib/footerObjects";
@@ -15,6 +15,9 @@ import type { ObjectId } from "@/lib/footerObjects";
 // has ≤ 2 GB of memory or can't run WebGL, they are a still picture (public/footer/objects.webp).
 // Styles: the kdf- rules in app/globals.css.
 const F = common.footer;
+// The icon row under the name: Instagram, TikTok and LinkedIn (Icons8 icons in public/icons,
+// drawn in the text colour). Facebook stays out while it's a placeholder.
+const FOLLOW = SOCIAL.filter((s) => s.id !== "facebook");
 const M = common.mail;
 const WORD = Array.from(BRAND.display.normalize("NFC"));
 
@@ -37,7 +40,6 @@ export default function KadaraFooter({ drop = false, sound = true, onTap }: {
   const live = useRef({ sound, onTap });
   useLayoutEffect(() => { live.current = { sound, onTap }; });
   const [mode, setMode] = useState<Mode>(drop ? "idle" : "still");
-  const wa = brandWhatsApp();
 
   // ---- the scene, loaded when the footer comes near ----
   useEffect(() => {
@@ -122,8 +124,6 @@ export default function KadaraFooter({ drop = false, sound = true, onTap }: {
     };
   }, [drop]);
 
-  const elsewhere = SOCIAL.filter((s) => s.id !== "facebook"); // Facebook is still a placeholder
-
   return (
     <div ref={root} className="kdf-root">
       <div className="wrap">
@@ -131,6 +131,13 @@ export default function KadaraFooter({ drop = false, sound = true, onTap }: {
           <div className="sf-intro">
             <p className="kdf-name">{BRAND.display}</p>
             <p className="sf-tag">{F.tagline}</p>
+            <div className="kdf-social">
+              {FOLLOW.map((s) => (
+                <a key={s.id} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={F.follow(s.label)}>
+                  <span className={`kdf-ico kdf-ico-${s.id}`} aria-hidden="true" />
+                </a>
+              ))}
+            </div>
           </div>
           <nav className="sf-col" aria-label={F.columns.brand}>
             <h3>{F.columns.brand}</h3>
@@ -145,12 +152,6 @@ export default function KadaraFooter({ drop = false, sound = true, onTap }: {
             <a href={mailto(CONTACT.info, M.enquiry)}>{F.links.contact}</a>
             <Link href="/vendors">{F.links.vendors}</Link>
             <Link href="/gifts/policy">{F.links.policy}</Link>
-          </nav>
-          <nav className="sf-col" aria-label={F.columns.elsewhere}>
-            <h3>{F.columns.elsewhere}</h3>
-            {elsewhere.slice(0, 1).map((s) => <a key={s.id} href={s.href} rel="noopener">{s.label}</a>)}
-            {wa ? <a href={`https://wa.me/${wa}`} rel="noopener">WhatsApp</a> : null}
-            {elsewhere.slice(1).map((s) => <a key={s.id} href={s.href} rel="noopener">{s.label}</a>)}
           </nav>
         </div>
         <p className="kdf-credits">

@@ -224,18 +224,24 @@ test("reveal: gift link carries only the budget, never a name", async ({ page, r
   await expect(page.getByRole("main").getByRole("radio", { name: "Under ₦15,000" })).toBeChecked();
 });
 
-test("footer: real links only, WhatsApp when set, the objects described for screen readers, a still picture off the home page", async ({ page }) => {
+test("footer: real links only, Instagram, TikTok and LinkedIn as icons under the name, the objects described for screen readers, a still picture off the home page", async ({ page }) => {
   for (const path of ["/pricing", "/"]) {
     await page.goto(path);
     const foot = page.locator("footer.site-foot");
     for (const href of await foot.locator("a").evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""))) {
       expect(href, "no dead links").not.toMatch(/^#?$/);
     }
-    for (const name of ["Secret Santa", "Ajo payout order", "Gift Finder", "Pricing", "Support", "Contact", "Buying policy", "Instagram", "TikTok", "LinkedIn", "Privacy", "Terms"]) {
+    for (const name of ["Secret Santa", "Ajo payout order", "Gift Finder", "Pricing", "Support", "Contact", "Buying policy", "Privacy", "Terms"]) {
       await expect(foot.getByRole("link", { name, exact: true })).toBeAttached();
     }
-    await expect(foot.getByRole("link", { name: "Facebook" })).toHaveCount(0);
-    await expect(foot.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", "https://wa.me/10000000009");
+    const icons = foot.locator(".kdf-social a");
+    await expect(icons).toHaveCount(3);
+    for (const [i, site, href] of [[0, "Instagram", "instagram.com"], [1, "TikTok", "tiktok.com"], [2, "LinkedIn", "linkedin.com"]] as const) {
+      await expect(icons.nth(i)).toHaveAccessibleName(new RegExp(` on ${site}$`));
+      await expect(icons.nth(i)).toHaveAttribute("href", new RegExp(href));
+    }
+    await expect(foot.getByText("Elsewhere", { exact: true })).toHaveCount(0);
+    await expect(foot.getByRole("link", { name: /Facebook|WhatsApp/ })).toHaveCount(0);
     await expect(foot.getByText(/rest along the bottom of the footer/)).toBeAttached();
     await expect(foot.getByRole("img", { name: "Kádàrá" })).toBeAttached();
   }

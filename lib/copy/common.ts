@@ -34,7 +34,9 @@ export const common = {
   /** The site footer (components/footer/KadaraFooter.tsx). */
   footer: {
     tagline: "Fair draws, for whatever needs one.",
-    columns: { brand: BRAND.name, help: "Help", elsewhere: "Elsewhere" },
+    columns: { brand: BRAND.name, help: "Help" },
+    /** The name of each icon link under the tagline */
+    follow: (site: string) => `${BRAND.name} on ${site}`,
     links: {
       santa: "Secret Santa", ajo: "Ajo payout order", gifts: "Gift Finder", pricing: "Pricing",
       support: "Support", contact: "Contact", vendors: `Sell on ${BRAND.name}`, policy: "Buying policy",

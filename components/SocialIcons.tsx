@@ -1,7 +1,7 @@
 import { SOCIAL } from "@/lib/config";
 
-// Footer social links: round 44px buttons with simple line/filled marks drawn here
-// (no icon library). Each link's name comes from its aria-label.
+// Simple line/filled marks for the social links in the phone/tablet menu
+// (components/ui/liquid-morph-floating-menu.tsx). The footer uses Icons8 icons instead.
 export const SOCIAL_ICONS: Record<(typeof SOCIAL)[number]["id"], React.ReactNode> = {
   instagram: (
     <>
@@ -24,15 +24,3 @@ export const SOCIAL_ICONS: Record<(typeof SOCIAL)[number]["id"], React.ReactNode
     <path fill="currentColor" d="M13.6 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V21h3.1z" />
   ),
 };
-
-export default function SocialIcons({ name }: { name: string }) {
-  return (
-    <div className="sf-social">
-      {SOCIAL.map((s) => (
-        <a key={s.id} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`${name} on ${s.label}`}>
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{SOCIAL_ICONS[s.id]}</svg>
-        </a>
-      ))}
-    </div>
-  );
-}
