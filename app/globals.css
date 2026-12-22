@@ -1251,7 +1251,7 @@ section.band{padding:clamp(56px,7vw,88px) 0}
    text passes 4.5:1 on its own bubble or avatar. */
 .hero-band{overflow-x:clip}
 .hchat{
-  --card:min(420px,calc(80svh * .75),33vw);
+  --card:min(420px,calc((100svh - 220px) * .75),33vw); /* 220px: the navbar's room and the hero's own padding, so the card fits the screen */
   --av:46px;--hang:22px;--out:calc(var(--av) + 8px + var(--hang));
   --room:max(0px,calc((100vw - 1120px) / 2 + 6px));
   --out-r:max(0px,calc(var(--out) - var(--room)));
@@ -1662,8 +1662,7 @@ main.home section[id]{scroll-margin-top:110px}
 /* The Christmas hero fills the screen below the navbar (it stopped at its content's height,
    leaving the page's dark background showing under the photo on tall screens and phones);
    its two columns sit centred in it. The photo covers whatever height the band has. */
-:root[data-xmas] main.home .hero-band{display:flex;flex-direction:column;justify-content:center;min-height:calc(100svh - 88px)}
-@media (min-width:1025px) and (hover:hover),(min-width:1367px){:root[data-xmas] main.home .hero-band{min-height:calc(100svh - 101px)}}
+/* (Every season now: the hero is exactly one screen, see "The hero fills the screen" at the end.) */
 
 /* ---- The site navbar (components/SiteHeader.tsx: /, /offers, /pricing) ----
    A solid cream, centred, floating pill (after Partiful's navbar), the same in both themes and
@@ -1706,7 +1705,6 @@ main.home section[id]{scroll-margin-top:110px}
   main.home .hero-band,:root[data-xmas] main.home .hero-band{--cloud:#141A33;--ink:#F4F1EA;--indigo:#DDE3F5;--indigo-mist:#24315F;--text-muted:#A8B3D9;--line:rgba(244,241,234,.14);--mode-cta-bg:var(--indigo);--mode-cta-fg:var(--cloud);--hl-1:#F4F1EA;--hl-2:#F4F1EA;--hl-3:#F4F1EA;color-scheme:dark;position:relative;isolation:isolate;color:#F4F1EA;background:#141A33}
   main.home .hero-band h1{color:#F4F1EA}
   main.home .hero-band .ws-layer{display:none}
-  main.home .hero-band>.wrap{width:100%} /* the band is a flex column: without this the wrap shrinks to its content */
 }
 
 /* ---- Start a draw (components/StartDraw.tsx, top of /offers) ----
@@ -1758,4 +1756,34 @@ main.home .start-draw{min-height:100svh;padding-bottom:48px}
 }
 @media (max-width:520px){
   .ob .panel>.nav-row{position:sticky;bottom:0;z-index:5;margin:24px -18px -24px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:var(--ob-card);border-top:1px solid var(--ob-line);border-radius:0 0 var(--rb-r-2xl) var(--rb-r-2xl)}
+}
+
+/* ---- The hero fills the screen, at every size and in every season ----
+   One screen tall (100svh: the screen with the browser's bars showing, so nothing hides under them).
+   The band is border-box, so its top padding (the room under the floating navbar) is inside that
+   height, not added to it: the next section starts exactly at the bottom of the screen. The words
+   and the chat are centred in what's left. */
+main.home .hero-band{display:flex;flex-direction:column;justify-content:center;min-height:100svh}
+main.home .hero-band>.wrap{width:100%} /* a flex column: without this the wrap shrinks to its content */
+/* Phones: the card stays full width, and its height is whatever the screen has left under the
+   button (instead of a fixed 3:4), so the whole chat sits inside the hero. The photo fills it and
+   the chat is anchored to its bottom. 300px is the least the chat needs. */
+@media (max-width:639px){
+  main.home .hero-band .hero{row-gap:20px;padding:12px 0 16px}
+  main.home .hero-band .hero-cta{margin-top:18px}
+  main.home .hero-band .hchat-card{aspect-ratio:auto;height:clamp(340px,calc(100svh - 300px),560px)}
+}
+/* short phones (iPhone SE size, or any phone with the browser's bars showing): a smaller chat, so
+   all of it still fits the card */
+@media (max-width:639px) and (max-height:720px){
+  main.home .hero-band .hchat{--fs:13.5px;--av:28px}
+  main.home .hero-band .hchat-thread{padding:14px 10px 12px}
+  main.home .hero-band .hero h1{font-size:clamp(2.1rem,10vw,2.6rem);margin:8px 0 8px}
+}
+/* very short phones (an iPhone SE with the browser's bars showing): no eyebrow line, a smaller chat */
+@media (max-width:639px) and (max-height:620px){
+  main.home .hero-band .ws-eyebrow{display:none}
+  main.home .hero-band .hchat{--fs:12px;--av:24px}
+  main.home .hero-band .hchat-card{height:clamp(270px,calc(100svh - 260px),560px)}
+  main.home .hero-band .hchat-thread{gap:3px;padding:10px 8px 10px}
 }
