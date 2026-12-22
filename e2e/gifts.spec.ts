@@ -260,12 +260,17 @@ test("start a draw: picking a draw in the dropdown goes straight to that draw's 
   for (const [option, path, title] of [[/Secret Santa/, "/draw", "Secret Santa"], [/ajo turns/, "/ajo", "Ajo payout order"], [/Find a gift/, "/gifts", null]] as const) {
     await page.goto("/offers");
     await expect(page.getByRole("heading", { level: 1, name: "Start a draw" })).toBeVisible();
-    await page.locator(".start-draw .sel-trigger").click();
+    // open the list (retrying until the page has hydrated and the dropdown answers)
+    await expect(async () => {
+      await page.locator(".start-draw .sel-trigger").click();
+      await expect(page.getByRole("option", { name: option })).toBeVisible({ timeout: 1500 });
+    }).toPass({ timeout: 20_000 });
     await page.getByRole("option", { name: option }).click();
     await page.waitForURL(`**${path}`);
     if (title) {
       // each setup page is for its own draw only: its name is the h1, and there's no switch to the other
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+      // (an array waits out the page transition, while the outgoing page is briefly still there)
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText([title]);
       await expect(page.locator(".kind-switch")).toHaveCount(0);
       await expect(page.getByRole("link", { name: /All draws/ })).toHaveAttribute("href", "/offers");
     }

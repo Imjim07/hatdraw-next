@@ -29,9 +29,8 @@ async function shot(page: Page, name: string) {
 }
 
 test("instant draw with pins, redraw within the window, refused after it", async ({ page, request }) => {
-  await page.goto("/draw");
-  await page.getByRole("link", { name: /ajo payout order/i }).click();
-  await page.waitForURL("**/ajo");
+  // /ajo is the ajo payout order's own setup page (no switch over from Secret Santa any more)
+  await page.goto("/ajo");
 
   // Setup wizard
   await page.locator("#aj-name").fill("Ikoyi Wives Monthly");
