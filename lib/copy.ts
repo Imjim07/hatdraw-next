@@ -9,7 +9,7 @@
 // page /r has a tight JavaScript budget). Placeholders such as [Name] or [amount] are
 // small functions: copy.ajo.turnLine({ turn, name, amount, date }).
 import { common } from "./copy/common";
-import { landing } from "./copy/landing";
+import { landing, HERO_CHAT, HERO_IMAGE, type HeroChatMessage } from "./copy/landing";
 import { santa } from "./copy/santa";
 import { reveal } from "./copy/reveal";
 import { revealScreen } from "./copy/revealScreen";
@@ -21,4 +21,7 @@ import { legal } from "./copy/legal";
 import { dashboard } from "./copy/dashboard";
 
 export { common, landing, santa, reveal, revealScreen, ideas, weather, ajo, gifts, legal, dashboard };
+// The landing hero's group chat and the photo behind it (defined in lib/copy/landing.ts; the
+// hero imports them from there).
+export { HERO_CHAT, HERO_IMAGE, type HeroChatMessage };
 export const copy = { common, landing, santa, reveal, revealScreen, ideas, weather, ajo, gifts, legal, dashboard };

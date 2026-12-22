@@ -74,6 +74,18 @@ The landing page leads with fair draws in general, then lets the visitor pick Se
 | Button | Start a Secret Santa | Draw an ajo order |
 | Small print | Free up to 15 people · No sign-up | Free · Kadara never holds your money |
 
+**Group chat (the picture beside the words).** A made-up WhatsApp group chat over a photo, played once on load (`HERO_CHAT` in lib/copy/landing.ts). Change the story there, and the caption with it.
+
+| From | Message |
+| --- | --- |
+| Tolu | who's organising secret santa this year?? |
+| Chidi | not me 😭 last year's own scatter |
+| You (8:14 pm) | I go run am 👇 |
+| You (8:14 pm) | Link preview: Office Secret Santa 🎁 · kadaradraw.com · Open your link |
+| Amaka | wait… I got Femi 😂 |
+
+- **Caption (read by screen readers instead of the bubbles):** Example group chat: friends asking who will organise Secret Santa, and one person sharing a Kádàrá link.
+
 ### 2. What Kadara offers
 
 - **Heading:** One fair draw, many uses.

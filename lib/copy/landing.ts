@@ -2,6 +2,44 @@ import { BRAND, PRICING, naira } from "@/lib/config";
 
 const [MID, BIG] = PRICING.TIERS;
 
+/** One message in the hero's group chat. "left" is someone else in the group (a light bubble,
+ *  their name on top); "right" is you, the organiser (a green bubble with the time and ticks).
+ *  A message from the same person as the one before it shares their avatar and tail. */
+export type HeroChatMessage = {
+  id: string;
+  from: string;
+  /** One or two letters on the avatar. */
+  initials: string;
+  side: "left" | "right";
+  /** Shown in the corner of your own messages. */
+  time?: string;
+} & (
+  | { kind?: "text"; text: string }
+  /** A WhatsApp-style link preview for a draw. Drawn only: nothing in it can be clicked. */
+  | { kind: "link-card"; card: { title: string; site: string; button: string } }
+);
+
+/** The hero's group chat, played once on load (components/home/HeroChat.tsx). Change the story
+ *  here (an ajo version after Christmas, say), and update landing.chat.caption to match; the
+ *  component reads whatever is in this list. Avatar colours go by first appearance. */
+export const HERO_CHAT: readonly HeroChatMessage[] = [
+  { id: "1", from: "Tolu", initials: "T", side: "left", text: "who's organising secret santa this year??" },
+  { id: "2", from: "Chidi", initials: "C", side: "left", text: "not me 😭 last year's own scatter" },
+  { id: "3", from: "You", initials: "Y", side: "right", time: "8:14 pm", text: "I go run am 👇" },
+  { id: "4", from: "You", initials: "Y", side: "right", time: "8:14 pm", kind: "link-card",
+    card: { title: "Office Secret Santa 🎁", site: BRAND.domain, button: "Open your link" } },
+  { id: "5", from: "Amaka", initials: "A", side: "left", text: "wait… I got Femi 😂" },
+];
+
+/** The photo behind the hero's chat: a portrait (3:4) picture, cropped to fit. For now a
+ *  generated indigo-to-persimmon gradient (scripts/make-hero-placeholder.mjs) stands in, so its
+ *  alt is empty: it shows nothing (the chat is described by landing.chat.caption). When the real
+ *  photo goes in, change src and describe the photo in alt. */
+export const HERO_IMAGE = {
+  src: "/brand/kadara-hero-placeholder-1200x1600.webp",
+  alt: "",
+};
+
 // The landing page. Source: docs/copy-deck.md, "Landing page".
 const SHEKERE = "ṣẹ̀kẹ̀rẹ̀";
 
@@ -65,14 +103,16 @@ export const landing = {
       },
     },
   },
-  /** The Christmas hero (1–26 Dec): snow settles on the wordmark and the ṣẹ̀kẹ̀rẹ̀. */
+  /** The Christmas hero (1–26 Dec): the night sky with falling snow, and this line over the headline. */
   winter: {
     eyebrow: "Season's greetings",
-    shake: "Shake off the snow",
-    shakeWord: `Shake the snow off the ${BRAND.name} wordmark`,
-    shakeGourd: `Shake the snow off the ${SHEKERE}`,
-    wordmarkAlt: `The ${BRAND.name} wordmark, with snow settling on its top edges`,
-    shekereAlt: `A ${SHEKERE} with snow settling on top`,
+  },
+  /** The hero's group chat (components/home/HeroChat.tsx); the story itself is HERO_CHAT below. */
+  chat: {
+    /** Read by screen readers in place of the bubbles, which are hidden from them. Describe the story. */
+    caption: `Example group chat: friends asking who will organise Secret Santa, and one person sharing a ${BRAND.name} link.`,
+    story: HERO_CHAT,
+    image: HERO_IMAGE,
   },
   /** "How it works": one row per product, each with a 9:16 video beside it (lib/howItWorks.ts). */
   how: {

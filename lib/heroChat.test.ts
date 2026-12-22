@@ -1,0 +1,83 @@
+import { existsSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { BRAND } from "@/lib/config";
+import { contrast } from "@/lib/contrast";
+import { HERO_CHAT, HERO_IMAGE, landing } from "@/lib/copy/landing";
+import { BUBBLE_IN, CHAT_START, chatTimeline } from "@/lib/heroChat";
+
+describe("the hero's group chat", () => {
+  const steps = chatTimeline(HERO_CHAT);
+
+  it("shows 'typing…' for 0.6–0.9s before each message from someone else, and never before yours", () => {
+    HERO_CHAT.forEach((m, i) => {
+      const typing = steps.find((s) => "typing" in s && s.typing === i);
+      const show = steps.find((s) => "show" in s && s.show === i)!;
+      if (m.side === "right") expect(typing, m.id).toBeUndefined();
+      else {
+        expect(typing, m.id).toBeDefined();
+        expect(show.at - typing!.at, m.id).toBeGreaterThanOrEqual(600);
+        expect(show.at - typing!.at, m.id).toBeLessThanOrEqual(900);
+      }
+    });
+  });
+
+  it("plays in order, after the words on the left, and lasts five to six seconds", () => {
+    const shows = steps.filter((s) => "show" in s).map((s) => ("show" in s ? s.show : -1));
+    expect(shows).toEqual(HERO_CHAT.map((_, i) => i));
+    expect(steps[0].at).toBe(CHAT_START);
+    steps.slice(1).forEach((s, i) => expect(s.at).toBeGreaterThan(steps[i].at));
+    const end = steps[steps.length - 1].at + BUBBLE_IN;
+    expect(end).toBeGreaterThanOrEqual(5000);
+    expect(end).toBeLessThanOrEqual(6000);
+  });
+
+  it("has what each bubble needs", () => {
+    expect(new Set(HERO_CHAT.map((m) => m.id)).size).toBe(HERO_CHAT.length);
+    for (const m of HERO_CHAT) {
+      expect(m.initials, m.id).toMatch(/^\p{Lu}{1,2}$/u);
+      if (m.kind === "link-card") expect([m.card.title, m.card.site, m.card.button].every(Boolean), m.id).toBe(true);
+      else expect(m.text.trim(), m.id).not.toBe("");
+    }
+    // the organiser shares a link to this site
+    expect(HERO_CHAT.some((m) => m.side === "right" && m.kind === "link-card" && m.card.site === BRAND.domain)).toBe(true);
+  });
+
+  it("has a caption for screen readers, and a photo that exists", () => {
+    expect(landing.chat.caption).toContain(BRAND.name);
+    expect(existsSync(`public${HERO_IMAGE.src}`)).toBe(true);
+  });
+
+  it("describes the photo once a real one replaces the placeholder", () => {
+    if (/placeholder/.test(HERO_IMAGE.src)) expect(HERO_IMAGE.alt).toBe(""); // a gradient: nothing to describe
+    else expect(HERO_IMAGE.alt.length).toBeGreaterThan(10);
+  });
+});
+
+// Every text in the chat against what's right behind it: the bubbles are opaque, so the photo never
+// matters. The colours are set in app/globals.css (.hchat-*), the same in both themes.
+const CHAT_TEXT: [string, string, string][] = [
+  ["message on the group's bubble", "#141A33", "#FFFDF8"],
+  ["message on your bubble", "#141A33", "#D9FDD3"],
+  ["time on your bubble", "#4F5E66", "#D9FDD3"],
+  ["link title on the preview", "#141A33", "#CDEFC8"],
+  ["site on the preview", "#4F5E66", "#CDEFC8"],
+  ["button on the preview", "#F4F1EA", "#1B2A5C"],
+  ["name in persimmon", "#B23A22", "#FFFDF8"],
+  ["name in palm gold", "#8A5A00", "#FFFDF8"],
+  ["name in indigo", "#1B2A5C", "#FFFDF8"],
+  ["name in pine", "#30594B", "#FFFDF8"],
+  ["initial on persimmon", "#141A33", "#E8553A"],
+  ["initial on palm gold", "#141A33", "#F2B33D"],
+  ["initial on indigo", "#F4F1EA", "#1B2A5C"],
+  ["initial on pine", "#F4F1EA", "#30594B"],
+];
+
+describe("the hero's group chat colours", () => {
+  const css = readFileSync("app/globals.css", "utf8").toUpperCase();
+  it.each(CHAT_TEXT)("%s is at least 4.5:1", (_, fg, bg) => {
+    expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
+    // still the colours the stylesheet uses (change both together)
+    expect(css).toContain(fg);
+    expect(css).toContain(bg);
+  });
+});

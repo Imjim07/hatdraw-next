@@ -159,7 +159,6 @@ html{scroll-padding-top:104px}
 .btn[disabled]{opacity:.45;pointer-events:none}
 
 /* hero */
-.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding:56px 0 90px}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:var(--indigo-mist);color:var(--ink);font-size:var(--fs-sm);font-weight:600;border:1px solid var(--line)}
 .pill i{width:7px;height:7px;border-radius:50%;background:var(--indigo);box-shadow:0 0 0 4px color-mix(in srgb,var(--indigo) 18%,transparent);animation:pulse 2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 8px transparent}}
@@ -172,7 +171,6 @@ h1 em{font-style:italic}
 .trust{display:flex;gap:22px;margin-top:30px;color:var(--text-muted);font-size:.86rem;flex-wrap:wrap}
 .trust span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--indigo);margin-right:8px;vertical-align:middle}
 /* ṣẹ̀kẹ̀rẹ̀ */
-.hero-shekere{max-width:440px;width:100%;margin-left:auto;text-align:center}
 .shekere-btn{display:block;width:100%;border-radius:24px;-webkit-tap-highlight-color:transparent}
 .shekere{display:block;width:100%;height:auto;overflow:visible}
 .names-head{display:grid;grid-template-columns:1fr 150px;gap:18px;align-items:center}
@@ -691,8 +689,6 @@ select.in option{background:var(--cloud);color:var(--ink)}
   nav.top .section-nav,nav.top .nav-cta{display:none}
 }
 @media (max-width:860px){
-  .hero{grid-template-columns:1fr;padding-top:30px}
-  .hero-shekere{margin:0 auto;max-width:360px}
   .grid3,.prices{grid-template-columns:1fr}
   .fg-grid{grid-template-columns:1fr 1fr}
   nav.top .section-nav{display:none}
@@ -1214,18 +1210,122 @@ section.band{padding:clamp(56px,7vw,88px) 0}
 .of-grid{margin-top:48px}
 .pricing-table{margin-top:40px;display:flex;flex-direction:column;align-items:center}
 .pricing-table .prices{width:100%;margin-top:32px}
-/* The hero: less dead space under the buttons before How it works */
-.hero{padding:56px 0 40px}
-/* The hero on phones: one column, a tighter rhythm so the headline, the line under it and both
-   buttons fit on the first screen; the buttons stack full width at the same 52px height (easy
-   thumb targets, no ragged widths); the ṣẹ̀kẹ̀rẹ̀ follows, smaller, so the page doesn't sit empty. */
-@media (max-width:600px){
-  .hero{gap:28px;padding:16px 0 32px}
-  .hero h1{font-size:clamp(2.2rem,10.5vw,2.75rem);line-height:1.06;margin:18px 0 14px}
-  .hero .lede{font-size:var(--fs-md);line-height:1.6;max-width:34ch}
+/* ---- The landing hero (components/HeroBand.tsx) ----
+   Two columns, after Partiful's hero: the words and the two draw buttons on the left, very large
+   and heavy; the photo card with the group chat on the right (.hchat, below). Tablets keep both
+   columns, tighter; phones stack them, the chat under the buttons. The words rise in one after
+   another (headline, the line under it, buttons, 80ms apart) and then the chat starts playing;
+   with reduced motion nothing moves. */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(28px,4.5vw,64px);align-items:center;padding:56px 0 40px}
+.hero-copy{min-width:0}
+.hero h1{font-weight:700;font-size:clamp(3.4rem,5.4vw,5.4rem);line-height:.98;letter-spacing:-.035em;margin:18px 0 22px}
+.hero h1 em{font-weight:600} /* the italic is loaded at 600 only: no faux bold */
+.hero .lede{max-width:32rem}
+@keyframes hero-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference){
+  .hero-copy>*{animation:hero-rise .7s cubic-bezier(.16,1,.3,1) both}
+  .hero-copy>.lede{animation-delay:.08s}
+  .hero-copy>.hero-cta{animation-delay:.16s}
+}
+@media (max-width:1023px){
+  .hero h1{font-size:clamp(2.5rem,5.8vw,3.4rem);line-height:1;margin:14px 0 16px}
+  .hero .lede{font-size:var(--fs-md);line-height:1.6}
+  .hero-cta{margin-top:24px}
+  .hero-cta .btn{flex:1 1 auto;min-height:48px}
+}
+/* Phones: one column, a tighter rhythm so the headline, the line under it and both buttons fit on
+   the first screen; the buttons stack full width at the same 52px height (easy thumb targets, no
+   ragged widths); the chat card follows, full width. */
+@media (max-width:639px){
+  .hero{grid-template-columns:minmax(0,1fr);row-gap:28px;padding:16px 0 32px}
+  .hero h1{font-size:clamp(2.4rem,11.5vw,3rem);line-height:1.02;margin:16px 0 14px}
+  .hero .lede{line-height:1.6;max-width:34ch}
   .hero-cta{flex-direction:column;align-items:stretch;gap:10px;margin-top:24px}
   .hero-cta .btn{width:100%;min-height:52px;white-space:normal}
-  .hero-shekere{max-width:min(300px,80vw)}
+}
+/* ---- The hero's group chat (components/home/HeroChat.tsx) ----
+   A tall photo card (3:4, rounded) with WhatsApp-style bubbles over it, anchored to the bottom. On
+   desktops and tablets the bubbles hang a little off the card's edges (the group's on the left,
+   yours on the right) with round avatars outside the card; the right-hand overhang uses the page's
+   margin when there's room for it. On phones everything stays inside the card. The card grows past
+   3:4 if the chat needs the room, so nothing in it ever scrolls. The bubbles keep WhatsApp's light
+   colours in both themes; every text passes 4.5:1 on its own bubble or avatar. */
+.hero-band{overflow-x:clip}
+.hchat{
+  --card:min(420px,calc(80svh * .75),33vw);
+  --av:46px;--hang:22px;--out:calc(var(--av) + 8px + var(--hang));
+  --room:max(0px,calc((100vw - 1120px) / 2 + 6px));
+  --out-r:max(0px,calc(var(--out) - var(--room)));
+  --fs:18px;
+  --wa-in:#FFFDF8;--wa-out:#D9FDD3;--wa-ink:#141A33;--wa-meta:#4F5E66;
+  position:relative;margin:0;padding:0 var(--out-r) 0 var(--out);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+}
+.hchat-card{position:relative;container-type:inline-size;display:flex;flex-direction:column;justify-content:flex-end;width:var(--card);aspect-ratio:3/4}
+.hchat-photo{position:absolute;inset:0;overflow:hidden;border-radius:30px;background:#1B2A5C;box-shadow:0 34px 70px -34px rgb(6 10 28 / .7),0 0 0 1px rgb(255 255 255 / .08)}
+.hchat-photo img{object-fit:cover}
+/* darker towards the bottom, so the bubbles stand off the picture */
+.hchat-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(8 12 30 / 0) 28%,rgb(8 12 30 / .55) 100%)}
+.hchat-thread{position:relative;display:flex;flex-direction:column;gap:4px;margin:0 calc(-1 * var(--out));padding:28px 0 26px;font-size:var(--fs);line-height:1.35;color:var(--wa-ink)}
+.hchat-msg{display:flex;align-items:flex-start;gap:8px}
+.hchat-msg.is-out{flex-direction:row-reverse}
+.hchat-msg.is-first:not(:first-child){margin-top:10px}
+.hchat-av{flex:none;display:grid;place-items:center;width:var(--av);height:var(--av);border-radius:50%;font:700 calc(var(--av) * .42)/1 var(--sans);box-shadow:0 0 0 2px #F4F1EA,0 8px 18px -8px rgb(6 10 28 / .7)}
+.hchat-av.is-blank{visibility:hidden}
+.hchat-av[data-tone="persimmon"]{background:#E8553A;color:#141A33}
+.hchat-av[data-tone="gold"]{background:#F2B33D;color:#141A33}
+.hchat-av[data-tone="indigo"]{background:#1B2A5C;color:#F4F1EA}
+.hchat-av[data-tone="pine"]{background:#30594B;color:#F4F1EA}
+.hchat-slot{position:relative;min-width:0;max-width:calc(80cqi + var(--hang))}
+.hchat-bubble{position:relative;display:flow-root;padding:6px 10px 8px;border-radius:10px;background:var(--wa-in);box-shadow:0 1px 1px rgb(11 20 26 / .14),0 12px 26px -14px rgb(6 10 28 / .6)}
+.is-in .hchat-bubble{transform-origin:0 0}
+.is-out .hchat-bubble{background:var(--wa-out);transform-origin:100% 0}
+/* the tail, on the first bubble of each person's turn */
+.is-first .hchat-bubble::before,.hchat-typing::before{content:"";position:absolute;top:0;width:8px;height:13px;background:inherit}
+.is-in.is-first .hchat-bubble,.hchat-typing{border-top-left-radius:0}
+.is-in.is-first .hchat-bubble::before,.hchat-typing::before{left:-8px;clip-path:polygon(0 0,100% 0,100% 100%)}
+.is-out.is-first .hchat-bubble{border-top-right-radius:0}
+.is-out.is-first .hchat-bubble::before{right:-8px;clip-path:polygon(0 0,100% 0,0 100%)}
+.hchat-name{display:block;margin-bottom:1px;font-size:.76em;font-weight:700;line-height:1.35}
+.hchat-name[data-tone="persimmon"]{color:#B23A22}
+.hchat-name[data-tone="gold"]{color:#8A5A00}
+.hchat-name[data-tone="indigo"]{color:#1B2A5C}
+.hchat-name[data-tone="pine"]{color:#30594B}
+.hchat-text{margin:0;max-width:none;overflow-wrap:anywhere}
+/* the time and ticks sit at the end of the last line, as in WhatsApp */
+.hchat-meta{float:right;position:relative;top:7px;display:inline-flex;align-items:center;gap:3px;margin-left:12px;font-size:.64em;line-height:1;color:var(--wa-meta);white-space:nowrap}
+.hchat-meta svg{width:1.45em;height:1em;color:#1F8FD6}
+.hchat-typing{position:absolute;top:0;left:0;display:inline-flex;align-items:center;gap:4px;height:2.1em;padding:0 13px;border-radius:10px;background:var(--wa-in);box-shadow:0 1px 1px rgb(11 20 26 / .14),0 12px 26px -14px rgb(6 10 28 / .6);transform-origin:0 0}
+.hchat-typing i{width:7px;height:7px;border-radius:50%;background:#7D8A93;animation:hchat-dot 1.1s ease-in-out infinite}
+.hchat-typing i:nth-child(2){animation-delay:.15s}
+.hchat-typing i:nth-child(3){animation-delay:.3s}
+@keyframes hchat-dot{0%,60%,100%{opacity:.45;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+/* the organiser's link, as WhatsApp previews it: a picture, the title and the site, and a button
+   (drawn only: none of it is a link) */
+.hchat-link{display:block;width:min(15em,68cqi);margin:-2px -6px 0;border-radius:7px;overflow:hidden;background:#CDEFC8}
+.hchat-link-img{position:relative;display:grid;place-items:center;height:4.4em;background:#141A33}
+.hchat-link-img::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,#E8553A 0 33.4%,#F2B33D 0 66.7%,#30594B 0)}
+.hchat-link-img img{display:block;width:auto;height:2.1em}
+.hchat-link-text{display:block;padding:.5em .65em 0}
+.hchat-link-text strong{display:block;font-size:.9em;line-height:1.3}
+.hchat-link-text span{display:block;margin-top:1px;font-size:.72em;color:var(--wa-meta)}
+.hchat-link-btn{display:block;margin:.55em .65em .65em;padding:.5em 0;border-radius:999px;background:#1B2A5C;color:#F4F1EA;font-size:.78em;font-weight:700;text-align:center}
+.hchat-link+.hchat-meta{float:none;top:0;display:flex;justify-content:flex-end;margin:5px 0 -2px}
+/* Reduced motion: every message shows from the first paint, before the script has even run
+   (framer-motion writes the hidden starting style inline, hence !important), and no dots. */
+@media (prefers-reduced-motion:reduce){
+  .hchat [data-hchat-in]{opacity:1!important;transform:none!important}
+  .hchat-typing{display:none}
+}
+/* tablets: both columns, a smaller card and avatars */
+@media (max-width:1023px){
+  .hchat{--card:clamp(240px,38vw,360px);--av:38px;--hang:10px;--fs:16px}
+}
+/* phones: under the buttons, full width, everything inside the card */
+@media (max-width:639px){
+  .hchat{--card:100%;--av:32px;--hang:0px;--out:0px;--out-r:0px;--fs:15px}
+  .hchat-photo{border-radius:26px}
+  .hchat-thread{margin:0;padding:22px 10px 14px}
 }
 /* Buttons on phones: easy thumb targets that fill the row. In the wizards' button rows (Back /
    Next, Not now / Pay, the results actions) Back / Not now keeps its own width and the main
@@ -1496,26 +1596,23 @@ section.band{padding:clamp(56px,7vw,88px) 0}
 @media (prefers-reduced-motion:reduce){.toast-dock .alert-in{animation:none}}
 
 /* ---- The Christmas hero (components/HeroBand.tsx + WinterLayer.tsx) ----
-   1–26 Dec (<html data-xmas>, set before paint): the hero becomes the Snow-Capped Logo demo's
-   stage: the snowy night photo with bokeh trees, a veil, twinkling lights, and the words in the
-   demo's bright type (gold letter-spaced eyebrow, white italic serif title with a soft shadow,
-   pale lede). Below them an empty row (.ws-scene) where the wordmark and the ṣẹ̀kẹ̀rẹ̀ stand on the
-   photo's snow line, drawn on canvases behind the words. */
-.ws-scene,.ws-eyebrow{display:none}
+   1–26 Dec (<html data-xmas>, set before paint): the band becomes the Snow-Capped Logo demo's night
+   scene: the snowy night photo with bokeh trees (its snowy ground along the bottom) under a veil
+   that darkens behind the words, then (WinterLayer, after the scripts) twinkling lights and
+   falling snow, and the words in the demo's bright type (gold letter-spaced eyebrow, white title
+   with a soft shadow, pale lede). The two columns and the group chat are the same as the rest of
+   the year. */
+.ws-eyebrow{display:none}
 .ws-layer{position:absolute;inset:0;z-index:0}
-.ws-bg{position:absolute;max-width:none;user-select:none;pointer-events:none}
-.ws-veil{position:absolute;inset:0;pointer-events:none;background:radial-gradient(62% 46% at 50% 60%,rgb(3 8 34 / 0),rgb(3 8 34 / .34) 100%),linear-gradient(180deg,rgb(3 8 34 / .5),rgb(3 8 34 / 0) 34%)}
-.ws-word{position:absolute;inset:0}
-.ws-gourd{position:absolute}
+/* The night photo and its veil (darker behind the words) are the band's own background, so they
+   load with the page and show from the first paint, not after the scripts (it is the page's
+   largest picture, so this is its Largest Contentful Paint). Only fetched over Christmas. */
+:root[data-xmas] main.home .hero-band{background:linear-gradient(90deg,rgb(3 8 34 / .66),rgb(3 8 34 / .42) 45%,rgb(3 8 34 / 0) 70%),radial-gradient(62% 46% at 50% 60%,rgb(3 8 34 / 0),rgb(3 8 34 / .34) 100%),linear-gradient(180deg,rgb(3 8 34 / .5),rgb(3 8 34 / 0) 34%),url(/winter/scene.webp) 50% 100%/cover no-repeat,oklch(0.16 0.05 262)}
+/* phones: the words sit on top, so the veil darkens the top of the band instead */
+@media (max-width:639px){:root[data-xmas] main.home .hero-band{background:linear-gradient(180deg,rgb(3 8 34 / .66),rgb(3 8 34 / .4) 38%,rgb(3 8 34 / .1) 62%,rgb(3 8 34 / 0)),url(/winter/scene.webp) 50% 100%/cover no-repeat,oklch(0.16 0.05 262)}}
 .ws-lights{position:absolute;inset:0;pointer-events:none}
 .ws-lights i{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s) * -.5);border-radius:50%;background:radial-gradient(closest-side,var(--c),transparent);animation:ws-twinkle var(--t) ease-in-out var(--d) infinite;mix-blend-mode:screen}
 @keyframes ws-twinkle{0%,100%{opacity:.16}50%{opacity:.9}}
-@keyframes ws-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-/* the demo's "Shake it off" pill: frosted navy glass */
-.ws-shake{position:relative;z-index:1;display:inline-flex;align-items:center;gap:.55em;min-height:44px;margin-top:6px;padding:0 1.35em;border:1px solid rgb(255 255 255 / .2);border-radius:999px;font:inherit;font-size:clamp(13px,1vw,14px);font-weight:600;letter-spacing:.01em;color:oklch(0.98 0.01 250);background:rgb(6 14 48 / .62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgb(2 6 30 / .4);cursor:pointer;transition:transform .5s cubic-bezier(.2,.8,.2,1),background-color .3s ease}
-.ws-shake:hover{background:rgb(10 22 70 / .74);transform:translateY(-1px)}
-.ws-shake:active{transform:translateY(0) scale(.98)}
-.ws-shake:focus-visible{outline:2px solid rgb(255 255 255 / .9);outline-offset:3px}
 /* the ❄ snowfall (components/ui/snow-flakes.tsx): fixed behind the page's content as part of the
    night background (z-index -1, set by WinterSky), and inside the hero on the photo */
 .sf-snowfall{position:fixed;inset:0;overflow:hidden;pointer-events:none;user-select:none}
@@ -1547,32 +1644,15 @@ section.band{padding:clamp(56px,7vw,88px) 0}
 :root[data-xmas] .site-foot{--cloud:#141A33;--ink:#F4F1EA;--indigo:#DDE3F5;--indigo-mist:#24315F;--pine:#3F7A63;--text-muted:#A8B3D9;--danger:#FF8F78;--line:rgba(244,241,234,.14);--mode-cta-bg:var(--indigo);--mode-cta-fg:var(--cloud);color-scheme:dark;color:var(--ink);background:linear-gradient(180deg,#141A33 0%,#0b1026 100%)}
 :root[data-xmas] .hero-band{--cloud:#141A33;--ink:#F4F1EA;--indigo:#DDE3F5;--indigo-mist:#24315F;--pine:#3F7A63;--text-muted:#A8B3D9;--danger:#FF8F78;--line:rgba(244,241,234,.14);--mode-cta-bg:var(--indigo);--mode-cta-fg:var(--cloud);color-scheme:dark;position:relative;isolation:isolate;overflow:clip;color:oklch(0.97 0.012 250);background-color:oklch(0.16 0.05 262);
   --hl-1:oklch(0.97 0.012 250);--hl-2:oklch(0.97 0.012 250);--hl-3:oklch(0.97 0.012 250)}
-:root[data-xmas] .hero-band .wrap{pointer-events:none}
-:root[data-xmas] .hero-band .hero{display:flex;flex-direction:column;align-items:center;gap:0;padding:clamp(28px,6vh,64px) 0 clamp(20px,4vh,38px);text-align:center}
-:root[data-xmas] .hero-copy{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:.5em;max-width:100%;pointer-events:auto}
-:root[data-xmas] .hero-copy>*{animation:ws-rise 1.1s cubic-bezier(.16,1,.3,1) both}
-:root[data-xmas] .hero-copy>:nth-child(2){animation-delay:.12s}
-:root[data-xmas] .hero-copy>:nth-child(3){animation-delay:.26s}
-:root[data-xmas] .hero-copy>:nth-child(4){animation-delay:.38s}
 :root[data-xmas] .ws-eyebrow{display:block;margin:0;font-size:clamp(11px,.84vw,12.5px);letter-spacing:.32em;text-transform:uppercase;font-weight:600;color:oklch(0.86 0.1 84)}
-/* the title: bright white italic serif, one colour throughout, with the demo's soft shadow */
-:root[data-xmas] .hero-band h1{margin:0;font-family:var(--display);font-style:normal;font-weight:600;font-size:clamp(2.4rem,min(6.2vw,9.6vh),5.25rem);line-height:1.04;letter-spacing:-.025em;color:oklch(0.97 0.012 250);text-shadow:0 2px 26px rgb(2 6 30 / .55)}
+/* the title: bright white, one colour throughout, with the demo's soft shadow */
+:root[data-xmas] .hero-band h1{color:oklch(0.97 0.012 250);text-shadow:0 2px 26px rgb(2 6 30 / .55)}
 :root[data-xmas] .hero-band h1 em{font-style:italic;color:inherit}
 :root[data-xmas] .hero-band .headline .gradient-text__content{background:none;-webkit-text-fill-color:currentColor;filter:none}
 :root[data-xmas] .hero-band .headline .gradient-text__glow{display:none}
-:root[data-xmas] .hero-band .lede{max-width:30em;margin:.2em auto 0;color:oklch(0.93 0.02 250 / .74)}
-:root[data-xmas] .hero-band .hero-cta{justify-content:center;margin-top:.6em}
-:root[data-xmas] .hero-band .hero-shekere{display:none}
-:root[data-xmas] .ws-scene{display:block;width:100%;height:clamp(250px,36vh,380px);pointer-events:none}
-:root[data-xmas] .ws-shake{pointer-events:auto}
-@media (max-width:600px){
-  :root[data-xmas] .hero-band .hero-cta{width:100%}
-  :root[data-xmas] .ws-scene{height:220px}
-}
+:root[data-xmas] .hero-band .lede{color:oklch(0.93 0.02 250);text-shadow:0 1px 14px rgb(2 6 30 / .6)}
 @media (prefers-reduced-motion:reduce){
   .ws-lights i{animation:none;opacity:.5}
-  .ws-shake{transition:none}
-  :root[data-xmas] .hero-copy>*{animation:none}
   .sf-flake{animation-play-state:paused!important}
 }
 
@@ -1598,7 +1678,6 @@ body:has(.hc-card)>.sf-snowfall.ws-sky{display:none}
 main.home section[id]{scroll-margin-top:110px}
 /* The Christmas hero fills the screen below the navbar (it stopped at its content's height,
    leaving the page's dark background showing under the photo on tall screens and phones);
-   its words, wordmark and button sit centred in it. The photo (WinterLayer) is sized to
-   cover whatever height the band has. */
+   its two columns sit centred in it. The photo covers whatever height the band has. */
 :root[data-xmas] main.home .hero-band{display:flex;flex-direction:column;justify-content:center;min-height:calc(100svh - 88px)}
 @media (min-width:1025px) and (hover:hover),(min-width:1367px){:root[data-xmas] main.home .hero-band{min-height:calc(100svh - 101px)}}
