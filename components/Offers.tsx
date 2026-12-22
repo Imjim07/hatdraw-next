@@ -30,15 +30,14 @@ const OFFERS: Offer[] = [
   { title: C.giveaway.title, tone: "give", motif: "giveaway", text: C.giveaway.line, points: C.giveaway.points },
 ];
 
-// On /offers (`page`) the heading is the page's h1, and the section is what the footer
-// slides up over (stack-under). The giveaway card has id="giveaway": How it works links to it.
+// On /offers (`page`) the cards sit under Start a draw (components/StartDraw.tsx, the page's h1),
+// and the section is what the footer slides up over (stack-under). The giveaway card has id="giveaway": How it works links to it.
 export default function Offers({ page = false }: { page?: boolean }) {
-  const Heading = page ? "h1" : "h2";
   return (
     <section className={page ? "band stack-under" : "band"} id="features"><div className="wrap">
       <ScrollReveal kind="head" className="of-head">
         <div className="eyebrow">{O.eyebrow}</div>
-        <Heading><Headline>{O.heading}</Headline></Heading>
+        <h2><Headline>{O.heading}</Headline></h2>
         <p className="sub">{O.subline}</p>
       </ScrollReveal>
       <ScrollReveal kind="block">

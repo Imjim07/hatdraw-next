@@ -71,6 +71,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
         const el = target(a.hash);
         if (!el) return;
         e.preventDefault();
+        smoother.paused(false); // a link in the open menu: the menu closes on this same click
         smoother.scrollTo(spot(el), true);
         history.pushState(null, "", a.hash);
       };
@@ -85,14 +86,13 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
         requestAnimationFrame(() => smoother.scrollTo(spot(arrived), false));
       }
 
-      // The phone menu is a modal: freeze the page behind it while it's open (its own list
-      // still scrolls natively), and let it go when it closes.
-      const trigger = document.querySelector(".lm-trigger");
-      const menu = trigger && new MutationObserver(() => smoother.paused(trigger.getAttribute("aria-expanded") === "true"));
-      if (trigger && menu) menu.observe(trigger, { attributes: true, attributeFilter: ["aria-expanded"] });
+      // The phone menu is a modal: freeze the page behind it while it's open (its own list still scrolls natively), and let it go when it closes.
+      const triggers = [...document.querySelectorAll(".lm-trigger")];
+      const menu = new MutationObserver(() => smoother.paused(triggers.some((t) => t.getAttribute("aria-expanded") === "true")));
+      triggers.forEach((t) => menu.observe(t, { attributes: true, attributeFilter: ["aria-expanded"] }));
 
       cleanup = () => {
-        menu?.disconnect();
+        menu.disconnect();
         document.removeEventListener("click", onClick, true);
         smoother.kill();
         root.classList.remove("smooth-on");

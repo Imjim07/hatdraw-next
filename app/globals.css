@@ -109,16 +109,14 @@ nav.top{position:sticky;top:0;z-index:60;display:flex;align-items:center;justify
 .site-head nav.top{position:relative;box-shadow:none;clip-path:none;background:none}
 main.home{padding-top:88px}
 @media (min-width:1025px) and (hover:hover),(min-width:1367px){main.home{padding-top:101px}} /* the section pills make the bar taller */
+/* the landing page: the hero's background runs up behind the floating navbar; the room for the
+   navbar moves inside the hero instead */
+main.home:has(.hero-band){padding-top:0}
+main.home .hero-band{padding-top:88px}
+@media (min-width:1025px) and (hover:hover),(min-width:1367px){main.home .hero-band{padding-top:101px}}
 html{scroll-padding-top:104px}
 .logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:1.45rem;letter-spacing:-.01em;text-decoration:none;color:var(--indigo)}
-.logo-wm{display:block;width:auto;height:32px}
-.logo-wm-dark{display:none}
-:root[data-theme="dark"] .logo-wm-light,:root.dark .logo-wm-light{display:none}
-:root[data-theme="dark"] .logo-wm-dark,:root.dark .logo-wm-dark{display:block}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]):not(.light) .logo-wm-light{display:none}
-  :root:not([data-theme="light"]):not(.light) .logo-wm-dark{display:block}
-}
+.logo-mark{display:block;width:40px;height:40px;border-radius:11px;box-shadow:0 0 0 1px rgb(244 241 234 / .12),0 6px 14px -8px rgb(6 10 28 / .6)}
 
 .nav-end{display:flex;align-items:center;gap:10px}
 /* theme toggle: moon on the light page, sun on the dark one (swapped by CSS, so no flash) */
@@ -1233,23 +1231,24 @@ section.band{padding:clamp(56px,7vw,88px) 0}
   .hero-cta{margin-top:24px}
   .hero-cta .btn{flex:1 1 auto;min-height:48px}
 }
-/* Phones: one column, a tighter rhythm so the headline, the line under it and both buttons fit on
-   the first screen; the buttons stack full width at the same 52px height (easy thumb targets, no
-   ragged widths); the chat card follows, full width. */
+/* Phones (after Partiful's mobile hero): one centred column. The headline, the line under it and
+   the button, then the photo card under them. */
 @media (max-width:639px){
-  .hero{grid-template-columns:minmax(0,1fr);row-gap:28px;padding:16px 0 32px}
-  .hero h1{font-size:clamp(2.4rem,11.5vw,3rem);line-height:1.02;margin:16px 0 14px}
-  .hero .lede{line-height:1.6;max-width:34ch}
-  .hero-cta{flex-direction:column;align-items:stretch;gap:10px;margin-top:24px}
-  .hero-cta .btn{width:100%;min-height:52px;white-space:normal}
+  .hero{grid-template-columns:minmax(0,1fr);justify-items:center;row-gap:40px;padding:28px 0 40px;text-align:center}
+  .hero-copy{display:flex;flex-direction:column;align-items:center}
+  .hero h1{font-size:clamp(2.4rem,11.5vw,3rem);line-height:1.02;margin:14px 0 14px}
+  .hero .lede{line-height:1.6;max-width:32ch;margin-inline:auto}
+  .hero-cta{justify-content:center;gap:8px;margin-top:26px;width:100%}
+  .hero-cta .btn{flex:0 0 auto;min-height:48px;padding:12px 13px;font-size:clamp(.8rem,3.55vw,.95rem);gap:6px}
 }
 /* ---- The hero's group chat (components/home/HeroChat.tsx) ----
-   A tall photo card (3:4, rounded) with WhatsApp-style bubbles over it, anchored to the bottom. On
+   A tall photo card (3:4, rounded) with minimal chat bubbles over it, anchored to the bottom. On
    desktops and tablets the bubbles hang a little off the card's edges (the group's on the left,
    yours on the right) with round avatars outside the card; the right-hand overhang uses the page's
-   margin when there's room for it. On phones everything stays inside the card. The card grows past
-   3:4 if the chat needs the room, so nothing in it ever scrolls. The bubbles keep WhatsApp's light
-   colours in both themes; every text passes 4.5:1 on its own bubble or avatar. */
+   margin when there's room for it. On phones the card sits in from the screen edges with the avatars
+   straddling them. The card grows past 3:4 if the chat needs the room, so nothing in it ever
+   scrolls. The bubbles (light for the group, blue for you) are the same in both themes; every
+   text passes 4.5:1 on its own bubble or avatar. */
 .hero-band{overflow-x:clip}
 .hchat{
   --card:min(420px,calc(80svh * .75),33vw);
@@ -1257,60 +1256,47 @@ section.band{padding:clamp(56px,7vw,88px) 0}
   --room:max(0px,calc((100vw - 1120px) / 2 + 6px));
   --out-r:max(0px,calc(var(--out) - var(--room)));
   --fs:18px;
-  --wa-in:#FFFDF8;--wa-out:#D9FDD3;--wa-ink:#141A33;--wa-meta:#4F5E66;
+  --wa-in:#F1F0EC;--wa-out:#1A66D9;--wa-ink:#141A33;--wa-meta:#5A6470;
   position:relative;margin:0;padding:0 var(--out-r) 0 var(--out);
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
 }
 .hchat-card{position:relative;container-type:inline-size;display:flex;flex-direction:column;justify-content:flex-end;width:var(--card);aspect-ratio:3/4}
 .hchat-photo{position:absolute;inset:0;overflow:hidden;border-radius:30px;background:#1B2A5C;box-shadow:0 34px 70px -34px rgb(6 10 28 / .7),0 0 0 1px rgb(255 255 255 / .08)}
 .hchat-photo img{object-fit:cover}
-/* darker towards the bottom, so the bubbles stand off the picture */
-.hchat-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(8 12 30 / 0) 28%,rgb(8 12 30 / .55) 100%)}
-.hchat-thread{position:relative;display:flex;flex-direction:column;gap:4px;margin:0 calc(-1 * var(--out));padding:28px 0 26px;font-size:var(--fs);line-height:1.35;color:var(--wa-ink)}
-.hchat-msg{display:flex;align-items:flex-start;gap:8px}
+/* a light dim over the busy photo, darker towards the bottom, so the bubbles stand off it */
+.hchat-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(8 12 30 / .14) 0%,rgb(8 12 30 / .22) 35%,rgb(8 12 30 / .6) 100%)}
+.hchat-thread{position:relative;display:flex;flex-direction:column;gap:6px;margin:0 calc(-1 * var(--out));padding:28px 0 26px;font-size:var(--fs);line-height:1.3;color:var(--wa-ink)}
+.hchat-msg{display:flex;align-items:center;gap:8px}
 .hchat-msg.is-out{flex-direction:row-reverse}
-.hchat-msg.is-first:not(:first-child){margin-top:10px}
+.hchat-msg.is-first:not(:first-child){margin-top:8px}
 .hchat-av{flex:none;display:grid;place-items:center;width:var(--av);height:var(--av);border-radius:50%;font:700 calc(var(--av) * .42)/1 var(--sans);box-shadow:0 0 0 2px #F4F1EA,0 8px 18px -8px rgb(6 10 28 / .7)}
 .hchat-av.is-blank{visibility:hidden}
+.hchat-av{position:relative;overflow:hidden}
+.hchat-av img{object-fit:cover;border-radius:50%}
 .hchat-av[data-tone="persimmon"]{background:#E8553A;color:#141A33}
 .hchat-av[data-tone="gold"]{background:#F2B33D;color:#141A33}
 .hchat-av[data-tone="indigo"]{background:#1B2A5C;color:#F4F1EA}
 .hchat-av[data-tone="pine"]{background:#30594B;color:#F4F1EA}
 .hchat-slot{position:relative;min-width:0;max-width:calc(80cqi + var(--hang))}
-.hchat-bubble{position:relative;display:flow-root;padding:6px 10px 8px;border-radius:10px;background:var(--wa-in);box-shadow:0 1px 1px rgb(11 20 26 / .14),0 12px 26px -14px rgb(6 10 28 / .6)}
-.is-in .hchat-bubble{transform-origin:0 0}
-.is-out .hchat-bubble{background:var(--wa-out);transform-origin:100% 0}
-/* the tail, on the first bubble of each person's turn */
-.is-first .hchat-bubble::before,.hchat-typing::before{content:"";position:absolute;top:0;width:8px;height:13px;background:inherit}
-.is-in.is-first .hchat-bubble,.hchat-typing{border-top-left-radius:0}
-.is-in.is-first .hchat-bubble::before,.hchat-typing::before{left:-8px;clip-path:polygon(0 0,100% 0,100% 100%)}
-.is-out.is-first .hchat-bubble{border-top-right-radius:0}
-.is-out.is-first .hchat-bubble::before{right:-8px;clip-path:polygon(0 0,100% 0,0 100%)}
-.hchat-name{display:block;margin-bottom:1px;font-size:.76em;font-weight:700;line-height:1.35}
-.hchat-name[data-tone="persimmon"]{color:#B23A22}
-.hchat-name[data-tone="gold"]{color:#8A5A00}
-.hchat-name[data-tone="indigo"]{color:#1B2A5C}
-.hchat-name[data-tone="pine"]{color:#30594B}
+/* minimal bubbles (after Partiful's hero): just the words, soft and round, no names, times or tails */
+.hchat-bubble{position:relative;display:flow-root;padding:.6em 1em;border-radius:1.3em;background:var(--wa-in);box-shadow:0 14px 30px -16px rgb(6 10 28 / .65)}
+.is-in .hchat-bubble{transform-origin:0 50%}
+.is-out .hchat-bubble{background:var(--wa-out);color:#FFFFFF;transform-origin:100% 50%}
 .hchat-text{margin:0;max-width:none;overflow-wrap:anywhere}
-/* the time and ticks sit at the end of the last line, as in WhatsApp */
-.hchat-meta{float:right;position:relative;top:7px;display:inline-flex;align-items:center;gap:3px;margin-left:12px;font-size:.64em;line-height:1;color:var(--wa-meta);white-space:nowrap}
-.hchat-meta svg{width:1.45em;height:1em;color:#1F8FD6}
-.hchat-typing{position:absolute;top:0;left:0;display:inline-flex;align-items:center;gap:4px;height:2.1em;padding:0 13px;border-radius:10px;background:var(--wa-in);box-shadow:0 1px 1px rgb(11 20 26 / .14),0 12px 26px -14px rgb(6 10 28 / .6);transform-origin:0 0}
+.hchat-typing{position:absolute;top:50%;left:0;display:inline-flex;align-items:center;gap:4px;height:2.4em;margin-top:-1.2em;padding:0 1em;border-radius:1.3em;background:var(--wa-in);box-shadow:0 14px 30px -16px rgb(6 10 28 / .65);transform-origin:0 50%}
 .hchat-typing i{width:7px;height:7px;border-radius:50%;background:#7D8A93;animation:hchat-dot 1.1s ease-in-out infinite}
 .hchat-typing i:nth-child(2){animation-delay:.15s}
 .hchat-typing i:nth-child(3){animation-delay:.3s}
 @keyframes hchat-dot{0%,60%,100%{opacity:.45;transform:none}30%{opacity:1;transform:translateY(-3px)}}
-/* the organiser's link, as WhatsApp previews it: a picture, the title and the site, and a button
-   (drawn only: none of it is a link) */
-.hchat-link{display:block;width:min(15em,68cqi);margin:-2px -6px 0;border-radius:7px;overflow:hidden;background:#CDEFC8}
-.hchat-link-img{position:relative;display:grid;place-items:center;height:4.4em;background:#141A33}
-.hchat-link-img::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,#E8553A 0 33.4%,#F2B33D 0 66.7%,#30594B 0)}
-.hchat-link-img img{display:block;width:auto;height:2.1em}
-.hchat-link-text{display:block;padding:.5em .65em 0}
+/* the organiser's link: a small white preview inside your bubble (drawn only: none of it is a link) */
+.hchat-bubble:has(.hchat-link){padding:5px}
+.hchat-link{display:block;width:min(14em,66cqi);border-radius:1em;overflow:hidden;background:#FFFFFF;color:var(--wa-ink)}
+.hchat-link-img{position:relative;display:grid;place-items:center;height:4.2em;background:#141A33}
+.hchat-link-img::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#E8553A 0 33.4%,#F2B33D 0 66.7%,#30594B 0)}
+.hchat-link-img img{display:block;width:auto;height:2em}
+.hchat-link-text{display:block;padding:.55em .8em .65em}
 .hchat-link-text strong{display:block;font-size:.9em;line-height:1.3}
-.hchat-link-text span{display:block;margin-top:1px;font-size:.72em;color:var(--wa-meta)}
-.hchat-link-btn{display:block;margin:.55em .65em .65em;padding:.5em 0;border-radius:999px;background:#1B2A5C;color:#F4F1EA;font-size:.78em;font-weight:700;text-align:center}
-.hchat-link+.hchat-meta{float:none;top:0;display:flex;justify-content:flex-end;margin:5px 0 -2px}
+.hchat-link-text span{display:block;margin-top:1px;font-size:.74em;color:var(--wa-meta)}
 /* Reduced motion: every message shows from the first paint, before the script has even run
    (framer-motion writes the hidden starting style inline, hence !important), and no dots. */
 @media (prefers-reduced-motion:reduce){
@@ -1321,9 +1307,9 @@ section.band{padding:clamp(56px,7vw,88px) 0}
 @media (max-width:1023px){
   .hchat{--card:clamp(240px,38vw,360px);--av:38px;--hang:10px;--fs:16px}
 }
-/* phones: under the buttons, full width, everything inside the card */
+/* phones: under the button, full width, everything inside the card */
 @media (max-width:639px){
-  .hchat{--card:100%;--av:32px;--hang:0px;--out:0px;--out-r:0px;--fs:15px}
+  .hchat{--card:100%;--av:32px;--hang:0px;--out:0px;--out-r:0px;--fs:15px;width:100%}
   .hchat-photo{border-radius:26px}
   .hchat-thread{margin:0;padding:22px 10px 14px}
 }
@@ -1629,15 +1615,12 @@ section.band{padding:clamp(56px,7vw,88px) 0}
   --mode-cta-bg:var(--indigo);--mode-cta-fg:var(--cloud);--hl-1:#DDE3F5;--hl-2:#F2B33D;--hl-3:#8DB2FF}
 :root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)) body{background:#0b1026 linear-gradient(180deg,#0b1026 0%,#141A33 55%,#1a2347 100%) fixed}
 :root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)) .ambient{display:none} /* the night sky's snow replaces the weather layer here */
-:root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)) .site-head{background:rgba(11,16,38,.72);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);border-bottom:1px solid rgba(244,241,234,.08)}
 /* the toggle shows the sun (switch to light) on the night, as on the dark theme */
 :root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)) .theme-toggle .tt-sun{opacity:1;transform:none}
 :root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)) .theme-toggle .tt-moon{opacity:0;transform:rotate(90deg) scale(.5)}
 /* chose light: the page snow turns soft indigo so it still shows on the light page */
 :root[data-xmas][data-theme="light"] .ws-sky .sf-flake{color:#8EA2D8!important;text-shadow:none!important}
 /* the header wordmark: the transparent striped one, light letters on the night */
-:root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)) .logo-wm-light{display:none}
-:root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)) .logo-wm-dark{display:block;content:url(/winter/kadara-wordmark.png)}
 :root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)) .lm{--lm-bg:#1B2A5C;--lm-fill:#24357A;--lm-fg:#F4F1EA;--lm-rgb:244,241,234;--lm-soft:#C9D1EE;--lm-focus:#F2B33D;--lm-shadow:rgba(0,0,0,.6)}
 :root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)) .pill.pill-glass{box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 10%,transparent),0 10px 24px -14px rgba(0,0,0,.5)}
 /* the footer slides up over pricing, so it stays solid: the night again, deepening downwards */
@@ -1681,3 +1664,98 @@ main.home section[id]{scroll-margin-top:110px}
    its two columns sit centred in it. The photo covers whatever height the band has. */
 :root[data-xmas] main.home .hero-band{display:flex;flex-direction:column;justify-content:center;min-height:calc(100svh - 88px)}
 @media (min-width:1025px) and (hover:hover),(min-width:1367px){:root[data-xmas] main.home .hero-band{min-height:calc(100svh - 101px)}}
+
+/* ---- The site navbar (components/SiteHeader.tsx: /, /offers, /pricing) ----
+   A solid cream, centred, floating pill (after Partiful's navbar), the same in both themes and
+   over every section: the colour tokens are reset to the light ones inside it, so the logo,
+   links, toggle and button all draw as on the light page. 12px from the top on phones, 20px from
+   768px; 56px tall on phones, 68px from 768px. The header itself lets clicks through beside it. */
+.site-head{background:none;padding-top:12px;pointer-events:none}
+.site-head .wrap{max-width:none;padding:0}
+.site-head nav.top{
+  --cloud:#F4F1EA;--ink:#141A33;--indigo:#1B2A5C;--indigo-mist:#DDE3F5;--text-muted:#5A6080;--line:rgba(20,26,51,.12);
+  --mode-cta-bg:#1B2A5C;--mode-cta-fg:#F4F1EA;color-scheme:light;color:var(--ink);
+  pointer-events:auto;box-sizing:border-box;width:calc(100% - 2rem);max-width:1180px;height:56px;margin:0 auto;padding:0 6px 0 18px;
+  border-radius:999px;background:#F4F1EA;box-shadow:0 12px 32px -14px rgb(6 10 28 / .5),0 0 0 1px rgb(20 26 51 / .08)}
+.site-head .logo-mark{width:36px;height:36px;border-radius:10px}
+.site-head .nav-end{gap:6px}
+@media (min-width:768px){
+  .site-head{padding-top:20px}
+  .site-head nav.top{height:68px;padding:0 10px 0 26px}
+  .site-head .logo-mark{width:44px;height:44px;border-radius:12px}
+  .site-head .nav-end{gap:8px}
+}
+/* the section links: plain text on the pill, a slight colour change on hover */
+.site-head .gooey-nav--framed{-webkit-backdrop-filter:none;backdrop-filter:none}
+.site-head .gooey-nav__link:hover{color:var(--indigo)}
+.site-head :focus-visible{outline:2px solid var(--indigo);outline-offset:3px}
+
+/* ---- The hero's one button, Start a draw (app/page.tsx), which opens /offers ----
+   Left-aligned beside the chat; centred on phones. */
+.hero-cta{flex-direction:column;align-items:flex-start;gap:12px}
+.hero-cta .btn{align-self:flex-start}
+@media (max-width:639px){
+  .hero-cta{align-items:center}
+  .hero-cta .btn{align-self:center}
+}
+
+/* ---- Phones: the hero is a plain night blue (#141A33) in every theme and season ----
+   No photo, lights or hero snow behind the words and the chat card; the band carries the dark
+   colour tokens so the headline and the button read on it. */
+@media (max-width:639px){
+  main.home .hero-band,:root[data-xmas] main.home .hero-band{--cloud:#141A33;--ink:#F4F1EA;--indigo:#DDE3F5;--indigo-mist:#24315F;--text-muted:#A8B3D9;--line:rgba(244,241,234,.14);--mode-cta-bg:var(--indigo);--mode-cta-fg:var(--cloud);--hl-1:#F4F1EA;--hl-2:#F4F1EA;--hl-3:#F4F1EA;color-scheme:dark;position:relative;isolation:isolate;color:#F4F1EA;background:#141A33}
+  main.home .hero-band h1{color:#F4F1EA}
+  main.home .hero-band .ws-layer{display:none}
+  main.home .hero-band>.wrap{width:100%} /* the band is a flex column: without this the wrap shrinks to its content */
+}
+
+/* ---- Start a draw (components/StartDraw.tsx, top of /offers) ----
+   The setup wizards' look (.ob: the stepper, the card, the dropdown), three steps instead of four. */
+/* at least a screen tall: the footer slides up over this section, and on a short page it would
+   cover the dropdown straight away */
+main.home .start-draw{min-height:100svh;padding-bottom:48px}
+/* on the Christmas night these pages are dark whatever the theme, so the setup look takes the
+   wizards' dark set (as on /draw in the dark theme); this covers the dropdown's list too */
+:root[data-xmas]:not([data-theme="light"]):has(main.home) .ob{
+  --rb-accent:oklch(62.3% 0.214 259.815);
+  --ob-card:var(--color-neutral-900);--ob-fg:var(--color-neutral-50);--ob-muted:var(--color-neutral-400);--ob-placeholder:var(--color-neutral-400);
+  --ob-line:oklch(100% 0 0 / .1);--ob-field:oklch(100% 0 0 / .04);--ob-field-line:oklch(100% 0 0 / .16);--ob-soft:var(--color-neutral-800);
+  --ob-pit:inset 0 2px 4px oklch(0% 0 0 / .45);--ob-shadow:0 16px 40px -24px oklch(0% 0 0 / .6);
+}
+.start-draw .app{padding-bottom:0}
+.sd-head{margin:0 0 26px;text-align:center}
+.sd-head h1{margin:0;font-size:clamp(2.1rem,5vw,3rem);font-weight:700;line-height:1.05;letter-spacing:-.03em}
+.sd-head .sub{max-width:46ch;margin:12px auto 0;color:var(--ob-muted)}
+.start-draw .ob-steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+.start-draw .panel .field{margin-top:22px}
+.start-draw .sel{display:block}
+.start-draw .sel-trigger{width:100%}
+@media (max-width:639px){.start-draw .panel{padding:24px 20px}}
+
+/* ---- The setup wizards' heading and layout (components/WizardSide.tsx; /draw and /ajo) ----
+   Phones and tablets: back link, the draw's name, one line, then the stepper across, over the form.
+   From 1100px: two columns. The heading and a vertical stepper on the left stay in view (sticky),
+   the form on the right, so the eye reads "where am I" first and then runs straight down the form,
+   with the Next button bottom right where the form ends. Phones: the Next row sticks to the bottom
+   of the screen, in thumb reach, while the form is in view. */
+.wiz-side{margin:0 0 22px}
+.wiz-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:.875rem;font-weight:500;color:var(--ob-muted);text-decoration:none}
+.wiz-back:hover{color:var(--ob-fg)}
+.wiz-back:focus-visible{outline:2px solid var(--rb-accent);outline-offset:2px;border-radius:8px}
+.ob .app .wiz-title{margin:0 0 6px;font-size:clamp(1.7rem,4.4vw,2.2rem);font-weight:700;line-height:1.1;letter-spacing:-.025em}
+.wiz-line{max-width:46ch;margin:0 0 24px;font-size:.95rem;line-height:1.5;color:var(--ob-muted)}
+.wiz-side .ob-steps{margin-bottom:0}
+@media (min-width:1100px){
+  .ob .app:has(>.wiz-side){display:grid;grid-template-columns:240px minmax(0,1fr);column-gap:64px;align-items:start;max-width:1040px;padding-top:28px}
+  .ob .app:has(>.wiz-side)>:not(.wiz-side){grid-column:2}
+  .wiz-side{grid-column:1;grid-row:1 / span 40;position:sticky;top:28px;margin:0}
+  .wiz-line{margin-bottom:32px}
+  .wiz-side .ob-steps{display:flex;flex-direction:column;margin:0}
+  .wiz-side .ob-steps li{flex-direction:row;align-items:center;gap:14px;padding-bottom:28px;text-align:left}
+  .wiz-side .ob-steps li:last-child{padding-bottom:0}
+  .wiz-side .ob-steps li:not(:first-child)::before{top:-24px;bottom:auto;left:17px;right:auto;width:2px;height:20px}
+  .wiz-side .ob-lbl{font-size:.92rem}
+}
+@media (max-width:520px){
+  .ob .panel>.nav-row{position:sticky;bottom:0;z-index:5;margin:24px -18px -24px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:var(--ob-card);border-top:1px solid var(--ob-line);border-radius:0 0 var(--rb-r-2xl) var(--rb-r-2xl)}
+}

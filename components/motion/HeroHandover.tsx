@@ -35,8 +35,9 @@ export default function HeroHandover({ hero, children }: { hero: ReactNode; chil
   useEffect(() => {
     const h = heroRef.current, c = card.current;
     if (!h || !c || !matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const nav = () => document.querySelector(".site-head")?.getBoundingClientRect().height ?? 0;
-    const place = () => h.style.setProperty("--hero-sticky-top", `${Math.round(Math.min(nav(), innerHeight - h.offsetHeight))}px`);
+    // the hero runs up behind the floating navbar (its own top padding makes room for it), so it
+    // sticks at the very top, or higher if it's taller than the screen
+    const place = () => h.style.setProperty("--hero-sticky-top", `${Math.round(Math.min(0, innerHeight - h.offsetHeight))}px`);
     let frame = 0;
     const check = () => {
       frame = 0;

@@ -6,6 +6,8 @@ const SHEKERE = "ṣẹ̀kẹ̀rẹ̀";
 
 export const santa = {
   steps: ["Occasion", "Names", "Rules", "Draw"],
+  /** The wizard's own heading (components/WizardSide.tsx): which draw this page sets up. */
+  intro: { title: "Secret Santa", line: "Set up your gift exchange in four short steps.", back: "All draws" },
   kindSwitch: { label: "What are you drawing?", gift: "Gift exchange", ajo: "Ajo payout order" },
   step1: {
     heading: "What's the occasion?",

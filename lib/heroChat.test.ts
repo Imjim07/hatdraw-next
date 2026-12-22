@@ -3,39 +3,44 @@ import { describe, expect, it } from "vitest";
 import { BRAND } from "@/lib/config";
 import { contrast } from "@/lib/contrast";
 import { HERO_CHAT, HERO_IMAGE, landing } from "@/lib/copy/landing";
-import { BUBBLE_IN, CHAT_START, chatTimeline } from "@/lib/heroChat";
+import { BUBBLE_IN, CHAT_START, CLEAR, HOLD, PAUSE, REPLAY_START, chatTimeline } from "@/lib/heroChat";
 
 describe("the hero's group chat", () => {
   const steps = chatTimeline(HERO_CHAT);
 
-  it("shows 'typing…' for 0.6–0.9s before each message from someone else, and never before yours", () => {
+  it("shows 'typing…' for 0.9–1.3s before each message from someone else, and never before yours", () => {
     HERO_CHAT.forEach((m, i) => {
       const typing = steps.find((s) => "typing" in s && s.typing === i);
       const show = steps.find((s) => "show" in s && s.show === i)!;
       if (m.side === "right") expect(typing, m.id).toBeUndefined();
       else {
         expect(typing, m.id).toBeDefined();
-        expect(show.at - typing!.at, m.id).toBeGreaterThanOrEqual(600);
-        expect(show.at - typing!.at, m.id).toBeLessThanOrEqual(900);
+        expect(show.at - typing!.at, m.id).toBeGreaterThanOrEqual(900);
+        expect(show.at - typing!.at, m.id).toBeLessThanOrEqual(1300);
       }
     });
   });
 
-  it("plays in order, after the words on the left, and lasts five to six seconds", () => {
+  it("plays in order, after the words on the left, with time to read each message and the end", () => {
     const shows = steps.filter((s) => "show" in s).map((s) => ("show" in s ? s.show : -1));
     expect(shows).toEqual(HERO_CHAT.map((_, i) => i));
     expect(steps[0].at).toBe(CHAT_START);
     steps.slice(1).forEach((s, i) => expect(s.at).toBeGreaterThan(steps[i].at));
+    // about 250 words a minute: a second for the shortest line before anything new arrives
+    expect(PAUSE).toBeGreaterThanOrEqual(1000);
     const end = steps[steps.length - 1].at + BUBBLE_IN;
-    expect(end).toBeGreaterThanOrEqual(5000);
-    expect(end).toBeLessThanOrEqual(6000);
+    expect(end).toBeGreaterThanOrEqual(7000);
+    expect(end).toBeLessThanOrEqual(10_000);
+    // the finished chat stays up long enough to read all of it, and a whole loop stays under 16s
+    expect(HOLD).toBeGreaterThanOrEqual(4000);
+    expect(end - BUBBLE_IN + HOLD + CLEAR + REPLAY_START).toBeLessThanOrEqual(16_000);
   });
 
   it("has what each bubble needs", () => {
     expect(new Set(HERO_CHAT.map((m) => m.id)).size).toBe(HERO_CHAT.length);
     for (const m of HERO_CHAT) {
       expect(m.initials, m.id).toMatch(/^\p{Lu}{1,2}$/u);
-      if (m.kind === "link-card") expect([m.card.title, m.card.site, m.card.button].every(Boolean), m.id).toBe(true);
+      if (m.kind === "link-card") expect([m.card.title, m.card.site].every(Boolean), m.id).toBe(true);
       else expect(m.text.trim(), m.id).not.toBe("");
     }
     // the organiser shares a link to this site
@@ -56,16 +61,10 @@ describe("the hero's group chat", () => {
 // Every text in the chat against what's right behind it: the bubbles are opaque, so the photo never
 // matters. The colours are set in app/globals.css (.hchat-*), the same in both themes.
 const CHAT_TEXT: [string, string, string][] = [
-  ["message on the group's bubble", "#141A33", "#FFFDF8"],
-  ["message on your bubble", "#141A33", "#D9FDD3"],
-  ["time on your bubble", "#4F5E66", "#D9FDD3"],
-  ["link title on the preview", "#141A33", "#CDEFC8"],
-  ["site on the preview", "#4F5E66", "#CDEFC8"],
-  ["button on the preview", "#F4F1EA", "#1B2A5C"],
-  ["name in persimmon", "#B23A22", "#FFFDF8"],
-  ["name in palm gold", "#8A5A00", "#FFFDF8"],
-  ["name in indigo", "#1B2A5C", "#FFFDF8"],
-  ["name in pine", "#30594B", "#FFFDF8"],
+  ["message on the group's bubble", "#141A33", "#F1F0EC"],
+  ["message on your bubble", "#FFFFFF", "#1A66D9"],
+  ["link title on the preview", "#141A33", "#FFFFFF"],
+  ["site on the preview", "#5A6470", "#FFFFFF"],
   ["initial on persimmon", "#141A33", "#E8553A"],
   ["initial on palm gold", "#141A33", "#F2B33D"],
   ["initial on indigo", "#F4F1EA", "#1B2A5C"],

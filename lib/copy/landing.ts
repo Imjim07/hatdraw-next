@@ -2,21 +2,19 @@ import { BRAND, PRICING, naira } from "@/lib/config";
 
 const [MID, BIG] = PRICING.TIERS;
 
-/** One message in the hero's group chat. "left" is someone else in the group (a light bubble,
- *  their name on top); "right" is you, the organiser (a green bubble with the time and ticks).
- *  A message from the same person as the one before it shares their avatar and tail. */
+/** One message in the hero's group chat, kept minimal: just the words in a rounded bubble.
+ *  "left" is someone else in the group (a light bubble); "right" is you, the organiser (a blue
+ *  bubble). A message from the same person as the one before it shares their avatar. */
 export type HeroChatMessage = {
   id: string;
   from: string;
   /** One or two letters on the avatar. */
   initials: string;
   side: "left" | "right";
-  /** Shown in the corner of your own messages. */
-  time?: string;
 } & (
   | { kind?: "text"; text: string }
-  /** A WhatsApp-style link preview for a draw. Drawn only: nothing in it can be clicked. */
-  | { kind: "link-card"; card: { title: string; site: string; button: string } }
+  /** A link preview for a draw. Drawn only: nothing in it can be clicked. */
+  | { kind: "link-card"; card: { title: string; site: string } }
 );
 
 /** The hero's group chat, played once on load (components/home/HeroChat.tsx). Change the story
@@ -25,19 +23,65 @@ export type HeroChatMessage = {
 export const HERO_CHAT: readonly HeroChatMessage[] = [
   { id: "1", from: "Tolu", initials: "T", side: "left", text: "who's organising secret santa this year??" },
   { id: "2", from: "Chidi", initials: "C", side: "left", text: "not me 😭 last year's own scatter" },
-  { id: "3", from: "You", initials: "Y", side: "right", time: "8:14 pm", text: "I go run am 👇" },
-  { id: "4", from: "You", initials: "Y", side: "right", time: "8:14 pm", kind: "link-card",
-    card: { title: "Office Secret Santa 🎁", site: BRAND.domain, button: "Open your link" } },
+  { id: "3", from: "You", initials: "Y", side: "right", text: "I go run am 👇" },
+  { id: "4", from: "You", initials: "Y", side: "right", kind: "link-card",
+    card: { title: "Office Secret Santa 🎁", site: BRAND.domain } },
   { id: "5", from: "Amaka", initials: "A", side: "left", text: "wait… I got Femi 😂" },
 ];
 
-/** The photo behind the hero's chat: a portrait (3:4) picture, cropped to fit. For now a
- *  generated indigo-to-persimmon gradient (scripts/make-hero-placeholder.mjs) stands in, so its
- *  alt is empty: it shows nothing (the chat is described by landing.chat.caption). When the real
- *  photo goes in, change src and describe the photo in alt. */
+/** The draws on the Start a draw page (/offers, components/StartDraw.tsx): the options in its
+ *  dropdown, in this order; picking one opens `href`. `card` is the matching offer card
+ *  (landing.offers.cards). Giveaways aren't here
+ *  because they aren't live yet: add them when they ship. */
+export const INTENTS = [
+  {
+    id: "secret-santa",
+    emoji: "🎁",
+    label: "Run a Secret Santa",
+    hint: "Everyone gets a private link. Nobody sees who got who.",
+    href: "/draw",
+    card: "santa",
+  },
+  {
+    id: "ajo",
+    emoji: "🔄",
+    label: "Draw ajo turns",
+    hint: "A fair payout order your group can trust.",
+    href: "/ajo",
+    card: "ajo",
+  },
+  {
+    id: "gifts",
+    emoji: "🛍️",
+    label: "Find a gift",
+    hint: "Gifts by budget from Lagos vendors, ordered on WhatsApp.",
+    href: "/gifts",
+    card: "gifts",
+  },
+] as const;
+export type Intent = (typeof INTENTS)[number];
+
+/** The hero's one button: it opens the Start a draw page. */
+export const HERO_CTA = { label: "Start a draw", href: "/offers" };
+
+/** The Start a draw page (/offers): the first step of setup, in the setup wizards' format (a top
+ *  stepper over a card). Choosing a draw in the dropdown opens that draw's own setup page. */
+export const START_DRAW = {
+  heading: "Start a draw",
+  lede: "Pick what you're sorting and we'll take you through the setup, one step at a time.",
+  steps: ["Choose a draw", "Set it up", "Share it"],
+  title: "What are we sorting today?",
+  helper: "You can come back and start another one any time.",
+  select: "Draw",
+  placeholder: "Choose a draw",
+  group: "Draws",
+};
+
+/** The photo behind the hero's chat: a portrait (3:4) picture of a fair draw, no people, from
+ *  Unsplash (scripts/fetch-hero-image.mjs; credited in public/brand/CREDITS.md). */
 export const HERO_IMAGE = {
-  src: "/brand/kadara-hero-placeholder-1200x1600.webp",
-  alt: "",
+  src: "/brand/hero-draw.jpg",
+  alt: "Colourful numbered lottery balls tumbling in a draw cage",
 };
 
 // The landing page. Source: docs/copy-deck.md, "Landing page".
@@ -51,8 +95,7 @@ export const landing = {
   hero: {
     eyebrow: `${BRAND.display} · destiny`,
     // The headline is split so the second half keeps its emphasis.
-    headline: ["Fair draws,", "for whatever needs one."] as const,
-    subline: "Run your Secret Santa, settle your ajo payout order, or pick a giveaway winner. Everyone can see it was fair.",
+    headline: ["Fate", "decides."] as const,
     toggle: { santa: "Secret Santa", ajo: "Ajo payout order" },
     santa: {
       line: `Drop everyone's name in the ${SHEKERE}. Each person gets a private link to see who they're gifting.`,

@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import GooeyNav from "./GooeyNav";
-import { DARK, PALETTE } from "@/lib/palette";
-import { useTheme } from "@/lib/theme";
+import { PALETTE } from "@/lib/palette";
 import { landing } from "@/lib/copy/landing";
+import { SITE_NAV } from "@/lib/siteNav";
 
 // The section links in the navbar (landing page and /pricing). On the landing page the pill
 // follows the section you're reading (none while you're still in the hero); on another page
@@ -13,23 +13,18 @@ import { landing } from "@/lib/copy/landing";
 // after a click it stays on the clicked item until the smooth scroll ends, so it
 // doesn't hop through the sections in between.
 const N = landing.nav;
-const ITEMS = [
-  { label: N.how, href: "/#how" },
-  { label: N.offers, href: "/offers" },
-  { label: N.who, href: "/#who-its-for" },
-  { label: N.pricing, href: "/pricing" }, // pages, not sections: the spy below skips them
-  { label: N.gifts, href: "/gifts" },
-];
+// Pages (/offers, /pricing, /gifts) as well as sections: the spy below skips the pages.
+const ITEMS = SITE_NAV.flatMap((i) => (i.bar ? [{ label: i.bar, href: i.href }] : []));
 
-// The neutral pill (indigo on light, indigo mist on dark) on a tinted frame, instead of
-// the stock grey (passed as style: the component sets its theme inline). The pill is
-// drawn in WebGL, so it takes real colours, not CSS variables.
+// The links sit straight on the navbar's cream pill (no frame of their own), with an indigo
+// pill under the active one in both themes: the navbar is light in both (globals.css,
+// .site-head). The pill is drawn in WebGL, so it takes real colours, not CSS variables.
 // --gn-y 14px makes each item ≥44px tall.
 const THEME = {
-  "--gn-frame": "color-mix(in srgb, var(--indigo-mist) 75%, transparent)",
-  "--gn-frame-edge": "var(--line)",
-  "--gn-frame-highlight": "color-mix(in srgb, var(--cloud) 40%, transparent)",
-  "--gn-frame-shadow": "0 18px 36px -24px rgba(20, 26, 51, 0.35)",
+  "--gn-frame": "transparent",
+  "--gn-frame-edge": "transparent",
+  "--gn-frame-highlight": "transparent",
+  "--gn-frame-shadow": "none",
   "--gn-ink": "var(--ink)",
   "--gn-muted": "var(--text-muted)",
   "--gn-y": "14px",
@@ -38,7 +33,6 @@ const THEME = {
 export default function SectionNav({ current }: { current?: string }) {
   const fixed = current ? ITEMS.findIndex((i) => i.href === current) : -1;
   const [active, setActive] = useState(fixed);
-  const dark = useTheme() === "dark";
   const locked = useRef(false);
 
   useEffect(() => {
@@ -82,8 +76,8 @@ export default function SectionNav({ current }: { current?: string }) {
       }}
       theme="light"
       size="md"
-      color={dark ? DARK.brand : PALETTE.indigo}
-      activeTextColor={dark ? PALETTE.ink : PALETTE.cloud}
+      color={PALETTE.indigo}
+      activeTextColor={PALETTE.cloud}
       particleCount={15}
       spread={56}
       animationTime={600}

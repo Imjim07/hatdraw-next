@@ -27,7 +27,9 @@ async function bringIntoView(page: Page, el: Locator) {
   await page.waitForTimeout(1500);
 }
 
-test("offers page: four offers, the giveaway picker isn't clickable, the other three links work", async ({ page }) => {
+// The offer cards are hidden on /offers for now (app/offers/page.tsx: the page is just Start a draw).
+// Turn this back on with them.
+test.skip("offers page: four offers, the giveaway picker isn't clickable, the other three links work", async ({ page }) => {
   await page.goto("/offers");
   const offers = page.locator("#features");
   const cards = offers.locator(".of-card");
@@ -68,7 +70,9 @@ test("landing: How it works has four rows, each with a button to its product", a
   await bringIntoView(page, link);
   await link.click();
   await page.waitForURL("**/offers#giveaway");
-  await expect(page.locator("#giveaway")).toContainText("Coming soon");
+  // The giveaway card is hidden with the other offer cards for now, so this lands on Start a draw.
+  // await expect(page.locator("#giveaway")).toContainText("Coming soon");
+  await expect(page.getByRole("heading", { level: 1, name: "Start a draw" })).toBeVisible();
 });
 
 test("gifts: budget and for-whom filters go in the URL and survive a reload", async ({ page }) => {
@@ -250,4 +254,20 @@ test("footer: real links only, Instagram, TikTok and LinkedIn as icons under the
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
   await expect(page.locator(".kdf-still")).toBeAttached();
   await expect(page.locator(".kdf-canvas")).toHaveCount(0);
+});
+
+test("start a draw: picking a draw in the dropdown goes straight to that draw's own setup page", async ({ page }) => {
+  for (const [option, path, title] of [[/Secret Santa/, "/draw", "Secret Santa"], [/ajo turns/, "/ajo", "Ajo payout order"], [/Find a gift/, "/gifts", null]] as const) {
+    await page.goto("/offers");
+    await expect(page.getByRole("heading", { level: 1, name: "Start a draw" })).toBeVisible();
+    await page.locator(".start-draw .sel-trigger").click();
+    await page.getByRole("option", { name: option }).click();
+    await page.waitForURL(`**${path}`);
+    if (title) {
+      // each setup page is for its own draw only: its name is the h1, and there's no switch to the other
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+      await expect(page.locator(".kind-switch")).toHaveCount(0);
+      await expect(page.getByRole("link", { name: /All draws/ })).toHaveAttribute("href", "/offers");
+    }
+  }
 });

@@ -788,7 +788,8 @@ const GooeyNav = ({
       }
       const shared = {
         className: "gooey-nav__link",
-        "aria-current": !none && index === current ? ("location" as const) : undefined,
+        // a whole page ("/pricing") is the page you're on; a section ("/#how") is where you are in it
+        "aria-current": !none && index === current ? (item.href?.includes("#") ? ("location" as const) : ("page" as const)) : undefined,
         onClick: (event: MouseEvent) => {
           if (!item.href || item.href === "#") event.preventDefault();
           select(index);

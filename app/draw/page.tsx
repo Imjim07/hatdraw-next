@@ -6,8 +6,8 @@ import Shekere from "@/components/Shekere";
 import SpecularButton from "@/components/SpecularButton";
 import ThemeToggle from "@/components/ThemeToggle";
 import FloatingMenu, { SITE_MENU } from "@/components/ui/liquid-morph-floating-menu";
-import DrawKindSwitch from "@/components/DrawKindSwitch";
-import Stepper from "@/components/Stepper";
+// import DrawKindSwitch from "@/components/DrawKindSwitch"; // hidden: each setup page is for its own draw only
+import WizardSide from "@/components/WizardSide";
 import DatePicker from "@/components/ui/DatePicker";
 import Select from "@/components/ui/select";
 import { serifName } from "@/lib/marks";
@@ -369,8 +369,8 @@ export default function DrawPage() {
     <div className="wrap ob" data-mode="santa">
       <nav className="top"><Logo /><span className="nav-end"><ThemeToggle /><SpecularButton href="/" className="btn btn-ghost btn-sm nav-cta">{common.home}</SpecularButton><FloatingMenu items={SITE_MENU} /></span></nav>
       <main className="app">
-        {step === 0 && <DrawKindSwitch current="gift" />}
-        <Stepper steps={STEPS} current={step} />
+        {/* {step === 0 && <DrawKindSwitch current="gift" />} */}
+        <WizardSide title={S.intro.title} line={S.intro.line} back={S.intro.back} steps={STEPS} current={step} />
         {resumeRef && step < 3 && paid && (
           <Alert variant="info" icon={<IconInfo />} className="notice-alert" style={{ marginBottom: 16 }}
             action={<SpecularButton className="btn btn-primary btn-sm" onClick={() => runDraw({ reference: resumeRef })}>{S.paywall.finish}</SpecularButton>}>

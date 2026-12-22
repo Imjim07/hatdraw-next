@@ -64,8 +64,7 @@ The landing page leads with fair draws in general, then lets the visitor pick Se
 ### 1. Hero
 
 - **Eyebrow:** Kádàrá · destiny
-- **Headline:** Fair draws, for whatever needs one.
-- **Subline:** Run your Secret Santa, settle your ajo payout order, or pick a giveaway winner. Everyone can see it was fair.
+- **Headline:** Fate decides.
 - **Mode toggle:** Secret Santa | Ajo payout order
 
 |  | Secret Santa | Ajo payout order |
@@ -80,8 +79,8 @@ The landing page leads with fair draws in general, then lets the visitor pick Se
 | --- | --- |
 | Tolu | who's organising secret santa this year?? |
 | Chidi | not me 😭 last year's own scatter |
-| You (8:14 pm) | I go run am 👇 |
-| You (8:14 pm) | Link preview: Office Secret Santa 🎁 · kadaradraw.com · Open your link |
+| You | I go run am 👇 |
+| You | Link preview: Office Secret Santa 🎁 · kadaradraw.com |
 | Amaka | wait… I got Femi 😂 |
 
 - **Caption (read by screen readers instead of the bubbles):** Example group chat: friends asking who will organise Secret Santa, and one person sharing a Kádàrá link.

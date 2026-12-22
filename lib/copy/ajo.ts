@@ -12,6 +12,8 @@ export const ajo = {
   /** Every ajo screen carries this line. */
   noMoney: `${BRAND.name} draws the order and sends reminders. It never holds or moves your money.`,
   steps: ["Group", "Members", "Turns", "Review"],
+  /** The wizard's own heading (components/WizardSide.tsx): which draw this page sets up. */
+  intro: { title: "Ajo payout order", line: "Draw a fair payout order for your group in four short steps.", back: "All draws" },
   freq: { weekly: "Weekly", biweekly: "Every 2 weeks", monthly: "Monthly" },
   setup1: {
     heading: "Your ajo group",

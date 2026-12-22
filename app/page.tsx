@@ -1,14 +1,14 @@
 import HeroBand from "@/components/HeroBand";
+import SpecularButton from "@/components/SpecularButton";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import SmoothScroll from "@/components/SmoothScroll";
-import SpecularButton from "@/components/SpecularButton";
 import UseCases from "@/components/UseCases";
 import HowItWorks from "@/components/HowItWorks";
 import HeroHandover from "@/components/motion/HeroHandover";
 // Old features section, replaced by "What <brand> offers" (Offers) in its place.
 // import Features from "@/components/Features";
-import { landing } from "@/lib/copy/landing";
+import { landing, HERO_CTA } from "@/lib/copy/landing";
 import { Headline } from "@/components/GradientText";
 
 
@@ -26,10 +26,8 @@ export default function Home() {
             <div className="hero-copy">
               <p className="ws-eyebrow">{landing.winter.eyebrow}</p>
               <h1>{landing.hero.headline[0]} <em><Headline>{landing.hero.headline[1]}</Headline></em></h1>
-              <p className="lede">{landing.hero.subline}</p>
               <div className="hero-cta">
-                <SpecularButton href="/draw" className="btn btn-primary">{landing.hero.santa.button} →</SpecularButton>
-                <SpecularButton className="btn btn-ghost" href="/ajo">{landing.hero.ajo.button}</SpecularButton>
+                <SpecularButton href={HERO_CTA.href} className="btn btn-primary">{HERO_CTA.label} <span aria-hidden="true">→</span></SpecularButton>
               </div>
             </div>
         </HeroBand>

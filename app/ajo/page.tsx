@@ -4,8 +4,8 @@ import Logo from "@/components/Logo";
 import SpecularButton from "@/components/SpecularButton";
 import ThemeToggle from "@/components/ThemeToggle";
 import FloatingMenu, { SITE_MENU } from "@/components/ui/liquid-morph-floating-menu";
-import DrawKindSwitch from "@/components/DrawKindSwitch";
-import Stepper from "@/components/Stepper";
+// import DrawKindSwitch from "@/components/DrawKindSwitch"; // hidden: each setup page is for its own draw only
+import WizardSide from "@/components/WizardSide";
 import DatePicker from "@/components/ui/DatePicker";
 import Select from "@/components/ui/select";
 import InfoTip from "@/components/ui/InfoTip";
@@ -171,8 +171,8 @@ export default function AjoSetup() {
     <div className="wrap ob" data-mode="ajo">
       <nav className="top"><Logo /><span className="nav-end"><ThemeToggle /><SpecularButton href="/" className="btn btn-ghost btn-sm nav-cta">{common.home}</SpecularButton><FloatingMenu items={SITE_MENU} /></span></nav>
       <main className="app">
-        {step === 0 && <DrawKindSwitch current="ajo" />}
-        <Stepper steps={STEPS} current={step} />
+        {/* {step === 0 && <DrawKindSwitch current="ajo" />} */}
+        <WizardSide title={A.intro.title} line={A.intro.line} back={A.intro.back} steps={STEPS} current={step} />
 
         {step === 0 && (
           <div className="panel rise">
