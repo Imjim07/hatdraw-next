@@ -1,13 +1,30 @@
+/* Brand tokens: change here only. (The same values, for places that can't read CSS variables, are
+   in lib/brand.ts; the dashboard's Tailwind maps them in app/dashboard/dashboard.css.) */
+:root{
+  /* the eight brand colours */
+  --kdr-indigo:#1B2A5C;     /* Adire indigo: main brand colour; ajo accent */
+  --kdr-cloud:#F4F1EA;      /* Cloud: light background; text on dark */
+  --kdr-persimmon:#E8553A;  /* Persimmon: Secret Santa accent; main buttons (ink text on it) */
+  --kdr-gold:#F2B33D;       /* Palm gold: ajo stripe; highlights */
+  --kdr-ink:#141A33;        /* Ink: text; dark background */
+  --kdr-mist:#DDE3F5;       /* Indigo mist: soft fills, cards, muted backgrounds */
+  --kdr-pine:#2F6B4F;       /* Pine: Secret Santa green stripe; "Gift ready"; success */
+  --kdr-wa-bubble:#D9FDD3;  /* WhatsApp bubble: only outgoing chat bubbles, never buttons or brand */
+  /* the fonts (loaded by next/font in app/layout.tsx as --font-jakarta, --font-fraunces, --font-noto) */
+  --font-sans:var(--font-jakarta),var(--font-noto),system-ui,sans-serif;     /* everything by default */
+  --font-accent:var(--font-fraunces),var(--font-noto),Georgia,serif;         /* italic, the one emotional word */
+  --font-chat:-apple-system,"SF Pro Text",Roboto,"Segoe UI",var(--font-noto),sans-serif; /* chat bubbles only */
+}
 /* Kádàrá: "Same core, two modes" (Secret Santa / ajo), each in a light and a dark theme. */
 :root{
   /* Palette: "Same core, two modes". Hex values also live in lib/palette.ts. */
-  --indigo:#1B2A5C;        /* headings, brand surfaces: cloth, gourd, bands */
-  --cloud:#F4F1EA;         /* page background and cards; text on indigo or ink */
-  --persimmon:#E8553A;     /* Secret Santa accent: fills only, never text on cloud */
-  --palm-gold:#F2B33D;     /* ajo stripe, the gold star/bead, highlights on indigo; never text or thin lines on cloud */
-  --ink:#141A33;           /* body text, darkest surfaces */
-  --indigo-mist:#DDE3F5;   /* tinted panels, selected states, ayo pits on light surfaces */
-  --pine:#30594B;          /* Secret Santa stripe (mode accent only) */
+  --indigo:var(--kdr-indigo);        /* headings, brand surfaces: cloth, gourd, bands */
+  --cloud:var(--kdr-cloud);         /* page background and cards; text on indigo or ink */
+  --persimmon:var(--kdr-persimmon);     /* Secret Santa accent: fills only, never text on cloud */
+  --palm-gold:var(--kdr-gold);     /* ajo stripe, the gold star/bead, highlights on indigo; never text or thin lines on cloud */
+  --ink:var(--kdr-ink);           /* body text, darkest surfaces */
+  --indigo-mist:var(--kdr-mist);   /* tinted panels, selected states, ayo pits on light surfaces */
+  --pine:var(--kdr-pine);          /* Secret Santa stripe (mode accent only) */
   /* derived helpers, only so text passes contrast */
   --text-muted:#5A6080;           /* secondary text on cloud (5.44:1) */
   --text-muted-on-indigo:#A8B3D9; /* secondary text on indigo (6.6:1) */
@@ -26,10 +43,10 @@
   /* Type scale (home page): eight steps, each clearly bigger than the last, so headings,
      body and small print read as distinct levels. Headings over 24px use clamp(). */
   --fs-xs:.75rem; --fs-sm:.875rem; --fs-md:1rem; --fs-lg:1.125rem; --fs-xl:1.25rem; --fs-2xl:1.5rem;
-  --display:'Hanken Grotesk',system-ui,-apple-system,Segoe UI,sans-serif; --sans:'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,sans-serif;
+  --display:var(--font-sans); --sans:var(--font-sans); /* both the brand stack: Plus Jakarta Sans for everything */
   /* fixed in both themes: the indigo-dyed illustrations (gourd, cloth, adire grid)
      and the text on persimmon / palm gold fills */
-  --dye:#1B2A5C; --dye-fg:#F4F1EA; --on-accent:#141A33;
+  --dye:var(--kdr-indigo); --dye-fg:var(--kdr-cloud); --on-accent:var(--kdr-ink);
   color-scheme:light;
 }
 /* ---- Dark theme ----
@@ -39,7 +56,7 @@
    Applies when <html> has data-theme="dark" or class "dark", or when the device is
    dark and the page hasn't been set to light. Hex values are mirrored in lib/palette.ts. */
 :root[data-theme="dark"],:root.dark{
-  --cloud:#141A33; --ink:#F4F1EA; --indigo:#DDE3F5; --indigo-mist:#24315F; --pine:#3F7A63;
+  --cloud:var(--kdr-ink); --ink:var(--kdr-cloud); --indigo:var(--kdr-mist); --indigo-mist:#24315F; --pine:#3F7A63;
   --text-muted:#A8B3D9; --danger:#FF8F78;
   --line:rgba(244,241,234,0.14);
   --pit-shadow:inset 0 2px 5px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,255,255,.06);
@@ -47,7 +64,7 @@
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]):not(.light){
-    --cloud:#141A33; --ink:#F4F1EA; --indigo:#DDE3F5; --indigo-mist:#24315F; --pine:#3F7A63;
+    --cloud:var(--kdr-ink); --ink:var(--kdr-cloud); --indigo:var(--kdr-mist); --indigo-mist:#24315F; --pine:#3F7A63;
     --text-muted:#A8B3D9; --danger:#FF8F78;
     --line:rgba(244,241,234,0.14);
     --pit-shadow:inset 0 2px 5px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,255,255,.06);
@@ -66,7 +83,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
-/* .serif = the display (heading) font, Hanken Grotesk; the class name predates the switch from Fraunces */
+/* .serif = the display (heading) font, now the brand stack (Plus Jakarta Sans); the class name predates it */
 .serif{font-family:var(--display)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .ambient{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
@@ -241,6 +258,16 @@ h2{font-family:var(--display);font-weight:600;font-size:clamp(2rem,4vw,3rem);let
 :root[data-theme="dark"] .btn.btn-glass,:root.dark .btn.btn-glass{box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 14%,transparent),0 10px 24px -14px rgba(0,0,0,.55)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not(.light) .btn.btn-glass{box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 14%,transparent),0 10px 24px -14px rgba(0,0,0,.55)}}
 :root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)) .btn.btn-glass{box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 14%,transparent),0 10px 24px -14px rgba(0,0,0,.55)}
+/* each product's glass button in its own colour, still frosted (translucent tint + blur + the
+   specular edge). Secret Santa pine with cloud text; Gift Finder bright red with white text;
+   ajo gold and the giveaway yellow with ink text. */
+.btn.btn-glass.hw-btn-santa{--tint:var(--kdr-pine);--sb-line:var(--kdr-cloud);color:var(--kdr-cloud)}
+.btn.btn-glass.hw-btn-ajo{--tint:var(--kdr-gold);--sb-line:var(--kdr-ink);color:var(--kdr-ink)}
+.btn.btn-glass.hw-btn-giveaway{--tint:#FFD60A;--sb-line:var(--kdr-ink);color:var(--kdr-ink)}
+.btn.btn-glass.hw-btn-gifts{--tint:#E11D2E;--sb-line:#fff;color:#fff}
+.btn.btn-glass:is(.hw-btn-santa,.hw-btn-ajo,.hw-btn-gifts,.hw-btn-giveaway){border-color:color-mix(in srgb,var(--tint) 60%,#fff 20%);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--tint) 92%,transparent),color-mix(in srgb,var(--tint) 68%,transparent))}
+.btn.btn-glass:is(.hw-btn-santa,.hw-btn-ajo,.hw-btn-gifts,.hw-btn-giveaway):hover{background:linear-gradient(160deg,var(--tint),color-mix(in srgb,var(--tint) 82%,transparent))}
 /* the giveaway card, opened from How it works: land below the fixed navbar */
 .of-item{scroll-margin-top:120px}
 .hw-media{position:relative;flex:none;aspect-ratio:9/16;width:min(320px,78vw,calc(75svh * 9 / 16));border-radius:28px}
@@ -258,7 +285,7 @@ h2{font-family:var(--display);font-weight:600;font-size:clamp(2rem,4vw,3rem);let
 .hw-photo{object-fit:cover;z-index:0}
 .hw-panel:has(.hw-photo)::before{display:none}
 .hw-panel:has(.hw-photo)::after{z-index:0;background:linear-gradient(to top,rgb(11 16 38 / .78) 0%,rgb(11 16 38 / .25) 28%,transparent 50%)}
-.hw-panel:has(.hw-photo) .hw-panel-tag{color:#F4F1EA;text-shadow:0 1px 8px rgb(0 0 0 / .45)}
+.hw-panel:has(.hw-photo) .hw-panel-tag{color:var(--kdr-cloud);text-shadow:0 1px 8px rgb(0 0 0 / .45)}
 .hw-panel-tag{position:absolute;left:24px;bottom:22px;z-index:1;font-family:var(--display);font-size:var(--fs-lg);font-weight:700;font-variant:all-small-caps;letter-spacing:.1em;color:var(--indigo)}
 @media (min-width:1024px){
   .hw-row{flex-direction:row;align-items:center;justify-content:center;min-height:100svh;padding:0;gap:clamp(48px,8vw,160px)}
@@ -742,7 +769,7 @@ select.in option{background:var(--cloud);color:var(--ink)}
   --color-neutral-950:oklch(12.9% 0.042 264.695);
   --rb-accent:oklch(54.6% 0.245 262.881);
   --rb-accent-fg:oklch(100% 0 0);
-  --rb-font-sans:"Inter",ui-sans-serif,system-ui,sans-serif;
+  --rb-font-sans:var(--font-sans);
 
   --ob-solid:oklch(54.6% 0.245 262.881);
   --ob-card:oklch(100% 0 0);
@@ -979,7 +1006,7 @@ select.in option{background:var(--cloud);color:var(--ink)}
 .seg .kind-ico{display:block;width:32px;height:32px;margin:0 auto 6px;background:var(--ico) center/contain no-repeat}
 
 /* Detail cards on the reveal (/r) and the ajo member page, in the Sorbet style of the
-   setup wizards: Inter, card surface, rounder corners, and a border in the mode's colour
+   setup wizards: the brand font, card surface, rounder corners, and a border in the mode's colour
    (green for gift exchanges, gold for ajo) in place of the top stripe. */
 .details.ob>div{background:var(--ob-card);border:1px solid color-mix(in srgb,var(--mode-stripe) 70%,transparent);border-radius:var(--rb-r-2xl);padding:20px 22px;font-family:var(--rb-font-sans);color:var(--ob-fg);box-shadow:var(--ob-shadow)}
 .details.ob>div::before{content:none}
@@ -1157,9 +1184,9 @@ select.in option{background:var(--cloud);color:var(--ink)}
 /* GradientText (React Bits) for section headings. Every colour passes 4.5:1 on its own
    background (light: indigo, the theme blue, deep persimmon on cloud; dark: mist, palm gold,
    sky on ink), so the moving mix is always readable. */
-:root{--hl-1:#1B2A5C;--hl-2:#155DFC;--hl-3:#C2410C}
-:root[data-theme="dark"],:root.dark{--hl-1:#DDE3F5;--hl-2:#F2B33D;--hl-3:#8DB2FF}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not(.light){--hl-1:#DDE3F5;--hl-2:#F2B33D;--hl-3:#8DB2FF}}
+:root{--hl-1:var(--kdr-indigo);--hl-2:#155DFC;--hl-3:#C2410C}
+:root[data-theme="dark"],:root.dark{--hl-1:var(--kdr-mist);--hl-2:var(--kdr-gold);--hl-3:#8DB2FF}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not(.light){--hl-1:var(--kdr-mist);--hl-2:var(--kdr-gold);--hl-3:#8DB2FF}}
 .gradient-text{position:relative;display:inline-flex;align-items:center;justify-content:center;max-width:100%;isolation:isolate}
 .gradient-text--border{padding:.35em .75em;border-radius:999px}
 .gradient-text--border::before{content:"";position:absolute;inset:0;padding:var(--gt-border);border-radius:inherit;background-image:var(--gt-gradient);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
@@ -1217,7 +1244,7 @@ section.band{padding:clamp(56px,7vw,88px) 0}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(28px,4.5vw,64px);align-items:center;padding:56px 0 40px}
 .hero-copy{min-width:0}
 .hero h1{font-weight:700;font-size:clamp(3.4rem,5.4vw,5.4rem);line-height:.98;letter-spacing:-.035em;margin:18px 0 22px}
-.hero h1 em{font-weight:600} /* the italic is loaded at 600 only: no faux bold */
+.hero h1 em{font-family:var(--font-accent);font-style:italic;font-weight:600} /* the one emotional word: Fraunces italic (loaded at 500–600) */
 .hero .lede{max-width:32rem}
 @keyframes hero-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:no-preference){
@@ -1256,12 +1283,12 @@ section.band{padding:clamp(56px,7vw,88px) 0}
   --room:max(0px,calc((100vw - 1120px) / 2 + 6px));
   --out-r:max(0px,calc(var(--out) - var(--room)));
   --fs:18px;
-  --wa-in:#F1F0EC;--wa-out:#1A66D9;--wa-ink:#141A33;--wa-meta:#5A6470;
+  --wa-in:#F1F0EC;--wa-out:#1A66D9;--wa-ink:var(--kdr-ink);--wa-meta:#5A6470;
   position:relative;margin:0;padding:0 var(--out-r) 0 var(--out);
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+  font-family:var(--font-chat); /* WhatsApp-style bubbles: the system stack, never the brand font */
 }
 .hchat-card{position:relative;container-type:inline-size;display:flex;flex-direction:column;justify-content:flex-end;width:var(--card);aspect-ratio:3/4}
-.hchat-photo{position:absolute;inset:0;overflow:hidden;border-radius:30px;background:#1B2A5C;box-shadow:0 34px 70px -34px rgb(6 10 28 / .7),0 0 0 1px rgb(255 255 255 / .08)}
+.hchat-photo{position:absolute;inset:0;overflow:hidden;border-radius:30px;background:var(--kdr-indigo);box-shadow:0 34px 70px -34px rgb(6 10 28 / .7),0 0 0 1px rgb(255 255 255 / .08)}
 .hchat-photo img{object-fit:cover}
 /* a light dim over the busy photo, darker towards the bottom, so the bubbles stand off it */
 .hchat-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(8 12 30 / .14) 0%,rgb(8 12 30 / .22) 35%,rgb(8 12 30 / .6) 100%)}
@@ -1269,14 +1296,14 @@ section.band{padding:clamp(56px,7vw,88px) 0}
 .hchat-msg{display:flex;align-items:center;gap:8px}
 .hchat-msg.is-out{flex-direction:row-reverse}
 .hchat-msg.is-first:not(:first-child){margin-top:8px}
-.hchat-av{flex:none;display:grid;place-items:center;width:var(--av);height:var(--av);border-radius:50%;font:700 calc(var(--av) * .42)/1 var(--sans);box-shadow:0 0 0 2px #F4F1EA,0 8px 18px -8px rgb(6 10 28 / .7)}
+.hchat-av{flex:none;display:grid;place-items:center;width:var(--av);height:var(--av);border-radius:50%;font:700 calc(var(--av) * .42)/1 var(--sans);box-shadow:0 0 0 2px var(--kdr-cloud),0 8px 18px -8px rgb(6 10 28 / .7)}
 .hchat-av.is-blank{visibility:hidden}
 .hchat-av{position:relative;overflow:hidden}
 .hchat-av img{object-fit:cover;border-radius:50%}
-.hchat-av[data-tone="persimmon"]{background:#E8553A;color:#141A33}
-.hchat-av[data-tone="gold"]{background:#F2B33D;color:#141A33}
-.hchat-av[data-tone="indigo"]{background:#1B2A5C;color:#F4F1EA}
-.hchat-av[data-tone="pine"]{background:#30594B;color:#F4F1EA}
+.hchat-av[data-tone="persimmon"]{background:var(--kdr-persimmon);color:var(--kdr-ink)}
+.hchat-av[data-tone="gold"]{background:var(--kdr-gold);color:var(--kdr-ink)}
+.hchat-av[data-tone="indigo"]{background:var(--kdr-indigo);color:var(--kdr-cloud)}
+.hchat-av[data-tone="pine"]{background:var(--kdr-pine);color:var(--kdr-cloud)}
 .hchat-slot{position:relative;min-width:0;max-width:calc(80cqi + var(--hang))}
 /* minimal bubbles (after Partiful's hero): just the words, soft and round, no names, times or tails */
 .hchat-bubble{position:relative;display:flow-root;padding:.6em 1em;border-radius:1.3em;background:var(--wa-in);box-shadow:0 14px 30px -16px rgb(6 10 28 / .65)}
@@ -1291,8 +1318,8 @@ section.band{padding:clamp(56px,7vw,88px) 0}
 /* the organiser's link: a small white preview inside your bubble (drawn only: none of it is a link) */
 .hchat-bubble:has(.hchat-link){padding:5px}
 .hchat-link{display:block;width:min(14em,66cqi);border-radius:1em;overflow:hidden;background:#FFFFFF;color:var(--wa-ink)}
-.hchat-link-img{position:relative;display:grid;place-items:center;height:4.2em;background:#141A33}
-.hchat-link-img::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#E8553A 0 33.4%,#F2B33D 0 66.7%,#30594B 0)}
+.hchat-link-img{position:relative;display:grid;place-items:center;height:4.2em;background:var(--kdr-ink)}
+.hchat-link-img::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--kdr-persimmon) 0 33.4%,var(--kdr-gold) 0 66.7%,var(--kdr-pine) 0)}
 .hchat-link-img img{display:block;width:auto;height:2em}
 .hchat-link-text{display:block;padding:.55em .8em .65em}
 .hchat-link-text strong{display:block;font-size:.9em;line-height:1.3}
@@ -1363,9 +1390,9 @@ section.band{padding:clamp(56px,7vw,88px) 0}
 /* the panel: 44px circle over the trigger when closed, a rounded panel when open */
 /* Menu colours follow the theme: a cream panel with indigo text in light mode, an indigo
    panel with cream text in dark mode. --lm-rgb is the text colour as r,g,b for tints. */
-.lm{--lm-bg:#EFE9DC;--lm-fill:#F7F4EE;--lm-fg:#1B2A5C;--lm-rgb:27,42,92;--lm-soft:#4A5785;--lm-focus:#155DFC;--lm-shadow:rgba(20,26,51,.28)}
-:root[data-theme="dark"] .lm,:root.dark .lm{--lm-bg:#1B2A5C;--lm-fill:#24357A;--lm-fg:#F4F1EA;--lm-rgb:244,241,234;--lm-soft:#C9D1EE;--lm-focus:#F2B33D;--lm-shadow:rgba(0,0,0,.6)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not(.light) .lm{--lm-bg:#1B2A5C;--lm-fill:#24357A;--lm-fg:#F4F1EA;--lm-rgb:244,241,234;--lm-soft:#C9D1EE;--lm-focus:#F2B33D;--lm-shadow:rgba(0,0,0,.6)}}
+.lm{--lm-bg:#EFE9DC;--lm-fill:#F7F4EE;--lm-fg:var(--kdr-indigo);--lm-rgb:27,42,92;--lm-soft:#4A5785;--lm-focus:#155DFC;--lm-shadow:rgba(20,26,51,.28)}
+:root[data-theme="dark"] .lm,:root.dark .lm{--lm-bg:var(--kdr-indigo);--lm-fill:#24357A;--lm-fg:var(--kdr-cloud);--lm-rgb:244,241,234;--lm-soft:#C9D1EE;--lm-focus:var(--kdr-gold);--lm-shadow:rgba(0,0,0,.6)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not(.light) .lm{--lm-bg:var(--kdr-indigo);--lm-fill:#24357A;--lm-fg:var(--kdr-cloud);--lm-rgb:244,241,234;--lm-soft:#C9D1EE;--lm-focus:var(--kdr-gold);--lm-shadow:rgba(0,0,0,.6)}}
 .lm{--lm-ease:cubic-bezier(.22,1,.36,1);position:fixed;z-index:86;display:flex;flex-direction:column;width:44px;height:44px;overflow:hidden;border-radius:22px;background:var(--lm-bg);color:var(--lm-fg);box-shadow:0 24px 60px -20px var(--lm-shadow),0 0 0 1px rgba(var(--lm-rgb),.08);visibility:hidden;
   transition:width .8s var(--lm-ease),height .5s var(--lm-ease),border-radius .8s var(--lm-ease),visibility 0s .6s}
 .lm.is-open{width:min(320px,calc(100vw - var(--r) - 16px));height:min(calc(164px + var(--n) * 48px + var(--cta) * 64px),calc(100dvh - 32px));border-radius:28px;visibility:visible;
@@ -1411,7 +1438,7 @@ section.band{padding:clamp(56px,7vw,88px) 0}
    button is palm gold with ink text (--on-accent). */
 .uc-wrap{margin-top:32px}
 .uc{--uc-ease:cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;gap:8px;width:100%;height:620px}
-.uc-item{position:relative;flex:1 1 0;min-width:0;min-height:48px;overflow:hidden;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:#141A33;opacity:0;transform:translateX(-24px);
+.uc-item{position:relative;flex:1 1 0;min-width:0;min-height:48px;overflow:hidden;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:var(--kdr-ink);opacity:0;transform:translateX(-24px);
   transition:flex-grow .5s var(--uc-ease),opacity .5s var(--uc-ease) calc(var(--i) * 120ms),transform .5s var(--uc-ease) calc(var(--i) * 120ms),border-color .5s var(--uc-ease)}
 .uc.is-shown .uc-item{opacity:1;transform:none}
 .uc-item.is-open{flex-grow:7;border-color:var(--palm-gold)}
@@ -1476,8 +1503,8 @@ section.band{padding:clamp(56px,7vw,88px) 0}
 .alert-x:hover{color:var(--ink);background:color-mix(in srgb,var(--tone) 12%,transparent)}
 .alert-x:focus-visible{outline:2px solid var(--tone);outline-offset:-4px}
 .alert-in{animation:rise .25s ease-out}
-:root[data-theme="dark"] .alert-info{--tone:#9DB6FF} :root[data-theme="dark"] .alert-success{--tone:#74D19C} :root[data-theme="dark"] .alert-warning{--tone:#F2B33D}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .alert-info{--tone:#9DB6FF} :root:not([data-theme="light"]) .alert-success{--tone:#74D19C} :root:not([data-theme="light"]) .alert-warning{--tone:#F2B33D}}
+:root[data-theme="dark"] .alert-info{--tone:#9DB6FF} :root[data-theme="dark"] .alert-success{--tone:#74D19C} :root[data-theme="dark"] .alert-warning{--tone:var(--kdr-gold)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .alert-info{--tone:#9DB6FF} :root:not([data-theme="light"]) .alert-success{--tone:#74D19C} :root:not([data-theme="light"]) .alert-warning{--tone:var(--kdr-gold)}}
 @media (prefers-reduced-motion:reduce){.alert-in{animation:none}}
 /* Swap section: the alerts stack; on phones the actions go under the text, full width. */
 .swap-list{display:grid;gap:10px;margin-top:14px}
@@ -1611,9 +1638,9 @@ section.band{padding:clamp(56px,7vw,88px) 0}
    footer staying night. :has(main.home) / :has(main.store) keep it to the landing page and the
    Gift Finder (store pages), and let go as soon as you navigate away. */
 :root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)){color-scheme:dark;
-  --cloud:#141A33;--ink:#F4F1EA;--indigo:#DDE3F5;--indigo-mist:#24315F;--pine:#3F7A63;--text-muted:#A8B3D9;--danger:#FF8F78;--line:rgba(244,241,234,.14);
-  --mode-cta-bg:var(--indigo);--mode-cta-fg:var(--cloud);--hl-1:#DDE3F5;--hl-2:#F2B33D;--hl-3:#8DB2FF}
-:root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)) body{background:#0b1026 linear-gradient(180deg,#0b1026 0%,#141A33 55%,#1a2347 100%) fixed}
+  --cloud:var(--kdr-ink);--ink:var(--kdr-cloud);--indigo:var(--kdr-mist);--indigo-mist:#24315F;--pine:#3F7A63;--text-muted:#A8B3D9;--danger:#FF8F78;--line:rgba(244,241,234,.14);
+  --mode-cta-bg:var(--indigo);--mode-cta-fg:var(--cloud);--hl-1:var(--kdr-mist);--hl-2:var(--kdr-gold);--hl-3:#8DB2FF}
+:root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)) body{background:#0b1026 linear-gradient(180deg,#0b1026 0%,var(--kdr-ink) 55%,#1a2347 100%) fixed}
 :root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)) .ambient{display:none} /* the night sky's snow replaces the weather layer here */
 /* the toggle shows the sun (switch to light) on the night, as on the dark theme */
 :root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)) .theme-toggle .tt-sun{opacity:1;transform:none}
@@ -1621,11 +1648,11 @@ section.band{padding:clamp(56px,7vw,88px) 0}
 /* chose light: the page snow turns soft indigo so it still shows on the light page */
 :root[data-xmas][data-theme="light"] .ws-sky .sf-flake{color:#8EA2D8!important;text-shadow:none!important}
 /* the header wordmark: the transparent striped one, light letters on the night */
-:root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)) .lm{--lm-bg:#1B2A5C;--lm-fill:#24357A;--lm-fg:#F4F1EA;--lm-rgb:244,241,234;--lm-soft:#C9D1EE;--lm-focus:#F2B33D;--lm-shadow:rgba(0,0,0,.6)}
+:root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)) .lm{--lm-bg:var(--kdr-indigo);--lm-fill:#24357A;--lm-fg:var(--kdr-cloud);--lm-rgb:244,241,234;--lm-soft:#C9D1EE;--lm-focus:var(--kdr-gold);--lm-shadow:rgba(0,0,0,.6)}
 :root[data-xmas]:not([data-theme="light"]):is(:has(main.home),:has(main.store)) .pill.pill-glass{box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 10%,transparent),0 10px 24px -14px rgba(0,0,0,.5)}
 /* the footer slides up over pricing, so it stays solid: the night again, deepening downwards */
-:root[data-xmas] .site-foot{--cloud:#141A33;--ink:#F4F1EA;--indigo:#DDE3F5;--indigo-mist:#24315F;--pine:#3F7A63;--text-muted:#A8B3D9;--danger:#FF8F78;--line:rgba(244,241,234,.14);--mode-cta-bg:var(--indigo);--mode-cta-fg:var(--cloud);color-scheme:dark;color:var(--ink);background:linear-gradient(180deg,#141A33 0%,#0b1026 100%)}
-:root[data-xmas] .hero-band{--cloud:#141A33;--ink:#F4F1EA;--indigo:#DDE3F5;--indigo-mist:#24315F;--pine:#3F7A63;--text-muted:#A8B3D9;--danger:#FF8F78;--line:rgba(244,241,234,.14);--mode-cta-bg:var(--indigo);--mode-cta-fg:var(--cloud);color-scheme:dark;position:relative;isolation:isolate;overflow:clip;color:oklch(0.97 0.012 250);background-color:oklch(0.16 0.05 262);
+:root[data-xmas] .site-foot{--cloud:var(--kdr-ink);--ink:var(--kdr-cloud);--indigo:var(--kdr-mist);--indigo-mist:#24315F;--pine:#3F7A63;--text-muted:#A8B3D9;--danger:#FF8F78;--line:rgba(244,241,234,.14);--mode-cta-bg:var(--indigo);--mode-cta-fg:var(--cloud);color-scheme:dark;color:var(--ink);background:linear-gradient(180deg,var(--kdr-ink) 0%,#0b1026 100%)}
+:root[data-xmas] .hero-band{--cloud:var(--kdr-ink);--ink:var(--kdr-cloud);--indigo:var(--kdr-mist);--indigo-mist:#24315F;--pine:#3F7A63;--text-muted:#A8B3D9;--danger:#FF8F78;--line:rgba(244,241,234,.14);--mode-cta-bg:var(--indigo);--mode-cta-fg:var(--cloud);color-scheme:dark;position:relative;isolation:isolate;overflow:clip;color:oklch(0.97 0.012 250);background-color:oklch(0.16 0.05 262);
   --hl-1:oklch(0.97 0.012 250);--hl-2:oklch(0.97 0.012 250);--hl-3:oklch(0.97 0.012 250)}
 :root[data-xmas] .ws-eyebrow{display:block;margin:0;font-size:clamp(11px,.84vw,12.5px);letter-spacing:.32em;text-transform:uppercase;font-weight:600;color:oklch(0.86 0.1 84)}
 /* the title: bright white, one colour throughout, with the demo's soft shadow */
@@ -1672,10 +1699,10 @@ main.home section[id]{scroll-margin-top:110px}
 .site-head{background:none;padding-top:12px;pointer-events:none}
 .site-head .wrap{max-width:none;padding:0}
 .site-head nav.top{
-  --cloud:#F4F1EA;--ink:#141A33;--indigo:#1B2A5C;--indigo-mist:#DDE3F5;--text-muted:#5A6080;--line:rgba(20,26,51,.12);
-  --mode-cta-bg:#1B2A5C;--mode-cta-fg:#F4F1EA;color-scheme:light;color:var(--ink);
+  --cloud:var(--kdr-cloud);--ink:var(--kdr-ink);--indigo:var(--kdr-indigo);--indigo-mist:var(--kdr-mist);--text-muted:#5A6080;--line:rgba(20,26,51,.12);
+  --mode-cta-bg:var(--kdr-indigo);--mode-cta-fg:var(--kdr-cloud);color-scheme:light;color:var(--ink);
   pointer-events:auto;box-sizing:border-box;width:calc(100% - 2rem);max-width:1180px;height:56px;margin:0 auto;padding:0 6px 0 18px;
-  border-radius:999px;background:#F4F1EA;box-shadow:0 12px 32px -14px rgb(6 10 28 / .5),0 0 0 1px rgb(20 26 51 / .08)}
+  border-radius:999px;background:var(--kdr-cloud);box-shadow:0 12px 32px -14px rgb(6 10 28 / .5),0 0 0 1px rgb(20 26 51 / .08)}
 .site-head .logo-mark{width:36px;height:36px;border-radius:10px}
 .site-head .nav-end{gap:6px}
 @media (min-width:768px){
@@ -1698,12 +1725,12 @@ main.home section[id]{scroll-margin-top:110px}
   .hero-cta .btn{align-self:center}
 }
 
-/* ---- Phones: the hero is a plain night blue (#141A33) in every theme and season ----
+/* ---- Phones: the hero is a plain night blue (var(--kdr-ink)) in every theme and season ----
    No photo, lights or hero snow behind the words and the chat card; the band carries the dark
    colour tokens so the headline and the button read on it. */
 @media (max-width:639px){
-  main.home .hero-band,:root[data-xmas] main.home .hero-band{--cloud:#141A33;--ink:#F4F1EA;--indigo:#DDE3F5;--indigo-mist:#24315F;--text-muted:#A8B3D9;--line:rgba(244,241,234,.14);--mode-cta-bg:var(--indigo);--mode-cta-fg:var(--cloud);--hl-1:#F4F1EA;--hl-2:#F4F1EA;--hl-3:#F4F1EA;color-scheme:dark;position:relative;isolation:isolate;color:#F4F1EA;background:#141A33}
-  main.home .hero-band h1{color:#F4F1EA}
+  main.home .hero-band,:root[data-xmas] main.home .hero-band{--cloud:var(--kdr-ink);--ink:var(--kdr-cloud);--indigo:var(--kdr-mist);--indigo-mist:#24315F;--text-muted:#A8B3D9;--line:rgba(244,241,234,.14);--mode-cta-bg:var(--indigo);--mode-cta-fg:var(--cloud);--hl-1:var(--kdr-cloud);--hl-2:var(--kdr-cloud);--hl-3:var(--kdr-cloud);color-scheme:dark;position:relative;isolation:isolate;color:var(--kdr-cloud);background:var(--kdr-ink)}
+  main.home .hero-band h1{color:var(--kdr-cloud)}
   main.home .hero-band .ws-layer{display:none}
 }
 
@@ -1795,7 +1822,7 @@ main.home .hero-band>.wrap{width:100%} /* a flex column: without this the wrap s
 .pricing-page #pricing .sub{font-size:var(--fs-md,1rem)}
 .pricing-page .pricing-table{margin-top:26px}
 @media (min-width:861px){
-  .pricing-page #pricing{padding-top:24px}
+  .pricing-page #pricing{padding-top:44px}
   .pricing-page .prices{max-width:1040px;margin-inline:auto;gap:16px}
   .pricing-page .pricing-table .prices{margin-top:24px}
   .pricing-page .price{padding:24px 24px 22px}
@@ -1812,3 +1839,4 @@ main.home .hero-band>.wrap{width:100%} /* a flex column: without this the wrap s
   .pricing-page .price ul{margin:16px 0 18px;gap:7px}
 }
 .pricing-page .price-extra{justify-self:center;align-self:center;text-align:center;text-wrap:balance}
+.pricing-page #pricing h1.pr-title{margin-top:0;text-transform:uppercase;letter-spacing:.04em}

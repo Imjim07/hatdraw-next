@@ -6,13 +6,17 @@
 // mail apps don't show SVG or the Ojuju web font. It's an ordinary image, not a tracker.
 // Everything a person typed (group and member names) goes through esc().
 import { BRAND } from "./config";
+import { COLORS } from "./brand";
 
 export const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
-const INDIGO = "#1B2A5C", CLOUD = "#F4F1EA", INK = "#141A33", MUTED = "#5A6080", CARD = "#FFFFFF", LINE = "#E4DFD3";
+// Brand colours from lib/brand.ts; MUTED, CARD and LINE are email-only helpers (muted text on cloud,
+// the white card, its border). Mail apps can't load the web font, so the brand font is named first
+// and the system fonts carry it where it isn't installed.
+const INDIGO = COLORS.indigo, CLOUD = COLORS.cloud, INK = COLORS.ink, MUTED = "#5A6080", CARD = "#FFFFFF", LINE = "#E4DFD3";
 const FONT = "'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
-const HEAD = "'Hanken Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+const HEAD = FONT;
 
 /** A paragraph of body text (already escaped). */
 export const p = (html: string, size = 16) =>

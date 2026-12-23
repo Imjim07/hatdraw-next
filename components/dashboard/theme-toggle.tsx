@@ -4,7 +4,7 @@ import { MoonIcon, SunIcon } from "lucide-react"
 
 import { Button } from "@/components/dashboard/ui/button"
 import { common } from "@/lib/copy/common"
-import { THEME_KEY } from "@/lib/palette"
+import { THEME_KEY } from "@/lib/theme-key"
 import { useTheme } from "@/lib/theme"
 
 /** The site's light/dark switch, as a dashboard button. The icon is picked by CSS (moon on the

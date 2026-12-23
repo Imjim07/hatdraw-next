@@ -1,5 +1,5 @@
 "use client";
-import { THEME_KEY } from "@/lib/palette";
+import { THEME_KEY } from "@/lib/theme-key";
 import { useTheme } from "@/lib/theme";
 import { common } from "@/lib/copy/common";
 

@@ -6,14 +6,15 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { MeshSurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler.js";
+import { COLORS } from "./brand";
 
-/** The site's brand colours (app/globals.css: --persimmon, --palm-gold, --indigo, --cloud). */
+/** The brand colours (lib/brand.ts), plus the objects' own natural tones (gourd, ivory, the slit). */
 const C = {
   gourd: "#B9763A",
-  persimmon: "#E8553A",
-  cloud: "#F4F1EA",
-  gold: "#F2B33D",
-  indigo: "#1B2A5C",
+  persimmon: COLORS.persimmon,
+  cloud: COLORS.cloud,
+  gold: COLORS.gold,
+  indigo: COLORS.indigo,
   ivory: "#F3EAD7",
   slit: "#2A1A12",
 };

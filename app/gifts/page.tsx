@@ -20,7 +20,6 @@ export default function GiftsPage({ searchParams }: PageProps<"/gifts">) {
   return (
     <>
       <header className="store-head">
-        <div className="eyebrow">{gifts.eyebrow}</div>
         <h1><Headline>{gifts.heading}</Headline></h1>
         <p className="sub">{gifts.subline}</p>
       </header>

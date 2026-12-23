@@ -48,9 +48,7 @@ export default function PricingPage() {
     <main className="home pricing-page">
       <section className="band stack-under" id="pricing"><div className="wrap">
         <ScrollReveal kind="head" className="pr-head">
-        <div className="eyebrow">{P.eyebrow}</div>
-        {/* one sentence per line, each balanced on its own (so no word is left alone on a line) */}
-        <h1>{P.heading.split(/(?<=\.) /).map((line, i) => <span key={line} className="h-line">{i > 0 && " "}<Headline>{line}</Headline></span>)}</h1>
+        <h1 className="pr-title"><Headline>{P.heading}</Headline></h1>
         <p className="sub">{P.subline}</p>
         </ScrollReveal>
         <ScrollReveal kind="block"><PricingTable plans={PLANS} /></ScrollReveal>

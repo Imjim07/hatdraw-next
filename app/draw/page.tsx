@@ -47,7 +47,7 @@ async function postJson(path: string, body: object) {
 }
 // Avatar fills from the palette; the person icon (Icons8) inside is ink (≥4.5:1 on each).
 // fixed light fills (dark text in both themes)
-const AV = ["#DDE3F5", "var(--palm-gold)", "var(--persimmon)"];
+const AV = ["var(--kdr-mist)", "var(--palm-gold)", "var(--persimmon)"];
 const STEPS = S.steps;
 // The "None" option's id (a name is trimmed, so it can never be a single space).
 const NONE = " ";

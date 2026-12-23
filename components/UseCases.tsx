@@ -41,7 +41,6 @@ export default function UseCases() {
   return (
     <section className="band uc-section stack-under" id="who-its-for" aria-labelledby="who-its-for-title"><div className="wrap">
       <ScrollReveal kind="head" className="of-head">
-        <div className="eyebrow">{U.eyebrow}</div>
         <h2 id="who-its-for-title"><Headline>{U.heading}</Headline></h2>
         <p className="sub">{U.subline}</p>
       </ScrollReveal>

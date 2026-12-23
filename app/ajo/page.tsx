@@ -25,7 +25,7 @@ type Created = Extract<CreateGroupResponse, { ok: true }>;
 const DRAFT_KEY = "hd-ajo-draft-v1";
 // Avatar fills from the palette; initials are ink (≥4.5:1 on each).
 // fixed light fills (dark text in both themes)
-const AV = ["#DDE3F5", "var(--palm-gold)"];
+const AV = ["var(--kdr-mist)", "var(--palm-gold)"];
 const STEPS = A.steps;
 const FREQS: Frequency[] = ["weekly", "biweekly", "monthly"];
 // The member picker's "None" item: a single space, which no member name can be (names are trimmed).

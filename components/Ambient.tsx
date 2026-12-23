@@ -2,11 +2,12 @@
 import { useEffect, useRef } from "react";
 import { useWeather } from "./WeatherContext";
 import type { Mode } from "@/lib/weather";
-import { PALETTE, rgb } from "@/lib/palette";
+import { COLORS } from "@/lib/brand";
+import { rgb } from "@/lib/rgb";
 
 // The page is light (cloud), so every scene is drawn in indigo tones; palm gold
 // only for the clear-day glow. The canvas sits under all content.
-const INDIGO = rgb(PALETTE.indigo), MIST = rgb(PALETTE.indigoMist), GOLD = rgb(PALETTE.palmGold);
+const INDIGO = rgb(COLORS.indigo), MIST = rgb(COLORS.mist), GOLD = rgb(COLORS.gold);
 
 /** Fire a confetti burst from anywhere: burst() */
 export const burst = () => window.dispatchEvent(new Event("hd:burst"));
@@ -148,7 +149,7 @@ export default function Ambient() {
     type B = { x: number; y: number; vx: number; vy: number; w: number; h: number; c: string; a: number; va: number; life: number };
     let bits: B[] = [], raf = 0, running = false;
     // No cloud pieces: they would vanish on the page.
-    const cols = [PALETTE.persimmon, PALETTE.palmGold, PALETTE.indigo, PALETTE.indigoMist, PALETTE.pine];
+    const cols = [COLORS.persimmon, COLORS.gold, COLORS.indigo, COLORS.mist, COLORS.pine];
     const size = () => {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       c.width = window.innerWidth * dpr; c.height = window.innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

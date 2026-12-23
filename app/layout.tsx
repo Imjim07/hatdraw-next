@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Fraunces, Noto_Sans, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { BRAND } from "@/lib/config";
 import { landing } from "@/lib/copy/landing";
@@ -35,21 +36,25 @@ const PRE_PAINT = `try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)});
 // ?xmas=1 previews it on any day.
 const XMAS = `try{var n=new Date(Date.now()+36e5),m=n.getUTCMonth()+1,d=n.getUTCDate(),a=m*100+d;if((a>=${SNOW_FROM.month * 100 + SNOW_FROM.day}&&a<=${SNOW_UNTIL.month * 100 + SNOW_UNTIL.day})||/[?&]xmas=1/.test(location.search))document.documentElement.dataset.xmas=""}catch(e){}`;
 
+// The brand fonts (lib/brand.ts), self-hosted by Next (no request to Google from the browser), each
+// as a CSS variable that the stacks in app/globals.css (--font-sans, --font-accent, --font-chat) read.
+// Vietnamese covers most dot-under letters (ẹ, ọ) and the tone marks; latin-ext has ṣ and ₦.
+// Plus Jakarta Sans and Fraunces are variable fonts: one file each covers every weight (the site uses
+// 400–800 of Jakarta and 500–600 of the Fraunces italic).
+// Next sizes a local fallback to match each font, so swapping in doesn't shift the layout.
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin", "latin-ext", "vietnamese"], display: "swap", variable: "--font-jakarta" });
+// Fraunces, italic only, for the one emotional word in a headline ("Fate decides.").
+const fraunces = Fraunces({ subsets: ["latin", "latin-ext", "vietnamese"], style: "italic", display: "swap", variable: "--font-fraunces" });
+// Noto Sans, last in every stack: only for a letter the main fonts can't draw, so it isn't preloaded.
+const noto = Noto_Sans({ subsets: ["latin", "latin-ext", "vietnamese"], weight: ["400", "700"], display: "swap", preload: false, variable: "--font-noto" });
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-NG" suppressHydrationWarning>
+    <html lang="en-NG" className={`${jakarta.variable} ${fraunces.variable} ${noto.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: PRE_PAINT + XMAS }} />
         {/* Google Tag Manager; skipped on private-link pages (see lib/analytics.ts) */}
         <script dangerouslySetInnerHTML={{ __html: gtmLoader() }} />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        {/* App Router root layout applies to every page; this Pages-Router rule does not apply */}
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
-        />
       </head>
       <body>
         <WeatherProvider>

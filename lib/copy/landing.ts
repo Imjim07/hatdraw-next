@@ -245,8 +245,8 @@ export const landing = {
   pricing: {
     /** The /pricing page's tab title. */
     meta: `Pricing · ${BRAND.name}`,
-    eyebrow: "Pricing",
-    heading: "Free for small groups. One small fee for big ones.",
+    /** The page's h1, shown in capitals (CSS), so screen readers still say the word. */
+    heading: "Pricing",
     subline: `Any Secret Santa with up to ${PRICING.FREE_MAX} people is free. Bigger circles pay once per draw, or get the Year pass.`,
     // The switch: what a bigger circle costs per draw, or for the year (the Year pass).
     perDrawTab: "Per draw",

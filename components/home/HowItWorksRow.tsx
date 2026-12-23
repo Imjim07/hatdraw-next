@@ -40,7 +40,7 @@ export default function HowItWorksRow({ row }: { row: Row }) {
         <p className="hw-eyebrow">{row.eyebrow}</p>
         <h3>{row.title}</h3>
         <p className="hw-body">{row.body}</p>
-        <SpecularButton href={row.link.href} className="btn btn-sm btn-glass hw-btn">{row.link.label}</SpecularButton>
+        <SpecularButton href={row.link.href} className={`btn btn-sm btn-glass hw-btn hw-btn-${row.id}`}>{row.link.label}</SpecularButton>
       </motion.div>
       <motion.div className="hw-media" style={live ? { opacity, clipPath, willChange } : undefined}>
         {row.video ? <RowVideo row={row} video={row.video} reduced={!!reduced} /> : (

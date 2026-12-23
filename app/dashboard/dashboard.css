@@ -39,8 +39,12 @@
 }
 
 @theme inline {
-  --font-sans: var(--sans);
-  --font-display: var(--display);
+  /* the brand fonts (app/globals.css, lib/brand.ts): font-sans (the default), font-accent, font-chat.
+     Written out, not var(--font-sans), so Tailwind's own --font-sans never points at itself. */
+  --font-sans: var(--font-jakarta), var(--font-noto), system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-noto), system-ui, sans-serif;
+  --font-accent: var(--font-fraunces), var(--font-noto), Georgia, serif;
+  --font-chat: -apple-system, "SF Pro Text", Roboto, "Segoe UI", var(--font-noto), sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -79,6 +83,18 @@
   --color-palm-gold: var(--palm-gold);
   --color-on-accent: var(--on-accent);
   --color-dye-fg: var(--dye-fg);
+  /* the eight brand colours by their token names (fixed: they don't switch with the theme) */
+  --color-kdr-indigo: var(--kdr-indigo);
+  --color-kdr-cloud: var(--kdr-cloud);
+  --color-kdr-persimmon: var(--kdr-persimmon);
+  --color-kdr-gold: var(--kdr-gold);
+  --color-kdr-ink: var(--kdr-ink);
+  --color-kdr-mist: var(--kdr-mist);
+  --color-kdr-pine: var(--kdr-pine);
+  --color-kdr-wa-bubble: var(--kdr-wa-bubble);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
 }
 
 /* The shadcn tokens, in the site's palette. Most point at variables that already switch with
@@ -108,6 +124,9 @@
      3:1 against it), palm gold on the dark one. */
   --chart-1: var(--persimmon);
   --chart-2: var(--pine);
+  --chart-3: var(--palm-gold);
+  --chart-4: var(--indigo);
+  --chart-5: var(--indigo-mist);
   --sidebar: color-mix(in oklab, var(--indigo-mist) 38%, var(--cloud));
   --sidebar-foreground: var(--ink);
   --sidebar-primary: var(--indigo);

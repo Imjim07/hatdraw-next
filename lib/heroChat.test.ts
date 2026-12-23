@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { COLORS } from "./brand";
 import { BRAND } from "@/lib/config";
 import { contrast } from "@/lib/contrast";
 import { HERO_CHAT, HERO_IMAGE, landing } from "@/lib/copy/landing";
@@ -59,24 +60,30 @@ describe("the hero's group chat", () => {
 });
 
 // Every text in the chat against what's right behind it: the bubbles are opaque, so the photo never
-// matters. The colours are set in app/globals.css (.hchat-*), the same in both themes.
+// matters. The colours are set in app/globals.css (.hchat-*), the same in both themes; the brand ones
+// as their tokens (var(--kdr-*), lib/brand.ts).
 const CHAT_TEXT: [string, string, string][] = [
   ["message on the group's bubble", "#141A33", "#F1F0EC"],
   ["message on your bubble", "#FFFFFF", "#1A66D9"],
   ["link title on the preview", "#141A33", "#FFFFFF"],
   ["site on the preview", "#5A6470", "#FFFFFF"],
-  ["initial on persimmon", "#141A33", "#E8553A"],
-  ["initial on palm gold", "#141A33", "#F2B33D"],
-  ["initial on indigo", "#F4F1EA", "#1B2A5C"],
-  ["initial on pine", "#F4F1EA", "#30594B"],
+  ["initial on persimmon", COLORS.ink, COLORS.persimmon],
+  ["initial on palm gold", COLORS.ink, COLORS.gold],
+  ["initial on indigo", COLORS.cloud, COLORS.indigo],
+  ["initial on pine", COLORS.cloud, COLORS.pine],
 ];
+// a brand colour appears in the stylesheet as its token, anything else as its hex
+const TOKEN: Record<string, string> = {
+  [COLORS.indigo]: "VAR(--KDR-INDIGO)", [COLORS.cloud]: "VAR(--KDR-CLOUD)", [COLORS.persimmon]: "VAR(--KDR-PERSIMMON)",
+  [COLORS.gold]: "VAR(--KDR-GOLD)", [COLORS.ink]: "VAR(--KDR-INK)", [COLORS.mist]: "VAR(--KDR-MIST)", [COLORS.pine]: "VAR(--KDR-PINE)",
+};
 
 describe("the hero's group chat colours", () => {
   const css = readFileSync("app/globals.css", "utf8").toUpperCase();
   it.each(CHAT_TEXT)("%s is at least 4.5:1", (_, fg, bg) => {
     expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
     // still the colours the stylesheet uses (change both together)
-    expect(css).toContain(fg);
-    expect(css).toContain(bg);
+    expect(css).toContain(TOKEN[fg] ?? fg);
+    expect(css).toContain(TOKEN[bg] ?? bg);
   });
 });
