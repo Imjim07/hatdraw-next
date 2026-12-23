@@ -77,11 +77,11 @@ export const START_DRAW = {
   group: "Draws",
 };
 
-/** The photo behind the hero's chat: a portrait (3:4) picture of a fair draw, no people, from
+/** The photo behind the hero's chat: a portrait (3:4) wallpaper of blue ink cross-hatching, no people, from
  *  Unsplash (scripts/fetch-hero-image.mjs; credited in public/brand/CREDITS.md). */
 export const HERO_IMAGE = {
-  src: "/brand/hero-draw.jpg",
-  alt: "Colourful numbered lottery balls tumbling in a draw cage",
+  src: "/brand/hero-wallpaper.jpg",
+  alt: "Blue ink cross-hatching drawn on paper",
 };
 
 // The landing page. Source: docs/copy-deck.md, "Landing page".

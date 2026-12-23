@@ -1111,11 +1111,11 @@ select.in option{background:var(--cloud);color:var(--ink)}
 
 .price .btn+.price-extra-btn{margin-top:10px}
 
-/* Pricing on tablets: the two free cards side by side, Big circle across the full width
-   underneath with its price on the left and its features on the right */
+/* Pricing on tablets: Big circle (the plan most people need) first, across the full width with its
+   price on the left and its features on the right, then the two free cards side by side under it */
 @media (min-width:601px) and (max-width:860px){
   .prices{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .price.hot{order:3;grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-content:start}
+  .price.hot{order:-1;grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-content:start}
   .price.hot>*{grid-column:1}
   .price.hot>ul{grid-column:2;grid-row:1/span 5;align-self:center;margin:0}
   .price.hot .flip-cta{margin-top:20px}
@@ -1787,3 +1787,28 @@ main.home .hero-band>.wrap{width:100%} /* a flex column: without this the wrap s
   main.home .hero-band .hchat-card{height:clamp(270px,calc(100svh - 260px),560px)}
   main.home .hero-band .hchat-thread{gap:3px;padding:10px 8px 10px}
 }
+
+/* ---- Pricing sized to the screen (app/pricing/page.tsx, components/PricingTable.tsx) ----
+   A heading that reads as a heading, not a poster, and cards only as tall as their content, so on a
+   laptop the heading, the switch and all three plans fit one screen. */
+.pricing-page #pricing h1{font-size:clamp(1.9rem,1.2rem + 2.6vw,3.1rem);line-height:1.08;margin:14px auto 12px}
+.pricing-page #pricing .sub{font-size:var(--fs-md,1rem)}
+.pricing-page .pricing-table{margin-top:26px}
+@media (min-width:861px){
+  .pricing-page #pricing{padding-top:24px}
+  .pricing-page .prices{max-width:1040px;margin-inline:auto;gap:16px}
+  .pricing-page .pricing-table .prices{margin-top:24px}
+  .pricing-page .price{padding:24px 24px 22px}
+  .pricing-page .price h3{font-size:1.35rem}
+  .pricing-page .price .who{margin:4px 0 14px;line-height:1.45}
+  .pricing-page .price .amt strong{font-size:2.1rem;line-height:1.1}
+  .pricing-page .price .price-note{margin-top:4px}
+  .pricing-page .price ul{margin:16px 0 20px;gap:7px}
+}
+/* tablets: a touch less padding inside the cards */
+@media (min-width:601px) and (max-width:860px){
+  .pricing-page .price{padding:24px}
+  .pricing-page .price .amt strong{font-size:2.1rem}
+  .pricing-page .price ul{margin:16px 0 18px;gap:7px}
+}
+.pricing-page .price-extra{justify-self:center;align-self:center;text-align:center;text-wrap:balance}

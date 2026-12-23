@@ -1,21 +1,22 @@
 // Downloads the photo behind the hero's group chat from Unsplash and saves it, cropped to the
-// card's 3:4, as public/brand/hero-draw.jpg. Run: node scripts/fetch-hero-image.mjs
+// card's 3:4, as public/brand/hero-wallpaper.jpg. Run: node scripts/fetch-hero-image.mjs
 //
-// A picture of a fair draw, with no people in it: lottery balls in a spinning draw cage. The
+// A wallpaper with no people in it, quiet enough for the bubbles to read on: blue ink cross-hatching
+// on paper. The
 // photo's page is checked for "Free to use under the Unsplash License" (never Unsplash+); the id,
 // photographer and page are in public/brand/CREDITS.md. Change both together.
 //
 // As scripts/fetch-how-it-works-images.mjs: Unsplash answers scripts with a browser check, so this
 // opens the page in Chrome (Playwright), reads the photo's address and photographer, fetches it at
-// 2000 px, and sharp crops it to 1200 × 1600 (the card is at most 420 px wide, so this covers 2x
-// screens with room), JPEG, at most 220 KB.
+// 2000 px, and sharp crops it to 900 × 1200 (the card is at most 420 px wide, so this covers 2x
+// screens), JPEG, at most 220 KB (fine hatching compresses poorly, hence not larger).
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
 
-const ID = "H7I_Vnk3O_0";
-const OUT = new URL("../public/brand/hero-draw.jpg", import.meta.url);
-const W = 1200, H = 1600, MAX_BYTES = 220 * 1024;
+const ID = "JQcMFXSj6XY";
+const OUT = new URL("../public/brand/hero-wallpaper.jpg", import.meta.url);
+const W = 900, H = 1200, MAX_BYTES = 220 * 1024;
 
 await mkdir(new URL(".", OUT), { recursive: true });
 const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--headless=new"] });
@@ -46,7 +47,7 @@ try {
   }
   if (out.length > MAX_BYTES) throw new Error(`still ${(out.length / 1024).toFixed(0)} KB`);
   await writeFile(OUT, out);
-  console.log(`hero-draw.jpg  ${ID}  ${(out.length / 1024).toFixed(0)} KB  q${q}  | ${by} | ${title} | ${page.url()}`);
+  console.log(`hero-wallpaper.jpg  ${ID}  ${(out.length / 1024).toFixed(0)} KB  q${q}  | ${by} | ${title} | ${page.url()}`);
 } finally {
   await browser.close();
 }
