@@ -257,7 +257,7 @@ test("footer: real links only, Instagram, TikTok and LinkedIn as icons under the
 });
 
 test("start a draw: picking a draw in the dropdown goes straight to that draw's own setup page", async ({ page }) => {
-  for (const [option, path, title] of [[/Secret Santa/, "/draw", "Secret Santa"], [/ajo turns/, "/ajo", "Ajo payout order"], [/Find a gift/, "/gifts", null]] as const) {
+  for (const [option, path, title] of [[/Secret Santa/, "/draw", "Secret Santa"], [/Draw contribution turns/, "/ajo", "Ajo payout order"], [/Find a gift/, "/gifts", null]] as const) {
     await page.goto("/offers");
     await expect(page.getByRole("heading", { level: 1, name: "Start a draw" })).toBeVisible();
     // open the list (retrying until the page has hydrated and the dropdown answers)

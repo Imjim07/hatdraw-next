@@ -32,7 +32,7 @@ export default function StartDraw() {
         <p className="hint">{T.helper}</p>
         <div className="field">
           <Select aria-label={T.select} label={T.select} groupLabel={T.group} placeholder={T.placeholder} value={id} onChange={go}
-            options={INTENTS.map((i) => ({ id: i.id, label: `${i.emoji}  ${i.label}` }))} />
+            options={INTENTS.map((i) => ({ id: i.id, label: i.label, note: "note" in i ? i.note : undefined }))} />
         </div>
         {/* The chosen draw's summary, what it comes with and a Continue button were here; picking now
             goes straight to the draw's setup, so they're hidden. */}

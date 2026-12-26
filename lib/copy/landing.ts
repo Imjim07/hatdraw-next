@@ -36,7 +36,6 @@ export const HERO_CHAT: readonly HeroChatMessage[] = [
 export const INTENTS = [
   {
     id: "secret-santa",
-    emoji: "🎁",
     label: "Run a Secret Santa",
     hint: "Everyone gets a private link. Nobody sees who got who.",
     href: "/draw",
@@ -44,15 +43,15 @@ export const INTENTS = [
   },
   {
     id: "ajo",
-    emoji: "🔄",
-    label: "Draw ajo turns",
+    label: "Draw contribution turns",
+    /** shown under the label in the dropdown, faint and italic */
+    note: "Ajo, esusu or office contribution: a fair payout order everyone can see.",
     hint: "A fair payout order your group can trust.",
     href: "/ajo",
     card: "ajo",
   },
   {
     id: "gifts",
-    emoji: "🛍️",
     label: "Find a gift",
     hint: "Gifts by budget from Lagos vendors, ordered on WhatsApp.",
     href: "/gifts",

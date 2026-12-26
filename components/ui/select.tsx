@@ -10,7 +10,8 @@ import { Button } from "react-aria-components/Button";
 import { Label, ListBox, ListBoxItem, ListBoxSection, Popover, Select as AriaSelect, SelectValue } from "react-aria-components/Select";
 import { Header } from "react-aria-components/ListBox";
 
-export type SelectOption = { id: string; label: string };
+/** `note`: an optional faint, italic line under the label (in the list only). */
+export type SelectOption = { id: string; label: string; note?: string };
 
 type Props = {
   /** The accessible name. With `label`, it is shown above the field instead. */
@@ -37,7 +38,8 @@ const Check = () => (
 export default function Select({ "aria-label": ariaLabel, label, placeholder, value, onChange, options, groupLabel, isDisabled }: Props) {
   const items = options.map((o) => (
     <ListBoxItem key={o.id} id={o.id} textValue={o.label} className="sel-item">
-      {({ isSelected }) => (<><span className="sel-check">{isSelected && <Check />}</span>{o.label}</>)}
+      {({ isSelected }) => (<><span className="sel-check">{isSelected && <Check />}</span>
+        {o.note ? <span className="sel-text">{o.label}<span className="sel-note">{o.note}</span></span> : o.label}</>)}
     </ListBoxItem>
   ));
   return (

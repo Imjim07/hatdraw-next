@@ -919,6 +919,8 @@ select.in option{background:var(--cloud);color:var(--ink)}
 .sel-item[data-focused],.sel-item[data-hovered]{background:var(--ob-soft)}
 .sel-item[data-selected]{font-weight:600}
 .sel-item[data-disabled]{opacity:.5;cursor:default}
+.sel-text{display:flex;flex-direction:column;gap:2px}
+.sel-note{font-style:italic;font-weight:400;font-size:.88em;line-height:1.35;color:var(--text-muted);opacity:.7}
 .sel-check{position:absolute;left:8px;top:50%;display:grid;place-items:center;width:16px;height:16px;margin-top:-8px}
 /* Ajo pins: on phones, member and turn each take the full width, so the turn's date shows. */
 @media (max-width:600px){.pin-row{grid-template-columns:1fr}}
