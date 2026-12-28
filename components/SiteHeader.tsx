@@ -23,8 +23,8 @@ export default function SiteHeader({ current }: { current?: string }) {
           <SectionNav current={current} />
           <span className="nav-end">
             <ThemeToggle />
-            <SpecularButton href="/draw" className="btn btn-primary btn-sm nav-cta">{common.startDraw}</SpecularButton>
-            <FloatingMenu items={MENU} cta={{ label: common.startDraw, href: "/draw" }} />
+            <SpecularButton href="/offers" className="btn btn-primary btn-sm nav-cta">{common.startDraw}</SpecularButton>
+            <FloatingMenu items={MENU} cta={{ label: common.startDraw, href: "/offers" }} />
           </span>
         </nav>
       </div>

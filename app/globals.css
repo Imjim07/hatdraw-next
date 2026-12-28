@@ -1885,3 +1885,17 @@ main.home .hero-band>.wrap{width:100%} /* a flex column: without this the wrap s
   .gw-tabs{flex-wrap:wrap;border-radius:18px}
   .gw-tabs button{flex:1 1 auto}
 }
+/* the giveaway's upload dropzone (after the "empty folder" pattern): dashed area, centred, the
+   whole area takes a dropped file and lights up while one is dragged over it */
+.gw-drop{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin-top:18px;padding:40px 24px 28px;border:1.5px dashed var(--ob-field-line,var(--line));border-radius:var(--rb-r-xl,20px);background:var(--ob-soft,var(--indigo-mist));transition:border-color .2s,background .2s}
+.gw-drop.over{border-color:var(--rb-accent,var(--indigo));background:color-mix(in oklch,var(--rb-accent,var(--indigo)) 10%,var(--ob-card,var(--cloud)))}
+.gw-drop.has-file{padding:24px}
+.gw-drop-ico{color:var(--ob-muted,var(--text-muted))}
+.gw-drop-h{margin:4px 0 0;font-size:1.2rem;font-weight:700;overflow-wrap:anywhere}
+.gw-drop-p{margin:0;max-width:44ch;color:var(--ob-muted,var(--text-muted));font-size:var(--fs-sm);line-height:1.55}
+.gw-drop-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:10px}
+.gw-drop-acts .btn{display:inline-flex;align-items:center;gap:8px}
+.gw-drop-types{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 0 0;padding:0}
+.gw-drop-types li{padding:4px 12px;border-radius:999px;background:var(--ob-card,var(--cloud));border:1px solid var(--ob-line,var(--line));font-size:.78rem;font-weight:700;letter-spacing:.02em}
+.gw-drop-hint{margin:6px 0 0;font-size:.78rem}
+@media (max-width:520px){.gw-drop{padding:28px 16px 20px}.gw-drop-acts .btn{flex:1 1 100%;justify-content:center}}

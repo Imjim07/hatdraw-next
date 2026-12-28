@@ -35,6 +35,18 @@ export const giveaway = {
     typePlaceholder: "Ada Obi\nTolu Kareem\n@kemi.bakes",
     fileLabel: "CSV or Excel (.xlsx) file",
     fileHint: "Only the first sheet is read. Old .xls files: save as .xlsx or .csv first.",
+    /** The upload tab's dropzone, before a file is chosen. */
+    drop: {
+      heading: "No file yet",
+      line: "Drag your spreadsheet anywhere in this area, or choose it from your device. It stays on this device.",
+      upload: "Upload a file",
+      paste: "Paste comments instead",
+      dropHere: "Drop the file to add it",
+      types: ["CSV", "XLSX"],
+      typesLabel: "File types you can upload",
+      chosen: (name: string, rows: number) => `${name} · ${rows.toLocaleString("en-NG")} ${rows === 1 ? "row" : "rows"}`,
+      another: "Choose another file",
+    },
     column: "Column to use",
     columnOption: (i: number, head: string) => `Column ${String.fromCharCode(65 + (i % 26))}${head ? `: ${head}` : ""}`,
     header: "The first row holds the headings",

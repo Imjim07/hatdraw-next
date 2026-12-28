@@ -48,6 +48,7 @@ export default function GiveawayPage() {
   const [typeText, setTypeText] = useState("");
   const [rows, setRows] = useState<string[][] | null>(null);
   const [fileName, setFileName] = useState("");
+  const [dragging, setDragging] = useState(false);
   const [col, setCol] = useState(0);
   const [hasHeader, setHasHeader] = useState(true);
   const [dedupe, setDedupe] = useState(true);
@@ -196,10 +197,31 @@ export default function GiveawayPage() {
             )}
             {source === "file" && (
               <>
-                <div className="field"><label htmlFor="gw-file">{G.entries.fileLabel}</label>
-                  <input ref={fileRef} id="gw-file" className="gw-file" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                    onChange={(e) => { const f = e.target.files?.[0]; if (f) readFile(f); }} />
-                  <span className="hint">{fileName || G.entries.fileHint}</span></div>
+                {/* The dropzone: drag a file anywhere on it, or choose one. Read on this device only. */}
+                <div className={`gw-drop${dragging ? " over" : ""}${rows ? " has-file" : ""}`}
+                  onDragEnter={(e) => { e.preventDefault(); setDragging(true); }}
+                  onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; }}
+                  onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false); }}
+                  onDrop={(e) => { e.preventDefault(); setDragging(false); const f = e.dataTransfer.files?.[0]; if (f) readFile(f); }}>
+                  <input ref={fileRef} id="gw-file" className="sr-only" type="file" aria-label={G.entries.fileLabel} tabIndex={-1}
+                    accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                    onChange={(e) => { const f = e.target.files?.[0]; if (f) readFile(f); e.target.value = ""; }} />
+                  <svg className="gw-drop-ico" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    {rows ? <><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h6" /></>
+                      : <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2z" />}
+                  </svg>
+                  {dragging ? <h3 className="gw-drop-h">{G.entries.drop.dropHere}</h3>
+                    : rows ? <h3 className="gw-drop-h">{G.entries.drop.chosen(fileName, rows.length)}</h3>
+                    : <><h3 className="gw-drop-h">{G.entries.drop.heading}</h3><p className="gw-drop-p">{G.entries.drop.line}</p></>}
+                  <div className="gw-drop-acts">
+                    <SpecularButton className={`btn ${rows ? "btn-ghost" : "btn-primary"}`} onClick={() => fileRef.current?.click()}>
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" /></svg>
+                      {rows ? G.entries.drop.another : G.entries.drop.upload}</SpecularButton>
+                    {!rows && <SpecularButton className="btn btn-ghost" onClick={() => { setSource("paste"); setErr(""); }}>{G.entries.drop.paste}</SpecularButton>}
+                  </div>
+                  {!rows && <ul className="gw-drop-types" aria-label={G.entries.drop.typesLabel}>{G.entries.drop.types.map((t) => <li key={t}>{t}</li>)}</ul>}
+                  <p className="hint gw-drop-hint">{G.entries.fileHint}</p>
+                </div>
                 {rows && (
                   <>
                     <div className="field">
