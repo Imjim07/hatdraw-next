@@ -4,8 +4,8 @@ import { FEATURES, type Feature } from "./features";
 const [MID, BIG] = PRICING.TIERS;
 
 /** One message in the hero's group chat, kept minimal: just the words in a rounded bubble.
- *  "left" is someone else in the group (a light bubble); "right" is you, the organiser (a blue
- *  bubble). A message from the same person as the one before it shares their avatar. */
+ *  "left" is someone else in the group (a light bubble); "right" is you, the organiser (a WhatsApp
+ *  green bubble). A message from the same person as the one before it shares their avatar. */
 export type HeroChatMessage = {
   id: string;
   from: string;
@@ -18,10 +18,21 @@ export type HeroChatMessage = {
   | { kind: "link-card"; card: { title: string; site: string } }
 );
 
-/** The hero's group chat, played once on load (components/home/HeroChat.tsx). Change the story
- *  here (an ajo version after Christmas, say), and update landing.chat.caption to match; the
- *  component reads whatever is in this list. Avatar colours go by first appearance. */
+/** The hero's group chat (components/home/HeroChat.tsx). Change the story here, and update
+ *  landing.chat.caption to match; the component reads whatever is in HERO_CHAT. Avatar colours go
+ *  by first appearance. */
+// Switch back to HERO_CHAT_SECRET_SANTA from 1 Nov (and its caption, landing.chat.captionSecretSanta).
 export const HERO_CHAT: readonly HeroChatMessage[] = [
+  { id: "1", from: "Tolu", initials: "T", side: "left", text: "who's collecting first this round?? 👀" },
+  { id: "2", from: "Chidi", initials: "C", side: "left", text: "last time na the organiser cousin collect first o 😒" },
+  { id: "3", from: "You", initials: "Y", side: "right", text: "I go run am 👇 make e fair" },
+  { id: "4", from: "You", initials: "Y", side: "right", kind: "link-card",
+    card: { title: "January Contribution 🔄", site: BRAND.domain } },
+  { id: "5", from: "Amaka", initials: "A", side: "left", text: "I'm 4th. fair enough 😂" },
+];
+
+/** The Secret Santa story, as it ran in November and December 2026. */
+export const HERO_CHAT_SECRET_SANTA: readonly HeroChatMessage[] = [
   { id: "1", from: "Tolu", initials: "T", side: "left", text: "who's organising secret santa this year??" },
   { id: "2", from: "Chidi", initials: "C", side: "left", text: "not me 😭 last year's own scatter" },
   { id: "3", from: "You", initials: "Y", side: "right", text: "I go run am 👇" },
@@ -178,7 +189,9 @@ export const landing = {
   /** The hero's group chat (components/home/HeroChat.tsx); the story itself is HERO_CHAT below. */
   chat: {
     /** Read by screen readers in place of the bubbles, which are hidden from them. Describe the story. */
-    caption: `Example group chat: friends asking who will organise Secret Santa, and one person sharing a ${BRAND.name} link.`,
+    caption: `Example group chat: friends asking who collects first in their contribution group, and one person sharing a ${BRAND.name} link to draw the order fairly.`,
+    /** The caption for HERO_CHAT_SECRET_SANTA. */
+    captionSecretSanta: `Example group chat: friends asking who will organise Secret Santa, and one person sharing a ${BRAND.name} link.`,
     story: HERO_CHAT,
     image: HERO_IMAGE,
   },

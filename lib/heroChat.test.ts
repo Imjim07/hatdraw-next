@@ -64,7 +64,7 @@ describe("the hero's group chat", () => {
 // as their tokens (var(--kdr-*), lib/brand.ts).
 const CHAT_TEXT: [string, string, string][] = [
   ["message on the group's bubble", "#141A33", "#F1F0EC"],
-  ["message on your bubble", "#FFFFFF", "#1A66D9"],
+  ["message on your bubble", COLORS.ink, COLORS.waBubble],
   ["link title on the preview", "#141A33", "#FFFFFF"],
   ["site on the preview", "#5A6470", "#FFFFFF"],
   ["initial on persimmon", COLORS.ink, COLORS.persimmon],
@@ -76,6 +76,7 @@ const CHAT_TEXT: [string, string, string][] = [
 const TOKEN: Record<string, string> = {
   [COLORS.indigo]: "VAR(--KDR-INDIGO)", [COLORS.cloud]: "VAR(--KDR-CLOUD)", [COLORS.persimmon]: "VAR(--KDR-PERSIMMON)",
   [COLORS.gold]: "VAR(--KDR-GOLD)", [COLORS.ink]: "VAR(--KDR-INK)", [COLORS.mist]: "VAR(--KDR-MIST)", [COLORS.pine]: "VAR(--KDR-PINE)",
+  [COLORS.waBubble]: "VAR(--KDR-WA-BUBBLE)",
 };
 
 describe("the hero's group chat colours", () => {
