@@ -16,10 +16,9 @@ export type HowItWorksRow = {
 };
 
 const R = landing.how.rows;
-// The giveaway picker isn't built yet: its button opens its card on /offers ("Coming soon").
-const HREF = { santa: "/draw", ajo: "/ajo", gifts: "/gifts", giveaway: "/offers#giveaway" } as const;
+const HREF = { santa: "/draw", ajo: "/ajo", gifts: "/gifts", giveaway: "/giveaway" } as const;
 
-export const HOW_IT_WORKS_ROWS: HowItWorksRow[] = (["santa", "ajo", "gifts", "giveaway"] as const).map((id, i) => ({
+export const HOW_IT_WORKS_ROWS: HowItWorksRow[] = (["ajo", "giveaway", "santa", "gifts"] as const).map((id, i) => ({
   id,
   eyebrow: R[id].eyebrow,
   title: R[id].title,

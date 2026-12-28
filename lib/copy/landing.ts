@@ -30,17 +30,9 @@ export const HERO_CHAT: readonly HeroChatMessage[] = [
 ];
 
 /** The draws on the Start a draw page (/offers, components/StartDraw.tsx): the options in its
- *  dropdown, in this order; picking one opens `href`. `card` is the matching offer card
- *  (landing.offers.cards). Giveaways aren't here
- *  because they aren't live yet: add them when they ship. */
+ *  dropdown, in this order (ajo first); picking one opens `href`. `card` is the matching offer card
+ *  (landing.offers.cards). */
 export const INTENTS = [
-  {
-    id: "secret-santa",
-    label: "Run a Secret Santa",
-    hint: "Everyone gets a private link. Nobody sees who got who.",
-    href: "/draw",
-    card: "santa",
-  },
   {
     id: "ajo",
     label: "Draw contribution turns",
@@ -49,6 +41,20 @@ export const INTENTS = [
     hint: "A fair payout order your group can trust.",
     href: "/ajo",
     card: "ajo",
+  },
+  {
+    id: "giveaway",
+    label: "Pick a giveaway winner",
+    hint: "Paste the comments, pick fairly, and share proof nobody rigged it.",
+    href: "/giveaway",
+    card: "giveaway",
+  },
+  {
+    id: "secret-santa",
+    label: "Run a Secret Santa",
+    hint: "Everyone gets a private link. Nobody sees who got who.",
+    href: "/draw",
+    card: "santa",
   },
   {
     id: "gifts",
@@ -141,7 +147,8 @@ export const landing = {
       giveaway: {
         title: "Giveaway picker",
         line: "For vendors: pick winners fairly, with a link your followers can check.",
-        points: [] as string[],
+        points: ["Paste comments or upload a list", "Duplicates and staff left out", "A result anyone can check"] as string[],
+        link: "Pick a giveaway winner",
       },
     },
   },
@@ -181,12 +188,11 @@ export const landing = {
         body: "Browse gifts from Nigerian vendors by budget and by who they're for. When you find the one, you order straight from the vendor on WhatsApp, and they handle payment and delivery.",
         link: "Browse gifts",
       },
-      // Not built yet: its button opens the giveaway card on /offers, which says "Coming soon".
       giveaway: {
         eyebrow: "Giveaway picker",
         title: "A winner everyone can check.",
-        body: `For vendors and creators running a giveaway: add the entries and pick the winners fairly, with a link your followers can check. The giveaway picker is coming soon to ${BRAND.name}.`,
-        link: "See the giveaway picker",
+        body: "For vendors and creators running a giveaway: paste the comments, pick the winners fairly, and share a result page your followers can check against the entry list.",
+        link: "Pick a giveaway winner",
       },
     },
   },
@@ -228,13 +234,15 @@ export const landing = {
       image: { alt: "A masquerade and dancers in red and white parade through a carnival crowd in Calabar.", credit: "Photo: Ben Iwara on Unsplash" },
     },
     vendors: {
-      title: "Instagram vendors",
-      description: "Pick giveaway winners fairly, with a link your followers can check.",
+      title: "Instagram vendors and brands",
+      description: "Paste the comments, pick giveaway winners fairly, and share proof nobody rigged it.",
+      cta: "Pick a giveaway winner",
       image: { alt: "A smiling woman holds up her phone and points at it.", credit: "Photo: Ahmed Nasiru on Unsplash" },
     },
     gamers: {
-      title: "Gamers and streamers",
-      description: "Pick giveaway winners live on stream, with a result your chat can check.",
+      title: "Creators and streamers",
+      description: "Pick giveaway winners from your comments, with a result your followers can check.",
+      cta: "Pick a giveaway winner",
       image: { alt: "A gaming desk with a lit keyboard, a mouse and a game controller.", credit: "Photo: Rodrigo Rodrigues on Unsplash" },
     },
   },

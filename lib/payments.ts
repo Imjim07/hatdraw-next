@@ -8,10 +8,10 @@ import { createHash, randomInt } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { PRICING } from "./config";
 
-export type PaymentKind = "draw" | "upgrade" | "pass";
+export type PaymentKind = "draw" | "upgrade" | "pass" | "giveaway";
 export type PaymentStatus = "pending" | "paid" | "used";
 export type PaymentRow = {
-  reference: string; kind: PaymentKind; tier: "mid" | "big" | null; max_people: number; amount_kobo: number;
+  reference: string; kind: PaymentKind; tier: "mid" | "big" | `gw-${number}` | null; max_people: number; amount_kobo: number;
   status: PaymentStatus; upgrade_of: string | null; created_at: string; paid_at: string | null; used_at: string | null;
 };
 export type PassRow = { code_hash: string; payment_reference: string; expires_at: string; draws_used: number; code_issued: boolean; created_at: string };

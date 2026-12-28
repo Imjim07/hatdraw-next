@@ -6,8 +6,8 @@ import ScrollReveal from "@/components/motion/ScrollReveal";
 
 // "Who it's for": the landing page's last section, which the footer slides up over
 // (stack-under, FooterStack). The groups Kádàrá is made for, as photo panels (InteractiveSelector),
-// between "What Kádàrá offers" and Pricing. Live uses link to the draw they need; the
-// giveaway uses aren't built yet, so they show "Coming soon" and no link.
+// between "What Kádàrá offers" and Pricing. Each use links to the draw it needs (the giveaway
+// uses to the giveaway picker).
 // Photos: Unsplash placeholders, self-hosted in public/use-cases/ (CREDITS.md there).
 const U = landing.useCases;
 
@@ -25,7 +25,7 @@ const ICONS = {
 };
 
 type Id = keyof typeof ICONS;
-const LIVE: Partial<Record<Id, string>> = { offices: "/draw", churches: "/draw", ajo: "/ajo", planners: "/draw" };
+const LIVE: Partial<Record<Id, string>> = { offices: "/draw", churches: "/draw", ajo: "/ajo", planners: "/draw", vendors: "/giveaway", gamers: "/giveaway" };
 
 const options: SelectorOption[] = (Object.keys(ICONS) as Id[]).map((id) => {
   const c: { title: string; description: string; cta?: string; image: { alt: string; credit: string } } = U[id];

@@ -1,7 +1,7 @@
 // SERVER ONLY. The rules for paid draws and Year passes. Every amount comes from PRICING
 // on the server; the browser never sets a price. Payment rows hold no email or name.
 import { PRICING } from "./config";
-import { kobo, tierById, tierFor, type Tier } from "./pricing";
+import { giveawayTierFor, kobo, tierById, tierFor, type GiveawayTier, type Tier } from "./pricing";
 import { paidExactly, verifyTransaction } from "./paystack";
 import { hashCode, newPassCode, newReference, normalisePassCode, paymentStore, type PaymentRow, type PaymentStore } from "./payments";
 
@@ -162,3 +162,43 @@ export async function spendPassDraw(rawCode: string, people: number, at = new Da
 }
 
 export { tierById };
+
+// ---- the giveaway picker ----
+// A giveaway pays by how many entries are in its final list (GIVEAWAY_TIERS). The payment row's
+// max_people holds the tier's maxEntries. One payment, one giveaway draw, so a redraw pays again.
+
+export async function startGiveawayPayment(entries: number, at = new Date()): Promise<{ ok: true; reference: string; amountKobo: number; tier: GiveawayTier } | Fail> {
+  const s = paymentStore();
+  if (!s) return fail("payments_off", 503);
+  const tier = giveawayTierFor(entries);
+  if (!tier) return fail("too_many", 400);
+  if (!tier.price) return fail("free", 400);
+  const reference = newReference();
+  const amount = kobo(tier.price);
+  await s.create({ reference, kind: "giveaway", tier: tier.id as `gw-${number}`, max_people: tier.maxEntries, amount_kobo: amount, upgrade_of: null }, at);
+  return { ok: true, reference, amountKobo: amount, tier };
+}
+
+/** Checks that `reference` pays for a giveaway of `entries`. Nothing is used up until claim(). */
+export async function unlockGiveaway(reference: string, entries: number, at = new Date()): Promise<Unlock | Fail> {
+  const s = paymentStore();
+  if (!s) return fail("payments_off", 503);
+  let row = await s.get(reference);
+  if (!row || row.kind !== "giveaway") return fail("payment_not_found", 402);
+  if (row.status === "used") return fail("payment_used", 402);
+  row = await settle(s, row, at);
+  if (row.status !== "paid") return fail("payment_pending", 402);
+  if (entries > row.max_people) return fail("payment_too_small", 402);
+  return { ok: true, claim: () => s.claim(reference, at), release: () => s.release(reference) };
+}
+
+/** Uses one draw of a Year pass for a giveaway (any number of entries). */
+export async function spendPassGiveaway(rawCode: string, at = new Date()): Promise<({ ok: true } & PassInfo) | Fail> {
+  const s = paymentStore();
+  const code = normalisePassCode(rawCode);
+  if (!s || !code) return fail("pass_invalid", 403);
+  // The pass's people limit is for Secret Santa circles; a giveaway counts as 0 people against it.
+  const r = await s.claimPassDraw(hashCode(code), 0, at);
+  if (!r) return fail("pass_invalid", 403);
+  return { ok: true, ...info(r.expires_at, r.draws_used) };
+}

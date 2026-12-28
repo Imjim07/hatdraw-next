@@ -2,7 +2,7 @@ import { landing } from "@/lib/copy/landing";
 import { HOW_IT_WORKS_ROWS } from "@/lib/howItWorks";
 import HowItWorksRow from "@/components/home/HowItWorksRow";
 
-// "How it works": four rows, one per product (Secret Santa, ajo, Gift Finder, giveaway picker),
+// "How it works": four rows, one per product (ajo, giveaway picker, Secret Santa, Gift Finder),
 // each with a big title, one paragraph and a glass button beside a 9:16 video slot. No icons. The rows animate on
 // scroll (components/home/HowItWorksRow.tsx); the data is in lib/howItWorks.ts.
 // No heading on top: the rows start straight away. The section keeps its name for screen

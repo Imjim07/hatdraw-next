@@ -9,8 +9,7 @@ import ScrollReveal from "@/components/motion/ScrollReveal";
 // how-it-works and pricing cards. Each card is bordered in its own colour (green for Secret
 // Santa, gold for ajo, blue for Gift Finder, indigo for the giveaway picker), and the border
 // glows near the pointer (BorderGlow). Their buttons are ghost, so the hero's button stays
-// the one loud button on the page. The giveaway picker isn't built yet, so its card has no
-// button at all (not a disabled one). Icons by Icons8, tinted with the text colour so they
+// the one loud button on the page. Icons by Icons8, tinted with the text colour so they
 // follow the theme.
 type Tone = "santa" | "ajo" | "gift" | "give";
 type Offer = { title: string; motif: string; tone: Tone; text: string; points: string[]; link?: { href: string; label: string } };
@@ -27,7 +26,7 @@ const OFFERS: Offer[] = [
   { title: C.santa.title, tone: "santa", motif: "santa", text: C.santa.line, points: C.santa.points, link: { href: "/draw", label: C.santa.link } },
   { title: C.ajo.title, tone: "ajo", motif: "ajo", text: C.ajo.line, points: C.ajo.points, link: { href: "/ajo", label: C.ajo.link } },
   { title: C.gifts.title, tone: "gift", motif: "giftfinder", text: C.gifts.line, points: C.gifts.points, link: { href: "/gifts", label: C.gifts.link } },
-  { title: C.giveaway.title, tone: "give", motif: "giveaway", text: C.giveaway.line, points: C.giveaway.points },
+  { title: C.giveaway.title, tone: "give", motif: "giveaway", text: C.giveaway.line, points: C.giveaway.points, link: { href: "/giveaway", label: C.giveaway.link } },
 ];
 
 // On /offers (`page`) the cards sit under Start a draw (components/StartDraw.tsx, the page's h1),

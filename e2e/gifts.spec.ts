@@ -29,7 +29,7 @@ async function bringIntoView(page: Page, el: Locator) {
 
 // The offer cards are hidden on /offers for now (app/offers/page.tsx: the page is just Start a draw).
 // Turn this back on with them.
-test.skip("offers page: four offers, the giveaway picker isn't clickable, the other three links work", async ({ page }) => {
+test.skip("offers page: four offers, each with a link to its product", async ({ page }) => {
   await page.goto("/offers");
   const offers = page.locator("#features");
   const cards = offers.locator(".of-card");
@@ -37,15 +37,10 @@ test.skip("offers page: four offers, the giveaway picker isn't clickable, the ot
   await expect(cards.nth(0)).toHaveClass(/of-santa/);
   await expect(cards.nth(1)).toHaveClass(/of-ajo/);
 
-  const giveaway = cards.filter({ hasText: "Giveaway picker" });
-  await expect(giveaway).toContainText("Coming soon");
-  await expect(giveaway).toHaveAttribute("aria-disabled", "true");
-  await expect(giveaway.locator("a, button, [role=link], [role=button], [tabindex]")).toHaveCount(0);
-
   await bringIntoView(page, offers);
   await shot(page, "offers", offers);
 
-  for (const [name, path] of [["Start a Secret Santa", "/draw"], ["Draw an ajo order", "/ajo"], ["Find a gift", "/gifts"]] as const) {
+  for (const [name, path] of [["Start a Secret Santa", "/draw"], ["Draw an ajo order", "/ajo"], ["Find a gift", "/gifts"], ["Pick a giveaway winner", "/giveaway"]] as const) {
     await page.goto("/offers");
     const link = page.locator("#features").getByRole("link", { name });
     // /offers is short: centring a card's button would scroll into the stretch where the
@@ -63,16 +58,14 @@ test("landing: How it works has four rows, each with a button to its product", a
   await expect(page.locator("#pricing")).toHaveCount(0);
   const rows = page.locator("#how .hw-row");
   await expect(rows).toHaveCount(4);
-  for (const [i, href] of ["/draw", "/ajo", "/gifts", "/offers#giveaway"].entries()) {
+  for (const [i, href] of ["/ajo", "/giveaway", "/draw", "/gifts"].entries()) {
     await expect(rows.nth(i).locator("a.btn-glass")).toHaveAttribute("href", href);
   }
-  const link = rows.nth(3).locator("a.btn-glass");
+  const link = rows.nth(1).locator("a.btn-glass");
   await bringIntoView(page, link);
   await link.click();
-  await page.waitForURL("**/offers#giveaway");
-  // The giveaway card is hidden with the other offer cards for now, so this lands on Start a draw.
-  // await expect(page.locator("#giveaway")).toContainText("Coming soon");
-  await expect(page.getByRole("heading", { level: 1, name: "Start a draw" })).toBeVisible();
+  await page.waitForURL("**/giveaway");
+  await expect(page.getByRole("heading", { level: 1, name: "Giveaway picker" })).toBeVisible();
 });
 
 test("gifts: budget and for-whom filters go in the URL and survive a reload", async ({ page }) => {
@@ -257,7 +250,7 @@ test("footer: real links only, Instagram, TikTok and LinkedIn as icons under the
 });
 
 test("start a draw: picking a draw in the dropdown goes straight to that draw's own setup page", async ({ page }) => {
-  for (const [option, path, title] of [[/Secret Santa/, "/draw", "Secret Santa"], [/Draw contribution turns/, "/ajo", "Ajo payout order"], [/Find a gift/, "/gifts", null]] as const) {
+  for (const [option, path, title] of [[/Secret Santa/, "/draw", "Secret Santa"], [/Draw contribution turns/, "/ajo", "Ajo payout order"], [/giveaway winner/, "/giveaway", "Giveaway picker"], [/Find a gift/, "/gifts", null]] as const) {
     await page.goto("/offers");
     await expect(page.getByRole("heading", { level: 1, name: "Start a draw" })).toBeVisible();
     // open the list (retrying until the page has hydrated and the dropdown answers)

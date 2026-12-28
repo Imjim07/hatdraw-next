@@ -19,9 +19,10 @@ import { ajo } from "./copy/ajo";
 import { gifts } from "./copy/gifts";
 import { legal } from "./copy/legal";
 import { dashboard } from "./copy/dashboard";
+import { giveaway } from "./copy/giveaway";
 
-export { common, landing, santa, reveal, revealScreen, ideas, weather, ajo, gifts, legal, dashboard };
+export { common, landing, santa, reveal, revealScreen, ideas, weather, ajo, gifts, legal, dashboard, giveaway };
 // The landing hero's group chat and the photo behind it (defined in lib/copy/landing.ts; the
 // hero imports them from there).
 export { HERO_CHAT, HERO_CTA, HERO_IMAGE, INTENTS, START_DRAW, type HeroChatMessage, type Intent };
-export const copy = { common, landing, santa, reveal, revealScreen, ideas, weather, ajo, gifts, legal, dashboard };
+export const copy = { common, landing, santa, reveal, revealScreen, ideas, weather, ajo, gifts, legal, dashboard, giveaway };

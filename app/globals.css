@@ -105,6 +105,7 @@ a{color:inherit}
    both modes read these variables, never a fixed colour. */
 [data-mode="santa"]{--mode-stripe:var(--pine);--mode-accent:var(--persimmon);--mode-pill-bg:var(--persimmon);--mode-pill-fg:var(--on-accent);--mode-cta-bg:var(--persimmon);--mode-cta-fg:var(--on-accent)}
 [data-mode="ajo"]{--mode-stripe:var(--palm-gold);--mode-accent:var(--indigo);--mode-pill-bg:var(--indigo);--mode-pill-fg:var(--cloud);--mode-cta-bg:var(--indigo);--mode-cta-fg:var(--cloud)}
+[data-mode="give"]{--mode-stripe:#FFD60A;--mode-accent:var(--indigo);--mode-pill-bg:var(--indigo);--mode-pill-fg:var(--cloud);--mode-cta-bg:var(--indigo);--mode-cta-fg:var(--cloud)}
 /* The mode card: a cloud card with a stripe in the mode colour across the top */
 .mode-card{position:relative;overflow:hidden;background:var(--cloud);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px 20px 18px;color:var(--ink)}
 .mode-card::before{content:"";position:absolute;inset:0 0 auto;height:7px;background:var(--mode-stripe)}
@@ -1842,3 +1843,45 @@ main.home .hero-band>.wrap{width:100%} /* a flex column: without this the wrap s
 }
 .pricing-page .price-extra{justify-self:center;align-self:center;text-align:center;text-wrap:balance}
 .pricing-page #pricing h1.pr-title{margin-top:0;text-transform:uppercase;letter-spacing:.04em}
+
+/* ---- Giveaway picker (/giveaway setup, /g/[id] result) ---- */
+.gw-choices{display:grid;gap:10px;margin-top:18px}
+.gw-choice{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px 18px;border:1px solid var(--ob-field-line,var(--line));border-radius:var(--rb-r-lg,14px);background:var(--ob-card,var(--cloud));color:var(--ob-fg,var(--ink));font:inherit;cursor:pointer}
+.gw-choice b{font-weight:600}
+.gw-choice span{color:var(--ob-muted,var(--text-muted));font-size:var(--fs-sm)}
+.gw-choice:hover{border-color:var(--color-neutral-400,var(--ink))}
+.gw-choice.on{border-color:var(--rb-accent,var(--indigo));box-shadow:0 0 0 1px var(--rb-accent,var(--indigo));background:color-mix(in oklch,var(--rb-accent,var(--indigo)) 8%,var(--ob-card,var(--cloud)))}
+.gw-choice:focus-visible{outline:none;box-shadow:0 0 0 4px var(--ob-ring,var(--indigo-mist))}
+.ob .in.gw-big{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9rem;line-height:1.5}
+.gw-file{display:block;margin-top:6px;font:inherit;color:var(--ob-fg,var(--ink))}
+.gw-count{margin:12px 0 0;font-size:var(--fs-sm);color:var(--ob-muted,var(--text-muted));font-variant-numeric:tabular-nums}
+.gw-final,.gw-summary{margin:18px 0 0;font-weight:600;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.gw-result{display:grid;gap:20px}
+.gw-result .gw-title{margin:6px 0 0;font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.1}
+.gw-picks h2,.gw-share h2,.gw-proof h2{font-size:1.1rem;margin:26px 0 8px}
+.gw-list{margin:0;padding-left:1.6em;display:grid;gap:6px;font-size:clamp(1.15rem,3.4vw,1.5rem);font-weight:700;overflow-wrap:anywhere}
+.gw-list.gw-backups{font-size:1.05rem;font-weight:600;color:var(--ob-muted,var(--text-muted))}
+.gw-times{margin:22px 0 0;padding:12px 14px;border-radius:12px;background:var(--ob-soft,var(--indigo-mist));font-size:var(--fs-sm)}
+.gw-times.more{background:color-mix(in srgb,#FFD60A 28%,var(--ob-card,var(--cloud)))}
+.gw-dl{display:grid;gap:4px;margin:0}
+.gw-dl dt{font-size:var(--fs-sm);color:var(--ob-muted,var(--text-muted));margin-top:8px}
+.gw-dl dd{margin:0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.gw-dl code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92rem;overflow-wrap:anywhere}
+.gw-upload{position:relative;overflow:hidden;cursor:pointer}
+.gw-upload input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.gw-verdict{margin:14px 0 0;padding:12px 14px;border-radius:12px;font-weight:600}
+.gw-verdict.ok{background:color-mix(in srgb,var(--kdr-pine) 16%,var(--ob-card,var(--cloud)))}
+.gw-verdict.bad{background:color-mix(in srgb,var(--persimmon) 16%,var(--ob-card,var(--cloud)))}
+.gw-foot{margin-top:24px}
+@media (max-width:520px){
+  /* the result page isn't a wizard: no sticky Next row, and its action buttons stack full width */
+  .ob .gw-result .panel>.nav-row{position:static;margin:24px 0 0;padding:0;background:none;border:0;border-radius:0}
+  .gw-result .nav-row>.btn,.gw-result .nav-row>.btn-primary{flex:1 1 100%;min-width:0}
+}
+/* the giveaway wizard has six steps (the others four) */
+[data-mode="give"] .ob-steps{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:520px){
+  [data-mode="give"] .ob-steps .ob-lbl{font-size:.72rem}
+  .gw-tabs{flex-wrap:wrap;border-radius:18px}
+  .gw-tabs button{flex:1 1 auto}
+}
