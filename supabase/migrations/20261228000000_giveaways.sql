@@ -12,6 +12,10 @@ create table giveaways (
   backups_count  integer not null check (backups_count between 0 and 5),
   prize          text check (char_length(prize) <= 80),
   platform       text check (platform in ('instagram', 'social', 'list')),
+  -- how the organiser added the entries (shown on the result page); only the label and, for
+  -- screenshots, how many: never the images or the names read from them
+  entry_source   text check (entry_source in ('paste', 'file', 'typed', 'screenshots')),
+  screenshot_count integer check (screenshot_count between 1 and 1000),
   seed           text not null check (seed ~ '^[0-9a-f]{64}$'),
   winners        jsonb,                      -- set once (the API refuses a second call)
   backups        jsonb,                      -- set once, with the winners

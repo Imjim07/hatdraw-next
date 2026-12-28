@@ -2,15 +2,17 @@
 // The request is built here, from the fingerprint and the numbers only, so the entry list
 // can't reach the server by accident (lib/giveaway/giveaway.test.ts checks the exact keys).
 import { listHash, pick } from "./fair";
-import type { Platform } from "./server";
+import type { EntrySource, Platform } from "./server";
 
-export type DrawSettings = { winners: number; backups: number; prize: string; platform: Platform };
+export type DrawSettings = { winners: number; backups: number; prize: string; platform: Platform; entrySource?: EntrySource; screenshotCount?: number };
 export type Payment = { reference?: string; passCode?: string };
 
 /** The body of POST /api/giveaway/draw. Never includes the list. */
 export function drawRequest(hash: string, entryCount: number, s: DrawSettings, pay: Payment = {}) {
   return {
     listHash: hash, entryCount, winners: s.winners, backups: s.backups, prize: s.prize, platform: s.platform,
+    ...(s.entrySource ? { entrySource: s.entrySource } : {}),
+    ...(s.entrySource === "screenshots" && s.screenshotCount ? { screenshotCount: s.screenshotCount } : {}),
     ...(pay.reference ? { reference: pay.reference } : {}),
     ...(pay.passCode ? { passCode: pay.passCode } : {}),
   };

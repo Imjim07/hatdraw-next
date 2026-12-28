@@ -6,6 +6,10 @@ import { giveawayStore, type GiveawayRow } from "./store";
 
 export const PLATFORMS = ["instagram", "social", "list"] as const;
 export type Platform = (typeof PLATFORMS)[number];
+/** How the organiser added the entries: a label for the result page, never the entries. */
+export const ENTRY_SOURCES = ["paste", "file", "typed", "screenshots"] as const;
+export type EntrySource = (typeof ENTRY_SOURCES)[number];
+export const MAX_SCREENSHOTS = 1000;
 export const MAX_WINNERS = 20, MAX_BACKUPS = 5;
 /** Rows go after 90 days (the daily cleanup cron). */
 export const KEEP_DAYS = 90;
@@ -15,13 +19,14 @@ export const newGiveawayId = () => randomBytes(8).toString("base64url").slice(0,
 
 export type PublicGiveaway = {
   id: string; listHash: string; entryCount: number; winnersCount: number; backupsCount: number;
-  prize: string | null; platform: Platform | null; seed: string; createdAt: string;
+  prize: string | null; platform: Platform | null;
+  entrySource: EntrySource | null; screenshotCount: number | null; seed: string; createdAt: string;
   winners: string[] | null; backups: string[] | null;
   /** How many draws have used this same entry list. */
   drawsForList: number;
 };
 
-export type NewDraw = { listHash: string; entryCount: number; winners: number; backups: number; prize: string; platform: Platform };
+export type NewDraw = { listHash: string; entryCount: number; winners: number; backups: number; prize: string; platform: Platform; entrySource: EntrySource | null; screenshotCount: number | null };
 
 /** Checks what the browser sent. Null if anything is off. */
 export function parseNewDraw(b: Record<string, unknown>, maxEntries: number): NewDraw | null {
@@ -33,7 +38,10 @@ export function parseNewDraw(b: Record<string, unknown>, maxEntries: number): Ne
   if (!(backups >= 0 && backups <= MAX_BACKUPS)) return null;
   const platform = PLATFORMS.includes(b.platform as Platform) ? (b.platform as Platform) : "list";
   const prize = typeof b.prize === "string" ? b.prize.normalize("NFC").replace(/\s+/g, " ").trim().slice(0, 80) : "";
-  return { listHash: b.listHash, entryCount, winners, backups, prize, platform };
+  const entrySource = ENTRY_SOURCES.includes(b.entrySource as EntrySource) ? (b.entrySource as EntrySource) : null;
+  const shots = int(b.screenshotCount);
+  const screenshotCount = entrySource === "screenshots" && shots >= 1 && shots <= MAX_SCREENSHOTS ? shots : null;
+  return { listHash: b.listHash, entryCount, winners, backups, prize, platform, entrySource, screenshotCount };
 }
 
 export async function createGiveaway(d: NewDraw, at = new Date()) {
@@ -41,7 +49,7 @@ export async function createGiveaway(d: NewDraw, at = new Date()) {
   if (!s) return null;
   const row = {
     id: newGiveawayId(), list_hash: d.listHash, entry_count: d.entryCount, winners_count: d.winners, backups_count: d.backups,
-    prize: d.prize || null, platform: d.platform, seed: randomBytes(32).toString("hex"), created_at: at.toISOString(),
+    prize: d.prize || null, platform: d.platform, entry_source: d.entrySource, screenshot_count: d.screenshotCount, seed: randomBytes(32).toString("hex"), created_at: at.toISOString(),
   };
   await s.create(row);
   const drawNumberForList = await s.countForList(d.listHash);
@@ -68,7 +76,8 @@ export async function setGiveawayWinners(id: string, winners: unknown, backups: 
 
 const toPublic = (r: GiveawayRow, drawsForList: number): PublicGiveaway => ({
   id: r.id, listHash: r.list_hash, entryCount: r.entry_count, winnersCount: r.winners_count, backupsCount: r.backups_count,
-  prize: r.prize, platform: (r.platform as Platform | null) ?? null, seed: r.seed, createdAt: r.created_at,
+  prize: r.prize, platform: (r.platform as Platform | null) ?? null,
+  entrySource: (r.entry_source as EntrySource | null) ?? null, screenshotCount: r.screenshot_count ?? null, seed: r.seed, createdAt: r.created_at,
   winners: r.winners, backups: r.backups, drawsForList,
 });
 

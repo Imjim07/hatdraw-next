@@ -20,7 +20,8 @@ Preview any weather scene: `/?wx=snow|rain|storm|clear-day|clear-night|cloudy|fo
 |---|---|---|
 | Draw | `app/api/draw/route.ts` + `lib/draw.ts` | Runs on the **server** with `crypto.randomInt`. Enforces the free limit (15 people) and the paywall: Mid circle ₦1,500 (16–50), Big circle ₦7,500 (51–500), or a Year pass. |
 | Reveal links | `lib/seal.ts`, `app/api/reveal/route.ts`, `app/r/page.tsx` | Links are `/r#<token>`. The token is AES-256-GCM encrypted, so nobody (organizer included) can read a match from the link. The `#` part never reaches server logs. |
-| Weather | `app/api/weather/route.ts`, `lib/weather.ts`, `components/Ambient.tsx` | Reads the visitor's approximate location from the host's headers (Vercel, Netlify or Cloudflare) and gets current weather from MET Norway (free for commercial use, CC BY 4.0, attribution in footer). Falls back to festive snow. "Let it snow" overrides. Harmattan = West Africa + Nov–Mar + humidity < 40%. |
+| Weather | `app/api/weather/route.ts`, `lib/weather.ts`, `components/Ambient.tsx` | Reads the visitor's approximate location from the host's headers (Vercel, Netlify or Cloudflare) and gets current weather from MET Norway (free for commercial use, CC BY 4.0, attribution in footer). The scene changes on its own: there is no switch. Snow everywhere 1–26 December. Harmattan = West Africa + Nov–Mar + humidity < 40%. |
+| Add from screenshots | `components/AddFromScreenshots.tsx`, `components/ImportFromScreenshots.tsx`, `lib/ocr/` | Reads names or @handles from screenshots in the browser (Tesseract.js, loaded only when opened; its files are copied to `public/tesseract` by `scripts/copy-tesseract.mjs` before dev and build). Nothing is uploaded. The organiser checks every name first. |
 | Rename / prices | `lib/config.ts` | One file. |
 
 The Secret Santa draw needs no database: drafts live in the organiser's browser.

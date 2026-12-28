@@ -64,6 +64,7 @@ export default function GiveawayResult({ g, when }: { g: PublicGiveaway; when: s
             <span>{R.when(when)}</span>
             <span>{R.entries(g.entryCount)}</span>
           </div>
+          {g.entrySource && <p className="hint gw-source" data-testid="gw-source">{R.source(g.entrySource, g.screenshotCount)}</p>}
 
           {g.winners ? (
             <div className="gw-picks">

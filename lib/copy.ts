@@ -13,16 +13,16 @@ import { landing, HERO_CHAT, HERO_CTA, HERO_IMAGE, INTENTS, START_DRAW, type Her
 import { santa } from "./copy/santa";
 import { reveal } from "./copy/reveal";
 import { revealScreen } from "./copy/revealScreen";
-import { weather } from "./copy/weather";
 import { ideas } from "./copy/ideas";
 import { ajo } from "./copy/ajo";
 import { gifts } from "./copy/gifts";
 import { legal } from "./copy/legal";
 import { dashboard } from "./copy/dashboard";
 import { giveaway } from "./copy/giveaway";
+import { screenshots } from "./copy/screenshots";
 
-export { common, landing, santa, reveal, revealScreen, ideas, weather, ajo, gifts, legal, dashboard, giveaway };
+export { common, landing, santa, reveal, revealScreen, ideas, ajo, gifts, legal, dashboard, giveaway, screenshots };
 // The landing hero's group chat and the photo behind it (defined in lib/copy/landing.ts; the
 // hero imports them from there).
 export { HERO_CHAT, HERO_CTA, HERO_IMAGE, INTENTS, START_DRAW, type HeroChatMessage, type Intent };
-export const copy = { common, landing, santa, reveal, revealScreen, ideas, weather, ajo, gifts, legal, dashboard, giveaway };
+export const copy = { common, landing, santa, reveal, revealScreen, ideas, ajo, gifts, legal, dashboard, giveaway, screenshots };

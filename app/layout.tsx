@@ -9,7 +9,6 @@ import { gtmLoader } from "@/lib/analytics";
 import { SNOW_FROM, SNOW_UNTIL } from "@/lib/weather";
 import { WeatherProvider } from "@/components/WeatherContext";
 import Ambient from "@/components/Ambient";
-import WeatherChip from "@/components/WeatherChip";
 import TransitionLayer from "@/components/TransitionLayer";
 import CalmOnAjo from "@/components/CalmOnAjo";
 
@@ -60,7 +59,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <WeatherProvider>
           <CalmOnAjo><Ambient /></CalmOnAjo>
           <TransitionLayer label={common.loading}>{children}</TransitionLayer>
-          <CalmOnAjo><WeatherChip /></CalmOnAjo>
         </WeatherProvider>
       </body>
     </html>

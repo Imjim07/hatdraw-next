@@ -16,13 +16,16 @@ import { GIVEAWAY_MAX, giveawayTierFor } from "@/lib/pricing";
 import { cleanEntries, columnValues, extractHandles, listFile, parseCsv, parseExclusions, parseLines } from "@/lib/giveaway/entries";
 import { readXlsx } from "@/lib/giveaway/xlsx";
 import { listKey, postJson, runGiveaway, type Payment } from "@/lib/giveaway/client";
-import type { Platform } from "@/lib/giveaway/server";
+import type { EntrySource, Platform } from "@/lib/giveaway/server";
+import AddFromScreenshots, { type ScreenshotImport } from "@/components/AddFromScreenshots";
 
 // The giveaway picker's setup: one question per screen (where, entries, rules, winners, prize),
 // then a summary and the draw. Everything about the entries happens on this device: the server
 // gets the list's fingerprint and size only (lib/giveaway/client.ts), then the seed comes back
 // and the winners are picked here and posted once. The result page is /g/[id].
-type Source = "paste" | "file" | "type";
+type Source = "paste" | "file" | "shots" | "type";
+/** The label the result page shows for how the entries were added. */
+const SOURCE_LABEL: Record<Source, EntrySource> = { paste: "paste", file: "file", shots: "screenshots", type: "typed" };
 type Quote = { reference: string; amountKobo: number; publicKey: string };
 const PLATFORMS: Platform[] = ["instagram", "social", "list"];
 const P = santa.paywall;
@@ -46,6 +49,10 @@ export default function GiveawayPage() {
   const [source, setSource] = useState<Source>("paste");
   const [pasteText, setPasteText] = useState("");
   const [typeText, setTypeText] = useState("");
+  // Entries imported from screenshots (checked by the organiser in the import panel), with each
+  // comment's text for the keyword rule, and how many screenshots they came from.
+  const [shotEntries, setShotEntries] = useState<{ value: string; text: string }[]>([]);
+  const [shotCount, setShotCount] = useState(0);
   const [rows, setRows] = useState<string[][] | null>(null);
   const [fileName, setFileName] = useState("");
   const [dragging, setDragging] = useState(false);
@@ -75,9 +82,16 @@ export default function GiveawayPage() {
   const found = useMemo(() => {
     if (source === "paste") return extractHandles(pasteText);
     if (source === "type") return parseLines(typeText);
+    if (source === "shots") return shotEntries.map((e) => e.value);
     return rows ? columnValues(rows, col, hasHeader) : [];
-  }, [source, pasteText, typeText, rows, col, hasHeader]);
-  const withKeyword = useMemo(() => (source === "paste" && keyword.trim() ? extractHandles(pasteText, keyword) : found), [source, keyword, pasteText, found]);
+  }, [source, pasteText, typeText, shotEntries, rows, col, hasHeader]);
+  const withKeyword = useMemo(() => {
+    const k = keyword.trim().toLowerCase();
+    if (!k) return found;
+    if (source === "paste") return extractHandles(pasteText, keyword);
+    if (source === "shots") return shotEntries.filter((e) => e.text.toLowerCase().includes(k)).map((e) => e.value);
+    return found;
+  }, [source, keyword, pasteText, shotEntries, found]);
   const cleaned = useMemo(() => cleanEntries(withKeyword, { dedupe, exclude: parseExclusions(exclude) }), [withKeyword, dedupe, exclude]);
   const n = cleaned.list.length;
   const tier = giveawayTierFor(n);
@@ -86,6 +100,15 @@ export default function GiveawayPage() {
   const b = Math.min(backups, Math.max(0, n - w));
 
   const pickPlatform = (p: Platform) => { setPlatform(p); setSource(p === "list" ? "type" : "paste"); };
+
+  /** Checked entries from the screenshot panel; another batch adds to the ones already there. */
+  function addShots(r: ScreenshotImport) {
+    setErr("");
+    // A username read without its @ ("tolu_k") is a handle; anything else stays as written.
+    const toEntry = (v: string) => (r.mode === "comments" && /^[A-Za-z0-9._]{1,30}$/.test(v) ? `@${v}` : v);
+    setShotEntries((x) => [...x, ...r.entries.map((e) => ({ value: toEntry(e.value), text: e.text ?? "" }))]);
+    setShotCount((c) => c + r.shots);
+  }
 
   async function readFile(f: File) {
     setErr(""); setFileName(f.name);
@@ -114,7 +137,7 @@ export default function GiveawayPage() {
     try {
       for (let i = 0; ; i++) {
         let r;
-        try { r = await runGiveaway(cleaned.list, { winners: w, backups: b, prize: prize.trim(), platform: platform || "list" }, pay); }
+        try { r = await runGiveaway(cleaned.list, { winners: w, backups: b, prize: prize.trim(), platform: platform || "list", entrySource: SOURCE_LABEL[source], screenshotCount: shotCount }, pay); }
         catch { setErr(G.errors.network); return; }
         if (r.ok) {
           try { localStorage.setItem(listKey(r.id), listFile(cleaned.list)); } catch { /* too big for this browser: the vendor can still share the result */ }
@@ -183,13 +206,23 @@ export default function GiveawayPage() {
             <h2>{G.entries.heading}</h2>
             <p className="hint">{G.entries.helper}</p>
             <div className="tabs gw-tabs" role="tablist">
-              {(["paste", "file", "type"] as const).map((t) => (
+              {(["paste", "file", "shots", "type"] as const).map((t) => (
                 <button key={t} role="tab" aria-selected={source === t} className={source === t ? "on" : ""} onClick={() => { setSource(t); setErr(""); }}>{G.entries.tabs[t]}</button>
               ))}
             </div>
             {source === "paste" && (
               <div className="field"><label htmlFor="gw-paste">{G.entries.pasteLabel}</label>
                 <span className="pit ta"><textarea id="gw-paste" className="in gw-big" placeholder={G.entries.pastePlaceholder} value={pasteText} onChange={(e) => setPasteText(e.target.value)} /></span></div>
+            )}
+            {source === "shots" && (
+              <div className={`gw-drop${shotEntries.length ? " has-file" : ""}`}>
+                {shotEntries.length ? <h3 className="gw-drop-h">{G.entries.shots.added(shotEntries.length, shotCount)}</h3>
+                  : <><h3 className="gw-drop-h">{G.entries.shots.heading}</h3><p className="gw-drop-p">{G.entries.shots.line}</p></>}
+                <div className="gw-drop-acts">
+                  <AddFromScreenshots mode={platform === "list" ? "names" : "comments"} onUse={addShots} className={`btn ${shotEntries.length ? "btn-ghost" : "btn-primary"}`} />
+                  {!!shotEntries.length && <SpecularButton className="btn btn-ghost" onClick={() => { setShotEntries([]); setShotCount(0); }}>{G.entries.shots.clear}</SpecularButton>}
+                </div>
+              </div>
             )}
             {source === "type" && (
               <div className="field"><label htmlFor="gw-type">{G.entries.typeLabel}</label>
@@ -249,7 +282,7 @@ export default function GiveawayPage() {
             <div className="field"><label htmlFor="gw-ex">{G.rules.excludeLabel}</label>
               <span className="pit"><input id="gw-ex" className="in" autoComplete="off" spellCheck={false} placeholder={G.rules.excludePlaceholder} value={exclude} onChange={(e) => setExclude(e.target.value)} /></span>
               <span className="hint">{cleaned.excluded ? G.rules.excluded(cleaned.excluded) : G.rules.excludeHint}</span></div>
-            {source === "paste" && (
+            {(source === "paste" || source === "shots") && (
               <div className="field"><label htmlFor="gw-kw">{G.rules.keyword}</label>
                 <span className="pit"><input id="gw-kw" className="in" autoComplete="off" maxLength={40} placeholder={G.rules.keywordPlaceholder} value={keyword} onChange={(e) => setKeyword(e.target.value)} /></span>
                 <span className="hint">{G.rules.keywordHint}</span></div>

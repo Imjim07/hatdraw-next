@@ -12,6 +12,8 @@ export type GiveawayRow = {
   backups_count: number;
   prize: string | null;
   platform: string | null;
+  entry_source: string | null;
+  screenshot_count: number | null;
   seed: string;
   winners: string[] | null;
   backups: string[] | null;
@@ -53,7 +55,7 @@ async function supabaseStore(url: string, key: string): Promise<GiveawayStore> {
   const { createClient } = await import("@supabase/supabase-js");
   const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
   const must = <T>(r: { data: T | null; error: { message: string } | null }) => { if (r.error) throw new Error(`Supabase: ${r.error.message}`); return r.data as T; };
-  const COLS = "id,list_hash,entry_count,winners_count,backups_count,prize,platform,seed,winners,backups,created_at";
+  const COLS = "id,list_hash,entry_count,winners_count,backups_count,prize,platform,entry_source,screenshot_count,seed,winners,backups,created_at";
   return {
     async create(r) { must(await db.from("giveaways").insert(r)); },
     async get(id) { return must(await db.from("giveaways").select(COLS).eq("id", id).maybeSingle()) as GiveawayRow | null; },

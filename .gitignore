@@ -50,3 +50,6 @@ next-env.d.ts
 
 # lighthouse reports (npm run lighthouse)
 /lighthouse/
+
+# the in-browser text reader, copied from node_modules (scripts/copy-tesseract.mjs)
+/public/tesseract/

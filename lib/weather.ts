@@ -43,7 +43,7 @@ export function modeFromMet(symbol: string, humidity: number | undefined, countr
 
 /**
  * The run-up to Christmas, when it snows on every screen: 1 to 26 December, Lagos time.
- * Outside it, snow falls only if the real weather is snow (or someone taps "Let it snow").
+ * Outside it, snow falls only if the real weather is snow.
  */
 export const SNOW_FROM = { month: 12, day: 1 }, SNOW_UNTIL = { month: 12, day: 26 };
 export function christmasIsClose(now: Date): boolean {

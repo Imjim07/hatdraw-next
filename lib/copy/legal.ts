@@ -16,6 +16,7 @@ export const legal = {
       { h: "Payments", p: ["Paystack handles payments. We keep the payment reference, not your card details or your email."] },
       { h: "Gifts", p: ["Vendors, not us, receive your order details on WhatsApp."] },
       { h: "Weather", p: ["We use your rough city from your connection to pick the page's weather. We don't store it."] },
+      { h: "Screenshots", p: ["\"Add from screenshots\" reads names on your device. We never receive the images or the names read from them.", "For a giveaway, the result page only says that the entries came from screenshots, and how many."] },
       { h: "Visits", p: ["We use Google Tag Manager to count visits to our pages.", "It never runs on a page opened from a private link or on the organiser's dashboard, so it can't see who got who, anyone's names or anyone's ajo link."] },
       { h: "Who helps us", p: ["Resend delivers our emails. Supabase hosts our database. Google provides the visit counts."] },
       { h: "Your rights", p: ["Ask us to see or delete your data.", "The Nigeria Data Protection Act 2023 applies."], requests: true },

@@ -27,7 +27,13 @@ export const giveaway = {
   entries: {
     heading: "Add the entries",
     helper: "The list stays on this device. Only its fingerprint goes to us.",
-    tabs: { paste: "Paste comments", file: "Upload CSV or Excel", type: "Type names" },
+    tabs: { paste: "Paste comments", file: "Upload CSV or Excel", shots: "Screenshots", type: "Type names" },
+    shots: {
+      heading: "Screenshots of the comments",
+      line: "Screenshot the comment thread (scroll and take as many as you need) and we'll read the handles. You check them before the draw.",
+      added: (n: number, shots: number) => `${n} ${n === 1 ? "entry" : "entries"} from ${shots} ${shots === 1 ? "screenshot" : "screenshots"}, checked by you.`,
+      clear: "Start again",
+    },
     pasteLabel: "Comments",
     pastePlaceholder: "Copy the comments from your post and paste them here.\n\n@ada.obi DONE @tolu_k\n@kemi.bakes I'm in!",
     found: (x: number) => `We found ${plural(x, "entry", "entries")}.`,
@@ -64,7 +70,7 @@ export const giveaway = {
     excludePlaceholder: "@myshop, @staff.one",
     excluded: (x: number) => `${plural(x, "account")} left out`,
     keyword: "Must include a keyword",
-    keywordHint: "Only comments with this word count, e.g. DONE. For pasted comments.",
+    keywordHint: "Only comments with this word count, e.g. DONE. For pasted comments and screenshots.",
     keywordPlaceholder: "DONE",
     final: (x: number) => `${plural(x, "entry", "entries")} in the draw`,
     empty: "No entries are left after the rules. Change them to go on.",
@@ -129,6 +135,12 @@ export const giveaway = {
     platform: { instagram: "Instagram", social: "TikTok, X or Facebook", list: "A list" } as Record<string, string>,
     when: (date: string) => `Drawn ${date} (Lagos time)`,
     entries: (x: number) => plural(x, "entry", "entries"),
+    /** How the entries were added (only the label is kept, never the entries or the images). */
+    source: (s: string, shots: number | null) =>
+      s === "screenshots" ? `Entries imported from ${shots ? plural(shots, "screenshot", "screenshots") : "screenshots"} and checked by the organiser`
+      : s === "file" ? "Entries from an uploaded file"
+      : s === "typed" ? "Entries typed in by the organiser"
+      : "Entries pasted from the comments",
     winners: "Winners",
     backups: "Backups",
     pending: "The winners haven't been posted yet.",

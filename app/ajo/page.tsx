@@ -6,6 +6,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 import FloatingMenu, { SITE_MENU } from "@/components/ui/liquid-morph-floating-menu";
 // import DrawKindSwitch from "@/components/DrawKindSwitch"; // hidden: each setup page is for its own draw only
 import WizardSide from "@/components/WizardSide";
+import AddFromScreenshots from "@/components/AddFromScreenshots";
 import DatePicker from "@/components/ui/DatePicker";
 import Select from "@/components/ui/select";
 import InfoTip from "@/components/ui/InfoTip";
@@ -208,6 +209,7 @@ export default function AjoSetup() {
                 onPaste={(e) => { const t = e.clipboardData.getData("text"); if (/[\n,;]/.test(t)) { e.preventDefault(); addNames(t); } }} /></span>
               <SpecularButton className="btn btn-primary" onClick={() => { if (nameIn.trim()) { addNames(nameIn); setNameIn(""); } nameRef.current?.focus(); }}>{A.setup2.add}</SpecularButton>
             </div>
+            <div className="shots-entry"><AddFromScreenshots mode="names" onUse={(r) => addNames(r.entries.map((e) => e.value).join("\n"))} /></div>
             <ul className="board" aria-label={A.setup2.boardLabel}>
               {d.members.map((p) => (
                 <li key={p} className="hole filled"><span className="seed" aria-hidden="true" /><span className="nm" title={p}>{p}</span>

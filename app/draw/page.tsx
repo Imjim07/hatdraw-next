@@ -8,6 +8,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 import FloatingMenu, { SITE_MENU } from "@/components/ui/liquid-morph-floating-menu";
 // import DrawKindSwitch from "@/components/DrawKindSwitch"; // hidden: each setup page is for its own draw only
 import WizardSide from "@/components/WizardSide";
+import AddFromScreenshots from "@/components/AddFromScreenshots";
 import DatePicker from "@/components/ui/DatePicker";
 import Select from "@/components/ui/select";
 import { serifName } from "@/lib/marks";
@@ -420,6 +421,7 @@ export default function DrawPage() {
                 onPaste={(e) => { const t = e.clipboardData.getData("text"); if (/[\n,;]/.test(t)) { e.preventDefault(); addNames(t); } }} /></span>
               <SpecularButton className="btn btn-primary" onClick={() => { if (nameIn.trim()) { addNames(nameIn); setNameIn(""); } nameRef.current?.focus(); }}>{S.step2.add}</SpecularButton>
             </div>
+            <div className="shots-entry"><AddFromScreenshots mode="names" onUse={(r) => addNames(r.entries.map((e) => e.value).join("\n"))} /></div>
             <ul className="board" aria-label={S.step2.boardLabel}>
               {d.people.map((p) => (
                 <li key={p} className="hole filled"><span className="seed" aria-hidden="true" /><span className="nm" title={p}>{p}</span>

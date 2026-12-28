@@ -30,7 +30,7 @@ const FEATURES: { icon: ReactNode; title: string; text: string }[] = [
   { icon: TALKING_DRUM, title: "WhatsApp-ready", text: "One tap sends each person their private link on WhatsApp." }, // the drum carries the message
   { icon: POS, title: "Budget in Naira", text: "Everyone sees the same spending limit, so nobody turns up with a gift that's too cheap or too much." },
   { icon: DANFO, title: "Where & when", text: "The venue and date show on every reveal, with a countdown." },
-  { icon: NIGERIA_FLAG, title: "Feels like home", text: "The site's weather follows yours: harmattan haze in Lagos, snow in London. Or hit \"Let it snow\"." },
+  { icon: NIGERIA_FLAG, title: "Feels like home", text: "The site's weather follows yours: harmattan haze in Lagos, snow in London." },
 ];
 
 export default function Features() {
