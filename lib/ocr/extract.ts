@@ -85,6 +85,43 @@ export function usernameFrom(token: string): string | null {
 /** A username that couldn't be an ordinary word: has a ".", "_" or a digit. */
 const looksLikeHandle = (h: string) => /[._\d]/.test(h.slice(1));
 
+/** Bits the reader makes of icons: the verified tick ("&", "#&", "%", "©"), the pin, the avatar ("Gs", "7", "A)"). */
+const isJunk = (t: string) => t.length <= 2 || !/\p{L}{2}/u.test(t) || /^[^\p{L}\p{N}]+$/u.test(t);
+/** A time stamp as the reader gives it, noise and all: "6w", "%6w", "(2h", and "6w" misread as "ow". */
+const isTime = (t: string) => TIME.test(t.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "")) || /^[o0]w$/i.test(t);
+/** The time stamp glued to a username ending in "_" or ".": "soltwins_6w" → ["soltwins_", "6w"]. */
+const GLUED = /^(.*[A-Za-z0-9][._])(\d{1,3}[smhdwy])$/;
+
+type Header = { handle: string; timed: boolean; glued: boolean; owner: boolean };
+/**
+ * A comment's header line: "[avatar junk] username [tick] 6w [labels]". The time stamp anchors
+ * it: the username is the token before it (ticks and icons in between are skipped), and
+ * everything before the username is avatar junk. Without a time stamp, only a line that is the
+ * username alone (TikTok) or "@handle …" counts, and the caller decides.
+ */
+export function parseHeader(tokens: string[]): Header | null {
+  const owner = tokens.some((w) => /^(?:author|creator)$/i.test(w));
+  let ts = tokens.filter((t) => !HEADER_TAIL.test(t) || /^(?:author|creator)$/i.test(t));
+  let glued = false;
+  let ti = ts.findIndex(isTime);
+  if (ti < 0) {
+    const g = ts.findIndex((t) => GLUED.test(t));
+    if (g >= 0) { const m = GLUED.exec(ts[g])!; ts = [...ts.slice(0, g), m[1], m[2], ...ts.slice(g + 1)]; ti = g + 1; glued = true; }
+  }
+  if (ti < 1) return null;
+  // after the time: only icons and labels ("Author", the pin)
+  if (!ts.slice(ti + 1).every((t) => isJunk(t) || /^(?:author|creator|edited|pinned)$/i.test(t))) return null;
+  let ui = ti - 1;
+  while (ui >= 0 && (isJunk(ts[ui]) || /^(?:author|creator)$/i.test(ts[ui])) && !usernameFrom(ts[ui])?.slice(2)) ui--;
+  if (ui < 0) return null;
+  const handle = usernameFrom(ts[ui]);
+  if (!handle) return null;
+  // before the username: avatar junk only (at most two bits), or it's a sentence that mentions a time
+  const before = ts.slice(0, ui);
+  if (before.length > 2 || !before.every(isJunk)) return null;
+  return { handle, timed: true, glued, owner };
+}
+
 /**
  * The main part of a line as read from a screenshot: the reader keeps wide gaps, and what sits
  * far to the right of a comment is the like button and its count ("Q", "♡ 12"). A one- or
@@ -94,7 +131,7 @@ function mainPart(raw: string): string {
   const parts = raw.normalize("NFC").trim().split(/\s{3,}/);
   const junk = (p: string) => p.length <= 3 || !/\p{L}{2}/u.test(p);
   while (parts.length > 1 && junk(parts[parts.length - 1])) parts.pop();
-  if (parts.length > 1 && parts[0].length <= 2) parts.shift();
+  if (parts.length > 1 && junk(parts[0])) parts.shift();
   return parts.join(" ").replace(/\s+/g, " ").trim();
 }
 
@@ -106,32 +143,38 @@ export function extractComments(pages: OcrPage[]): Entry[] {
     // A comment cut off at the screenshot's edge has no text: marked to check, since the
     // keyword rule would otherwise leave that person out without anyone noticing.
     const close = () => { if (current) { current.text = (current.text ?? "").trim(); if (!current.text) current.sure = false; out.push(current); current = null; } };
+    // True straight after "Reply", a time stamp or a "View replies" line: where a new comment starts.
+    let afterUi = true;
     for (const { text: raw, confidence, words } of page.lines) {
       const line = mainPart(raw);
-      if (isInterfaceText(line)) continue;
+      if (isInterfaceText(line)) { afterUi = true; continue; }
+      const startsComment = afterUi;
+      afterUi = false;
       let tokens = line.split(" ");
-      // The profile picture read as a letter: "O tolu_k 2h", "@ bola99 1h"
-      if (tokens.length > 1 && /^(?:[^\p{L}\p{N}]{1,2}|\p{L})$/u.test(tokens[0]) && usernameFrom(tokens[1])) tokens = tokens.slice(1);
+      const parsed = parseHeader(tokens);
+      // The profile picture read as a letter before a lone username: "O tolu_k"
+      if (!parsed && tokens.length > 1 && /^(?:[^\p{L}\p{N}]{1,2}|\p{L})$/u.test(tokens[0]) && usernameFrom(tokens[1])) tokens = tokens.slice(1);
       const [first, ...rest] = tokens;
-      const handle = usernameFrom(first);
-      // What follows the username on its line: a time stamp and labels mean it's a header.
-      const tail = rest.filter((w) => !TIME.test(w) && !HEADER_TAIL.test(w) && !/^\p{Extended_Pictographic}+$/u.test(w));
-      const hasTime = rest.some((w) => TIME.test(w)) || /\b\d{1,3}\s?[smhdwy]\s?ago\b/i.test(rest.join(" "));
-      // A header: the username with only a time stamp or labels after it. With nothing after it
-      // ("temi" on its own line, as TikTok shows it), only where a comment can start: not
-      // straight after a header whose comment hasn't come yet (that line is the comment: "DONE").
+      const handle = parsed?.handle ?? usernameFrom(first);
+      const hasTime = !!parsed;
+      // Without a time stamp, a header is the username alone on its line (TikTok), and only
+      // where a comment can start: at the top, or after "Reply" or a time stamp. Not in the
+      // middle of a comment ("answer" wrapping onto its own line) or straight after a header
+      // whose comment hasn't come yet (that line is the comment: "DONE").
       const cur = current as Entry | null;
-      const header = !!handle && tail.length === 0 && (hasTime || !cur || !!cur.text?.trim());
-      const atStart = first.startsWith("@") && first.length > 1 && !!handle;
+      // (Three characters at least: a stray "g" or "of" near a photo isn't a username.)
+      const lone = !parsed && !!handle && handle.length > 3 && rest.length === 0 && startsComment && (!cur || !!cur.text?.trim());
+      const header = !!parsed || lone;
+      const atStart = !parsed && first.startsWith("@") && first.length > 1 && !!handle;
       // The post's caption: the owner's header carries "Author"/"Creator". Leave it out.
-      const owner = rest.some((w) => /^(?:author|creator)$/i.test(w));
+      const owner = parsed?.owner ?? false;
       if (handle && (header || atStart)) {
         close();
         if (owner) continue;
         // How sure: the username's own word if the reader gave words, else the whole line.
         const word = words?.find((w) => usernameFrom(w.text) === handle);
         const conf = word?.confidence ?? confidence;
-        const sure = conf >= SURE_AT && (atStart || looksLikeHandle(handle) || hasTime);
+        const sure = conf >= SURE_AT && !parsed?.glued && (atStart || looksLikeHandle(handle) || hasTime);
         current = { value: handle, text: header ? "" : rest.join(" "), sure, shot };
       } else if (current) {
         const c: Entry = current;

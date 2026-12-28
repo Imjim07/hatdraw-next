@@ -1,4 +1,5 @@
 import { BRAND, PRICING, naira } from "@/lib/config";
+import { FEATURES, type Feature } from "./features";
 
 const [MID, BIG] = PRICING.TIERS;
 
@@ -30,11 +31,13 @@ export const HERO_CHAT: readonly HeroChatMessage[] = [
 ];
 
 /** The draws on the Start a draw page (/offers, components/StartDraw.tsx): the options in its
- *  dropdown, in this order (ajo first); picking one opens `href`. `card` is the matching offer card
- *  (landing.offers.cards). */
+ *  dropdown, in this order (ajo first, Secret Santa last); picking one opens `href`. `card` is the
+ *  matching offer card (landing.offers.cards). `feature` is its flag in FEATURES (./features):
+ *  the picker shows LIVE_INTENTS, the ones whose flag is on (Find a gift has no flag: always). */
 export const INTENTS = [
   {
     id: "ajo",
+    feature: "contribution",
     label: "Draw contribution turns",
     /** shown under the label in the dropdown, faint and italic */
     note: "Ajo, esusu or office contribution: a fair payout order everyone can see.",
@@ -43,28 +46,44 @@ export const INTENTS = [
     card: "ajo",
   },
   {
+    id: "birthday",
+    feature: "birthday",
+    label: "Pair birthday buddies",
+    hint: "Everyone gets a birthday buddy to celebrate, fairly drawn.",
+    // the birthday buddy setup page isn't built yet: turn its flag on once it is
+    href: "/birthday",
+    card: null,
+  },
+  {
     id: "giveaway",
+    feature: "giveaway",
     label: "Pick a giveaway winner",
     hint: "Paste the comments, pick fairly, and share proof nobody rigged it.",
     href: "/giveaway",
     card: "giveaway",
   },
   {
-    id: "secret-santa",
-    label: "Run a Secret Santa",
-    hint: "Everyone gets a private link. Nobody sees who got who.",
-    href: "/draw",
-    card: "santa",
-  },
-  {
     id: "gifts",
+    feature: null,
     label: "Find a gift",
     hint: "Gifts by budget from Lagos vendors, ordered on WhatsApp.",
     href: "/gifts",
     card: "gifts",
   },
-] as const;
+  {
+    id: "secret-santa",
+    feature: "secretSanta",
+    label: "Run a Secret Santa",
+    hint: "Everyone gets a private link. Nobody sees who got who.",
+    href: "/draw",
+    card: "santa",
+  },
+] as const satisfies readonly ({ feature: Feature | null } & Record<string, unknown>)[];
 export type Intent = (typeof INTENTS)[number];
+/** The picker's options: the draws whose flag is on in FEATURES, in INTENTS' order. Secret Santa
+ *  stays here all year while its flag is on (only the hero leaves it out of season). */
+export const liveIntents = (features: Record<Feature, boolean>) => INTENTS.filter((i) => i.feature === null || features[i.feature]);
+export const LIVE_INTENTS = liveIntents(FEATURES);
 
 /** The hero's one button: it opens the Start a draw page. */
 export const HERO_CTA = { label: "Start a draw", href: "/offers" };

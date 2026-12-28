@@ -7,6 +7,7 @@ import { common } from "@/lib/copy/common";
 import { PALETTE, THEME_KEY } from "@/lib/palette";
 import { gtmLoader } from "@/lib/analytics";
 import { SNOW_FROM, SNOW_UNTIL } from "@/lib/weather";
+import { SANTA_SEASON } from "@/lib/copy/features";
 import { WeatherProvider } from "@/components/WeatherContext";
 import Ambient from "@/components/Ambient";
 import TransitionLayer from "@/components/TransitionLayer";
@@ -35,6 +36,10 @@ const PRE_PAINT = `try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)});
 // ?xmas=1 previews it on any day.
 const XMAS = `try{var n=new Date(Date.now()+36e5),m=n.getUTCMonth()+1,d=n.getUTCDate(),a=m*100+d;if((a>=${SNOW_FROM.month * 100 + SNOW_FROM.day}&&a<=${SNOW_UNTIL.month * 100 + SNOW_UNTIL.day})||/[?&]xmas=1/.test(location.search))document.documentElement.dataset.xmas=""}catch(e){}`;
 
+// Also before paint: data-santa-season on <html> from 1 Nov to 25 Dec (Lagos time), the only
+// time the hero's subline names Secret Santa (HERO_SUBLINE in lib/copy/features.ts).
+const SANTA = `try{var s=new Date(Date.now()+36e5),b=(s.getUTCMonth()+1)*100+s.getUTCDate();if(b>=${SANTA_SEASON.from.month * 100 + SANTA_SEASON.from.day}&&b<=${SANTA_SEASON.until.month * 100 + SANTA_SEASON.until.day})document.documentElement.dataset.santaSeason=""}catch(e){}`;
+
 // The brand fonts (lib/brand.ts), self-hosted by Next (no request to Google from the browser), each
 // as a CSS variable that the stacks in app/globals.css (--font-sans, --font-accent, --font-chat) read.
 // Vietnamese covers most dot-under letters (ẹ, ọ) and the tone marks; latin-ext has ṣ and ₦.
@@ -51,7 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-NG" className={`${jakarta.variable} ${fraunces.variable} ${noto.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: PRE_PAINT + XMAS }} />
+        <script dangerouslySetInnerHTML={{ __html: PRE_PAINT + XMAS + SANTA }} />
         {/* Google Tag Manager; skipped on private-link pages (see lib/analytics.ts) */}
         <script dangerouslySetInnerHTML={{ __html: gtmLoader() }} />
       </head>

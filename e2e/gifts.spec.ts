@@ -1,3 +1,4 @@
+import { LIVE_INTENTS } from "../lib/copy/landing";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 // Landing offers section, Gift Finder and the reveal page's gift link, end to end.
@@ -249,8 +250,22 @@ test("footer: real links only, Instagram, TikTok and LinkedIn as icons under the
   await expect(page.locator(".kdf-canvas")).toHaveCount(0);
 });
 
+test("start a draw: the dropdown lists only the live draws, Secret Santa last", async ({ page }) => {
+  await page.goto("/offers");
+  await expect(async () => {
+    await page.locator(".start-draw .sel-trigger").click();
+    await expect(page.getByRole("option").first()).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 20_000 });
+  const labels = (await page.getByRole("option").allTextContents()).map((t) => t.trim());
+  expect(labels.length).toBe(LIVE_INTENTS.length);
+  LIVE_INTENTS.forEach((i, n) => expect(labels[n].startsWith(i.label), labels[n]).toBe(true));
+});
+
 test("start a draw: picking a draw in the dropdown goes straight to that draw's own setup page", async ({ page }) => {
-  for (const [option, path, title] of [[/Secret Santa/, "/draw", "Secret Santa"], [/Draw contribution turns/, "/ajo", "Ajo payout order"], [/giveaway winner/, "/giveaway", "Giveaway picker"], [/Find a gift/, "/gifts", null]] as const) {
+  // Only the live draws (FEATURES flags in lib/copy/features.ts) are listed.
+  const all = [[/Secret Santa/, "/draw", "Secret Santa", "secret-santa"], [/Draw contribution turns/, "/ajo", "Ajo payout order", "ajo"], [/giveaway winner/, "/giveaway", "Giveaway picker", "giveaway"], [/Find a gift/, "/gifts", null, "gifts"]] as const;
+  const live = new Set<string>(LIVE_INTENTS.map((i) => i.id));
+  for (const [option, path, title] of all.filter((x) => live.has(x[3]))) {
     await page.goto("/offers");
     await expect(page.getByRole("heading", { level: 1, name: "Start a draw" })).toBeVisible();
     // open the list (retrying until the page has hydrated and the dropdown answers)

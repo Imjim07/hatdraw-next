@@ -9,7 +9,10 @@
 // page /r has a tight JavaScript budget). Placeholders such as [Name] or [amount] are
 // small functions: copy.ajo.turnLine({ turn, name, amount, date }).
 import { common } from "./copy/common";
-import { landing, HERO_CHAT, HERO_CTA, HERO_IMAGE, INTENTS, START_DRAW, type HeroChatMessage, type Intent } from "./copy/landing";
+import { landing, HERO_CHAT, HERO_CTA, HERO_IMAGE, INTENTS, LIVE_INTENTS, START_DRAW, type HeroChatMessage, type Intent } from "./copy/landing";
+// Which draws are live (the flags), and the hero subline built from them: defined in
+// lib/copy/features.ts, so the hero and the picker load only that small module.
+import { FEATURES, HERO_SUBLINE } from "./copy/features";
 import { santa } from "./copy/santa";
 import { reveal } from "./copy/reveal";
 import { revealScreen } from "./copy/revealScreen";
@@ -24,5 +27,6 @@ import { screenshots } from "./copy/screenshots";
 export { common, landing, santa, reveal, revealScreen, ideas, ajo, gifts, legal, dashboard, giveaway, screenshots };
 // The landing hero's group chat and the photo behind it (defined in lib/copy/landing.ts; the
 // hero imports them from there).
-export { HERO_CHAT, HERO_CTA, HERO_IMAGE, INTENTS, START_DRAW, type HeroChatMessage, type Intent };
+export { HERO_CHAT, HERO_CTA, HERO_IMAGE, INTENTS, LIVE_INTENTS, START_DRAW, type HeroChatMessage, type Intent };
+export { FEATURES, HERO_SUBLINE };
 export const copy = { common, landing, santa, reveal, revealScreen, ideas, ajo, gifts, legal, dashboard, giveaway, screenshots };

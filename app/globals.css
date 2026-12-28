@@ -1942,3 +1942,9 @@ main.home .hero-band>.wrap{width:100%} /* a flex column: without this the wrap s
 }
 .shots-entry{margin-top:10px}
 .gw-source{margin:10px 0 20px}
+
+/* The hero subline (HERO_SUBLINE, lib/copy/features.ts): the version naming Secret Santa only in
+   its season (<html data-santa-season>, 1 Nov–25 Dec, set before paint in app/layout.tsx). */
+.hero-sub-season{display:none}
+:root[data-santa-season] .hero-sub-season{display:block}
+:root[data-santa-season] .hero-sub-off{display:none}

@@ -122,6 +122,43 @@ describe("as the reader really returns them (Tesseract on phone screenshots)", (
   });
 });
 
+describe("real Instagram screenshots (the reader's output for two posts' comments)", () => {
+  // Verified ticks read as "&", "#&" or "%", avatars as "Gs", "7 A)", "De", a time stamp glued to
+  // a name, "6w" read as "ow", and the faded top comment misread ("mimzgirlie" → "mimzgirhie").
+  const shot1: OcrPage = { lines: [
+    [48, "5                                                  ~~"], [61, "173194                                        = 14"], [54, "Comments                         N74"],
+    [46, "4    mimzgirhie ow"], [70, "2 great men in 1 pic @ §                                      QQ"], [93, "Reply                                                               76"],
+    [83, "&  attih_soul & 6w"], [93, 'Does he know you like "God bless Africa"??? Take mic        QO'], [35, "answer #’                                                     os"], [96, "Reply"], [96, "View 13 more replies"],
+    [86, "steveheadmaxter & 6w"], [90, "Wait oooo PJ is taller than Tunde?? Wow that's the            QO"], [56, "height of it 2 &"], [77, "g         S88                                             376"], [96, "Reply"], [96, "View 9 more replies"],
+    [46, "7 A) isbae_u %6w"], [38, "L   The king ¢4 §                                      V)"], [95, "Reply                                                               145"], [96, "View 3 more replies"],
+    [55, "De soltwins_6w"], [78, "All | see is love §                                               QQ"], [95, "Reply                                                               36"],
+    [74, "imade_osawaru #& 6w"], [53, "2) Tunde don dey old 0 &5 3                                   0)"],
+    [17, ".                              y       &S        -        ‘eo.       =)"], [62, "(7)    Add a comment for mazitundeednut           &9   9"],
+  ].map(([confidence, text]) => ({ text: text as string, confidence: confidence as number })) };
+  const shot2: OcrPage = { lines: [
+    [62, "5                                                   3"], [75, "16:30                                               ll 25 4"], [55, "Comments                           N74"],
+    [64, "Gs  fizz_taylor 6w"], [81, "“Mf What business does light have with Darkness € God        QO"], [86, "bless Nigeria J, J. &                                         1414"], [96, "Reply"], [95, "View 428 more replies"],
+    [78, "f         my_cocogram 6w"], [77, "5   Pastor Jerry is taller than you? Wonderful &                   QQ"], [96, "Reply                                                                   1,182"], [96, "View 30 more replies"],
+    [87, "drhills_ 6w"], [90, "Oga Dey lead we Dey follow §                                   QQ"], [96, "133"], [57, "          of’"], [32, "“Wer o       od"], [96, "Reply"], [95, "View 2 more replies"],
+    [62, "(7)    Add a comment for mazitundeednut           &9   9"],
+  ].map(([confidence, text]) => ({ text: text as string, confidence: confidence as number })) };
+
+  it("finds every commenter in both screenshots", () => {
+    const r = extract([shot1, shot2], "comments");
+    expect(r.entries.map((e) => e.value)).toEqual([
+      "@mimzgirhie", "@attih_soul", "@steveheadmaxter", "@isbae_u", "@soltwins_", "@imade_osawaru",
+      "@fizz_taylor", "@my_cocogram", "@drhills_",
+    ]);
+    // the faded one and the glued one are marked to check
+    expect(r.entries.filter((e) => !e.sure).map((e) => e.value)).toEqual(expect.arrayContaining(["@mimzgirhie", "@soltwins_"]));
+    expect(r.entries.find((e) => e.value === "@attih_soul")!.text).toContain("God bless Africa");
+  });
+  it("a comment wrapping onto a line of one word isn't a new commenter", () => {
+    const e = extractComments([page("attih_soul 6w\nDoes he know you like it? Take mic\nanswer\nReply\nsoltwins_ 6w\nAll I see is love")]);
+    expect(e.map((x) => x.value)).toEqual(["@attih_soul", "@soltwins_"]);
+  });
+});
+
 describe("merging screenshots", () => {
   it("removes duplicates across overlapping screenshots (any case, with or without @)", () => {
     const a = page("tolu_k 2h\nDone\nkemi.bakes 1h\nDONE");
