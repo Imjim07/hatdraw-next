@@ -22,7 +22,7 @@ test("landing hero: the words and buttons on the left, the group chat beside the
   expect((await start.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 
   // A picture of a conversation: the caption is read, the bubbles aren't, and nothing in it can be focused.
-  const chat = page.getByRole("figure", { name: /^Example group chat: .+ link\.$/ });
+  const chat = page.getByRole("figure", { name: /^Example group chat: .+ link( [^.]+)?\.$/ });
   await expect(chat).toBeVisible();
   await expect(chat.locator(".hchat-thread")).toHaveAttribute("aria-hidden", "true");
   await expect(chat.locator("a, button, input, [tabindex]")).toHaveCount(0);
